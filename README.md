@@ -97,7 +97,7 @@ and the downloaded results. The notebooks show the runs with their logs and outp
 
 | Notebook | What it does | Code commit | Run |
 |---|---|---|---|
-| [aol-dl-data](https://www.kaggle.com/code/darrenvincent/aol-dl-data) | Downloads both datasets, runs the audit and checks the result is identical to the laptop | `e55a836` | CPU |
+| [aol-dl-data](https://www.kaggle.com/code/darrenvincent/aol-dl-data) | Downloads both datasets, runs the audit and checks the result is identical to the laptop | [`e55a836`](https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR/tree/e55a836df4b1b2c1de0ae087a8ed6bceb9060e83) | CPU |
 | [aol-dl-train-cnn-bilstm-ctc](https://www.kaggle.com/code/darrenvincent/aol-dl-train-cnn-bilstm-ctc) | Downloads and checks the data again, then trains the custom model | [`6f22cc7`](https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR/tree/6f22cc7ea763270d2b00ddcb240685a0048745a3) | T4, 7.1 h (48 epochs) |
 | [evaluating-noise-robustness-in-indonesian-asr](https://www.kaggle.com/code/darrenvincent/evaluating-noise-robustness-in-indonesian-asr) | Checks data and model, repeats the pilot and compares it with the laptop, then runs and evaluates the full test | [`ce13344`](https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR/tree/ce13344706adeb57410848e8e6c3661c10a80c1f) | T4, 7.3 h (one session) |
 
@@ -202,7 +202,7 @@ output/
   predictions/              # predictions and run metadata per tag (test_pilot, test)
   results/                  # result tables per tag
   plots/                    # plots per tag
-  kaggle/                   # status, pilot check and configuration of the Kaggle full test
+  kaggle/                   # status, pilot check, configuration and notebook links of the Kaggle runs
   models/, logs/            # checkpoints and logs (not committed)
 tests/                      # unit tests: normalization, SNR mixing, metrics, resume, analysis, config
 report/
@@ -277,7 +277,7 @@ python -m src.analysis
 - Padding: packed sequences with per-utterance output lengths. Decoding: CTC greedy.
 - Training: AdamW (lr 5e-4, weight decay 1e-5), one-cycle schedule, batch 16, gradient clipping 5.0, mixed precision, at most 50 epochs, early stopping after 5 epochs without improvement in CER on a fixed-seed 2,000-utterance validation subset.
 - Training data are shuffled with seed 42 + epoch number. After every epoch the full training state (model, optimizer, learning-rate schedule, early-stopping counter) is saved to `last.pt`, so an interrupted run continues with `--resume` on the same data order and schedule. A resumed run was checked against an uninterrupted one: the losses agree to the fourth decimal place (GPU arithmetic is not bit-exact).
-- Result (Kaggle T4, all 72,987 training utterances): early stopping after 48 epochs (8.9 min per epoch, 7.1 h), best epoch 43 with validation WER 2.32 % and CER 0.69 %. The validation sentences also occur in the training split, so these numbers are optimistic.
+- Result ([Kaggle notebook](https://www.kaggle.com/code/darrenvincent/aol-dl-train-cnn-bilstm-ctc), T4, all 72,987 training utterances): early stopping after 48 epochs (8.9 min per epoch, 7.1 h), best epoch 43 with validation WER 2.32 % and CER 0.69 %. The validation sentences also occur in the training split, so these numbers are optimistic.
 
 **Text normalization** (`preprocessing.normalize_text`, used for both references and hypotheses): NFKC, lowercase, `%` → `persen`, digits → Indonesian words (`2018` → `dua ribu delapan belas`), hyphens → spaces, accent stripping, punctuation removal, whitespace collapse. No stemming or lemmatization. Original transcripts are never modified.
 
