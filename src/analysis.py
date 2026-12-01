@@ -1,7 +1,7 @@
 """Extra analysis of the scored test results, used to answer the research questions.
 
-Reads `output/predictions/results_<tag>/scored_utterances.csv` (written by src.evaluate) and writes tables to
-`output/predictions/results_<tag>/analysis/` plus one plot to `output/plots/<tag>/error_types.png`:
+Reads `output/results/<tag>/scored_utterances.csv` (written by src.evaluate) and writes tables to
+`output/results/<tag>/analysis/` plus one plot to `output/plots/<tag>/error_types.png`:
 
 - error_types.csv            substitutions, deletions and insertions per model and condition, and how many
                              utterances are perfect, empty, or much longer than the reference (repetition loops)
@@ -28,7 +28,7 @@ import pandas as pd
 
 from src.evaluate import (CONDITION_LABELS, CONDITION_ORDER, GRID, PLOT_STYLE, model_label, model_order, plt,
                           save_figure)
-from src.utils import ensure_dir, get_logger, load_config, project_path
+from src.utils import ensure_dir, get_logger, load_config, project_path, results_path
 
 log = get_logger("analysis")
 ERROR_TYPE_COLORS = {"substitution": "#6250d6", "deletion": "#eda100", "insertion": "#e87ba4"}
@@ -187,7 +187,7 @@ def plot_error_types(errors: pd.DataFrame):
 
 
 def analyse(cfg: dict, tag: str) -> None:
-    results_dir = project_path(cfg["paths"]["predictions_dir"]) / f"results_{tag}"
+    results_dir = results_path(cfg, tag)
     scored_path = results_dir / "scored_utterances.csv"
     if not scored_path.exists():
         raise FileNotFoundError(f"{scored_path} not found. Run src.evaluate first.")

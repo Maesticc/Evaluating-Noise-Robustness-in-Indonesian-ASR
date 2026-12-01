@@ -58,7 +58,7 @@ large-v3; only the decoder is pruned (32 to 4 layers). This is a **hypothesis** 
    python -m src.inference --split val --pilot --models whisper            # Turbo
    python -m src.evaluate --split val --pilot
    ```
-   Compare `results_val_pilot_largev3/` with `results_val_pilot/`. Use turbo only if its WER lies inside
+   Compare `output/results/val_pilot_largev3/` with `output/results/val_pilot/`. Use turbo only if its WER lies inside
    Large-v3's 95 % bootstrap CI in every condition (0 dB in particular).
 3. The comparison keeps three systems with one Whisper checkpoint (plan 9.1). Record the outcome, RTFx and
    peak memory here and in the README, and freeze `config.yaml` before the full run (plan 14, step 10).

@@ -21,7 +21,7 @@ output/models/*
 hf_cache/
 
 # Large outputs
-output/predictions/**/scored_utterances.csv
+output/results/**/scored_utterances.csv
 output/logs/*
 
 # Python

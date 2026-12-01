@@ -2,8 +2,8 @@
 
 Answers to the research questions from the full test run. Every number comes from files in the repository:
 
-- `output/predictions/results_test/` (written by `python -m src.evaluate`)
-- `output/predictions/results_test/analysis/` and `output/plots/test/error_types.png` (written by `python -m src.analysis`)
+- `output/results/test/` (written by `python -m src.evaluate`)
+- `output/results/test/analysis/` and `output/plots/test/error_types.png` (written by `python -m src.analysis`)
 - `output/plots/test/` (plots)
 
 ## 1. What was run
