@@ -45,6 +45,20 @@ def manifest_path(cfg: dict, name: str) -> Path:
     return ensure_dir(project_path(cfg["paths"]["manifests_dir"])) / name
 
 
+def results_path(cfg: dict, tag: str) -> Path:
+    """Folder with the result tables of one run tag, e.g. output/results/test."""
+    return project_path(cfg["paths"].get("results_dir", "output/results")) / tag
+
+
+def relative_to_project(path: str | os.PathLike) -> str:
+    """Path relative to the repository root when possible (keeps local folders out of saved files)."""
+    p = Path(path)
+    try:
+        return p.resolve().relative_to(PROJECT_ROOT).as_posix()
+    except ValueError:
+        return str(p)
+
+
 def set_seed(seed: int) -> None:
     """Seed Python, NumPy and (if installed) PyTorch."""
     random.seed(seed)

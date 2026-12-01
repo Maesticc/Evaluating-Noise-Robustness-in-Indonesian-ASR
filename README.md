@@ -199,7 +199,8 @@ src/
   utils.py                  # config, seeds, logging, environment info
 config/config.yaml          # all experiment settings
 output/
-  predictions/              # predictions, run metadata and result tables per tag (test_pilot, test)
+  predictions/              # predictions and run metadata per tag (test_pilot, test)
+  results/                  # result tables per tag
   plots/                    # plots per tag
   kaggle/                   # status, pilot check and configuration of the Kaggle full test
   models/, logs/            # checkpoints and logs (not committed)
@@ -287,12 +288,12 @@ python -m src.analysis
 `<tag>` is `test_pilot` (pilot) or `test` (full test).
 
 - `output/predictions/predictions_<tag>_<model>.csv`: per-utterance hypotheses and timing; `run_<tag>_<model>.json`: model, hardware, software and code version of the run
-- `output/predictions/results_<tag>/summary_by_model_condition.csv`: WER/CER with 95 % bootstrap CI, ΔWER, relative degradation, RTFx
-- `output/predictions/results_<tag>/summary_by_model_noise_category.csv` and `model_rank_by_condition.csv`
-- `output/predictions/results_<tag>/rtfx.csv`: RTFx per model with checkpoint and revision, precision, device, GPU, batch size, peak GPU memory and library versions
-- `output/predictions/results_<tag>/accuracy_vs_speed.csv`: WER per condition against RTFx
-- `output/predictions/results_<tag>/clean_mismatch_candidates.csv`: possible transcript/audio mismatches (reported, not excluded)
-- `output/predictions/results_<tag>/analysis/`: error types, paired model differences, noise-category ranking, per-speaker WER, examples and the longest outputs (`src.analysis`)
+- `output/results/<tag>/summary_by_model_condition.csv`: WER/CER with 95 % bootstrap CI, ΔWER, relative degradation, RTFx
+- `output/results/<tag>/summary_by_model_noise_category.csv` and `model_rank_by_condition.csv`
+- `output/results/<tag>/rtfx.csv`: RTFx per model with checkpoint and revision, precision, device, GPU, batch size, peak GPU memory and library versions
+- `output/results/<tag>/accuracy_vs_speed.csv`: WER per condition against RTFx
+- `output/results/<tag>/clean_mismatch_candidates.csv`: possible transcript/audio mismatches (reported, not excluded)
+- `output/results/<tag>/analysis/`: error types, paired model differences, noise-category ranking, per-speaker WER, examples and the longest outputs (`src.analysis`)
 - `output/plots/<tag>/`: WER and CER vs SNR, WER degradation, WER heatmap by noise category, accuracy vs speed, error types
 - `output/kaggle/`: `TEST_STATUS.json`, `PILOT_CHECK.json` and the configuration of the Kaggle full test
 - `data/processed/manifests/noise_speech_check.csv`: valid noise files screened for speech (letters per second that Wav2Vec2 transcribes; flagged at 4 or more)

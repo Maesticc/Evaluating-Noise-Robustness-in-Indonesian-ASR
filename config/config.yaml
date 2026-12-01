@@ -12,6 +12,7 @@ paths:
   pilot_cache_dir: data/processed/pilot_cache
   logs_dir: output/logs
   predictions_dir: output/predictions
+  results_dir: output/results               # tables per tag: output/results/<tag>/
   plots_dir: output/plots
 
 datasets:

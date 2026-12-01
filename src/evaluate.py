@@ -32,7 +32,8 @@ from matplotlib.ticker import FuncFormatter
 
 from src.model_loader import MODEL_NAMES
 from src.preprocessing import normalize_text
-from src.utils import ensure_dir, get_logger, load_config, load_json, manifest_path, project_path, save_json
+from src.utils import (ensure_dir, get_logger, load_config, load_json, manifest_path, project_path,
+                       relative_to_project, results_path, save_json)
 
 log = get_logger("evaluate")
 CONDITION_ORDER = ["clean", "snr_20dB", "snr_10dB", "snr_5dB", "snr_0dB"]
@@ -372,7 +373,7 @@ def evaluate(cfg: dict, tag: str, models: list[str] | None = None) -> None:
     rtfx = runtime_table(rtfx, pred_dir, tag)
     trade_off = accuracy_vs_speed(by_cond, rtfx)
 
-    out_dir = ensure_dir(pred_dir / f"results_{tag}")
+    out_dir = ensure_dir(results_path(cfg, tag))
     scored.to_csv(out_dir / "scored_utterances.csv", index=False)
     by_cond.to_csv(out_dir / "summary_by_model_condition.csv", index=False)
     by_cat.to_csv(out_dir / "summary_by_model_noise_category.csv", index=False)
@@ -380,7 +381,7 @@ def evaluate(cfg: dict, tag: str, models: list[str] | None = None) -> None:
     rtfx.to_csv(out_dir / "rtfx.csv", index=False)
     mismatch.to_csv(out_dir / "clean_mismatch_candidates.csv", index=False)
     trade_off.to_csv(out_dir / "accuracy_vs_speed.csv", index=False)
-    runs = {m: str(pred_dir / f"run_{tag}_{m}.json") for m in scored["model"].unique()}
+    runs = {m: relative_to_project(pred_dir / f"run_{tag}_{m}.json") for m in scored["model"].unique()}
     save_json({"tag": tag, "normalization": cfg.get("text_normalization"), "run_metadata": runs,
                "n_common_rows": len(common)}, out_dir / "evaluation_info.json")
 
