@@ -42,9 +42,13 @@ def _expand_number(match: re.Match) -> str:
         # Indonesian uses '.' as thousands separator and ',' as decimal separator.
         if re.fullmatch(r"\d{1,3}(\.\d{3})+", token):
             return number_to_words(int(token.replace(".", "")))
-        integer, _, frac = token.replace(".", ",").partition(",")
-        words = number_to_words(int(integer)) if integer else "nol"
-        return f"{words} koma " + " ".join(_UNITS[int(d)] for d in frac)
+        # "1.500,50" (thousands and decimals), "3,14" or "3.14" (one separator)
+        m = re.fullmatch(r"(\d{1,3}(?:\.\d{3})+|\d+)[.,](\d+)", token)
+        if m:
+            integer, frac = m.group(1).replace(".", ""), m.group(2)
+            return f"{number_to_words(int(integer))} koma " + " ".join(_UNITS[int(d)] for d in frac)
+        # anything else with several separators (e.g. "1,000,000", "1.2.3"): read each group
+        return " ".join(number_to_words(int(g)) for g in re.split(r"[.,]", token))
     return number_to_words(int(token))
 
 
