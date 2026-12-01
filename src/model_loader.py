@@ -57,7 +57,7 @@ class PretrainedModel(ASRModel):
         self.revision = self.mcfg.get("revision")
         self.processor = processor_class.from_pretrained(self.mcfg["checkpoint"], revision=self.revision)
         self.model = model_class.from_pretrained(self.mcfg["checkpoint"], revision=self.revision,
-                                                 torch_dtype=self.dtype).to(device).eval()
+                                                 dtype=self.dtype).to(device).eval()
         self.sample_rate = self.processor.feature_extractor.sampling_rate
 
 

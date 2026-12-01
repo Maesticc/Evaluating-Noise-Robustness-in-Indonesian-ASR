@@ -308,6 +308,14 @@ def make_plots(by_cond: pd.DataFrame, by_cat: pd.DataFrame, plots_dir,
             save_figure(plot_accuracy_vs_speed(trade_off), plots_dir / "accuracy_vs_speed.png")
 
 
+def model_rank(by_cond: pd.DataFrame) -> pd.DataFrame:
+    """Rank of every model per condition by WER (1 = best; equal WER shares the better rank), rows in
+    condition order clean ... 0 dB."""
+    wer = by_cond.pivot(index="condition", columns="model", values="wer")
+    wer = wer.reindex([c for c in CONDITION_ORDER if c in wer.index] + sorted(set(wer.index) - set(CONDITION_ORDER)))
+    return wer.rank(axis=1, method="min").astype(int)
+
+
 def accuracy_vs_speed(by_cond: pd.DataFrame, rtfx: pd.DataFrame) -> pd.DataFrame:
     """WER per condition next to RTFx (plan objective: accuracy-versus-inference-speed trade-off)."""
     wer = by_cond.pivot(index="model", columns="condition", values="wer")
@@ -335,9 +343,15 @@ def evaluate(cfg: dict, tag: str, models: list[str] | None = None) -> None:
     if not frames:
         raise FileNotFoundError(f"No predictions_{tag}_*.csv in {pred_dir}. Run src.inference first.")
     pred = pd.concat(frames, ignore_index=True)
-    failed = pred["hypothesis"].eq("")
     log.info("Loaded %d predictions for models %s (%d empty hypotheses)", len(pred),
-             sorted(pred["model"].unique()), int(failed.sum()))
+             sorted(pred["model"].unique()), int(pred["hypothesis"].eq("").sum()))
+    if "failed" in pred:
+        # a batch that crashed has no transcript and no timing: leave it out instead of scoring it as empty
+        failed = pred["failed"].astype(str).str.lower().eq("true")
+        if failed.any():
+            log.warning("Excluding %d rows from failed inference batches (see run_<tag>_<model>.json errors): %s",
+                        int(failed.sum()), pred.loc[failed].groupby("model").size().to_dict())
+            pred = pred[~failed]
     for col in ("audio_sec", "inference_sec"):
         pred[col] = pd.to_numeric(pred[col], errors="coerce")
     cond_path = manifest_path(cfg, f"conditions_{tag}.csv")
@@ -368,7 +382,7 @@ def evaluate(cfg: dict, tag: str, models: list[str] | None = None) -> None:
                     "mismatch, see clean_mismatch_candidates.csv)", len(mismatch),
                     cfg["evaluation"]["mismatch_clean_cer"])
 
-    rank = by_cond.pivot(index="condition", columns="model", values="wer").rank(axis=1).astype(int)
+    rank = model_rank(by_cond)
     rtfx = summarize(scored, ["model"], cfg, with_ci=False)[["model", "audio_sec", "inference_sec", "rtfx"]]
     rtfx = runtime_table(rtfx, pred_dir, tag)
     trade_off = accuracy_vs_speed(by_cond, rtfx)

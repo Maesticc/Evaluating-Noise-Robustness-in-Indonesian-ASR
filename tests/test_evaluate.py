@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from src.evaluate import add_degradation, clean_mismatch_candidates, error_counts
+from src.evaluate import add_degradation, clean_mismatch_candidates, error_counts, model_rank
 
 
 def test_error_counts():
@@ -67,3 +67,13 @@ def test_accuracy_vs_speed_table():
     t = accuracy_vs_speed(by_cond, pd.DataFrame({"model": ["a"], "rtfx": [3.0]}))
     assert t.columns.tolist() == ["model", "rtfx", "clean", "snr_0dB"]
     assert t.iloc[0].tolist() == ["a", 3.0, 5.0, 20.0]
+
+
+def test_model_rank_condition_order_and_ties():
+    by_cond = pd.DataFrame({"model": ["a", "b"] * 3,
+                            "condition": ["snr_10dB", "snr_10dB", "clean", "clean", "snr_0dB", "snr_0dB"],
+                            "wer": [5.0, 5.0, 1.0, 2.0, 9.0, 8.0]})
+    rank = model_rank(by_cond)
+    assert list(rank.index) == ["clean", "snr_10dB", "snr_0dB"]
+    assert rank.loc["snr_10dB"].tolist() == [1, 1]  # equal WER: both rank 1
+    assert rank.loc["snr_0dB"].tolist() == [2, 1]
