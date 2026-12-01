@@ -65,7 +65,8 @@ large-v3; only the decoder is pruned (32 to 4 layers). This is a **hypothesis** 
 
 ## Outcome
 
-**Large-v3 kept (rule 1).** With the lecturer's approval (2026-11-23), the full run was done on Kaggle on one
+**Large-v3 kept (rule 1).** With the lecturer's approval (2026-11-23), the full run was done on Kaggle
+([notebook](https://www.kaggle.com/code/darrenvincent/evaluating-noise-robustness-in-indonesian-asr)) on one
 NVIDIA Tesla T4 (16 GB), with all three models on the same GPU. The turbo fallback was not needed, so the
 validation comparison above was not run.
 

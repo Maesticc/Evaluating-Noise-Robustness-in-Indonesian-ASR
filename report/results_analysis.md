@@ -6,6 +6,9 @@ Answers to the research questions from the full test run. Every number comes fro
 - `output/results/test/analysis/` and `output/plots/test/error_types.png` (written by `python -m src.analysis`)
 - `output/plots/test/` (plots)
 
+The full test was run in the Kaggle notebook [evaluating-noise-robustness-in-indonesian-asr](https://www.kaggle.com/code/darrenvincent/evaluating-noise-robustness-in-indonesian-asr);
+the data audit in [aol-dl-data](https://www.kaggle.com/code/darrenvincent/aol-dl-data) and the training in [aol-dl-train-cnn-bilstm-ctc](https://www.kaggle.com/code/darrenvincent/aol-dl-train-cnn-bilstm-ctc).
+
 ## 1. What was run
 
 | Item | Value |
@@ -14,7 +17,7 @@ Answers to the research questions from the full test run. Every number comes fro
 | Conditions | Clean, 20, 10, 5, 0 dB. Each utterance is mixed with one noise file from one of 6 categories, reused at every SNR |
 | Rows per model | 15,673 × 5 = 78,365 (94.7 h of audio); 0 failed rows for every model |
 | Models | CNN-BiLSTM-CTC (trained from scratch, best epoch 43), Wav2Vec2 XLSR Indonesian and Whisper Large-v3 (pretrained, no fine-tuning, pinned revisions) |
-| Hardware | Kaggle, one NVIDIA Tesla T4 (16 GB); one session of 7.3 h; code commit `ce13344` |
+| Hardware | Kaggle, one NVIDIA Tesla T4 (16 GB); one session of 7.3 h ([notebook](https://www.kaggle.com/code/darrenvincent/evaluating-noise-robustness-in-indonesian-asr)); code commit [`ce13344`](https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR/tree/ce13344706adeb57410848e8e6c3661c10a80c1f) |
 | Metrics | Corpus-level WER and CER; 95 % CI by bootstrap over utterances (1,000 resamples); model differences by paired bootstrap |
 
 **Reproducibility checks.** Before the full run, the 150-row small training batch was repeated on Kaggle and compared with the laptop run:
