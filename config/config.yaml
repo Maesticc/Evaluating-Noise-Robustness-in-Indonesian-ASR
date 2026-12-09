@@ -137,6 +137,26 @@ inference:
   warmup_batches: 1              # excluded from timing
   device: auto                   # auto | cuda | cpu
 
+realtime:                        # real-time app (python -m app.server)
+  device: auto                   # auto | cuda | cpu
+  sessions_dir: output/realtime_sessions
+  whisper:                       # overrides models.whisper for the app; Large-v3 is too slow to re-decode live
+    checkpoint: openai/whisper-small   # GPU: openai/whisper-large-v3-turbo is more accurate and still fast
+    revision: null
+    fp16: true                   # only applied on CUDA
+  stream:
+    sample_rate: 16000
+    update_interval_sec: 0.6     # partial transcript every 0.6 s of new audio
+    silence_sec: 0.7             # pause that closes a segment
+    max_segment_sec: 15.0
+    min_segment_sec: 0.3
+    pre_roll_sec: 0.3
+    vad_margin_db: 10.0
+    vad_min_dbfs: -50.0
+  stream_overrides:
+    whisper:
+      update_interval_sec: 1.0   # each Whisper decode is slower, so fewer updates
+
 evaluation:
   bootstrap_resamples: 1000
   confidence_level: 0.95

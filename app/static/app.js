@@ -1,0 +1,316 @@
+// Live Transcribe client: microphone -> WebSocket (16 kHz float32 chunks) -> partial/final transcripts.
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmtTime = (sec) => {
+  const s = Math.max(0, Math.floor(sec));
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+};
+const HISTORY_KEY = 'live-transcribe-history';
+
+const state = {
+  model: 'ctc', models: [], ws: null, ctx: null, stream: null, node: null,
+  recording: false, startedAt: 0, timer: null,
+  segments: new Map(),          // id -> {start, text, final, meta}
+  lastTranscript: '', levelBuf: new Float32Array(0),
+};
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ---------------------------------------------------------------- tabs */
+$('tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('.tab'); if (!b) return;
+  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t === b));
+  document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${b.dataset.view}`));
+  if (b.dataset.view === 'history') renderHistory();
+});
+
+/* ---------------------------------------------------------------- models */
+async function loadModels() {
+  try {
+    const r = await (await fetch('/api/models')).json();
+    state.models = r.models;
+    $('device-tag').textContent = `inference lokal · ${r.device}`;
+  } catch { state.models = [{ key: 'ctc', label: 'CNN-BiLSTM-CTC' }, { key: 'whisper', label: 'Whisper' }]; }
+  renderChips();
+}
+function renderChips() {
+  $('model-chips').innerHTML = state.models.map((m) =>
+    `<button class="chip ${m.key === state.model ? 'active' : ''}" data-key="${m.key}" ${state.recording ? 'disabled' : ''}>${esc(m.label)}</button>`).join('');
+}
+$('model-chips').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip'); if (!b || state.recording) return;
+  state.model = b.dataset.key; renderChips();
+});
+
+/* ---------------------------------------------------------------- recording */
+$('rec-btn').addEventListener('click', () => (state.recording ? stop() : start()));
+
+async function start() {
+  const btn = $('rec-btn');
+  btn.classList.add('busy');
+  try {
+    state.stream = await navigator.mediaDevices.getUserMedia({
+      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: false, autoGainControl: true },
+    });
+  } catch (err) {
+    btn.classList.remove('busy'); toast('Izin mikrofon ditolak.'); return;
+  }
+  setStatus('Memuat model');
+  const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+  ws.binaryType = 'arraybuffer';
+  state.ws = ws;
+  ws.onopen = () => ws.send(JSON.stringify({ type: 'start', model: state.model }));
+  ws.onmessage = (e) => onEvent(JSON.parse(e.data));
+  ws.onclose = () => { if (state.recording) { teardownAudio(); setRecording(false); toast('Koneksi ke server terputus.'); } };
+  ws.onerror = () => { btn.classList.remove('busy'); toast('Server tidak dapat dihubungi.'); teardownAudio(); };
+}
+
+async function startAudio() {
+  state.ctx = new AudioContext();
+  await state.ctx.audioWorklet.addModule('/static/capture-worklet.js');
+  const src = state.ctx.createMediaStreamSource(state.stream);
+  state.node = new AudioWorkletNode(state.ctx, 'capture-processor');
+  state.node.port.onmessage = (e) => {
+    const chunk = e.data;
+    if (state.ws && state.ws.readyState === 1) state.ws.send(chunk.buffer);
+    pushLevel(chunk);
+  };
+  src.connect(state.node);
+}
+
+function teardownAudio() {
+  state.node?.disconnect(); state.node = null;
+  state.ctx?.close(); state.ctx = null;
+  state.stream?.getTracks().forEach((t) => t.stop()); state.stream = null;
+}
+
+function stop() {
+  $('rec-btn').classList.add('busy');
+  setStatus('Menyelesaikan');
+  teardownAudio();
+  state.ws?.send(JSON.stringify({ type: 'stop' }));
+}
+
+function setRecording(on) {
+  state.recording = on;
+  $('rec-btn').classList.toggle('on', on);
+  $('rec-btn').classList.remove('busy');
+  document.body.classList.toggle('recording', on);
+  $('live-pill').textContent = on ? 'Mendengarkan' : 'Mic off';
+  renderChips();
+  clearInterval(state.timer);
+  if (on) {
+    state.startedAt = performance.now();
+    state.timer = setInterval(() => {
+      const t = fmtTime((performance.now() - state.startedAt) / 1000);
+      $('v-dur').textContent = t; $('dock-time').textContent = t;
+    }, 250);
+  }
+}
+function setStatus(s) { $('v-status').textContent = s; }
+
+/* ---------------------------------------------------------------- server events */
+async function onEvent(ev) {
+  switch (ev.type) {
+    case 'loading': setStatus('Memuat model'); break;
+    case 'ready':
+      resetBoard();
+      $('session-name').textContent = ev.label;
+      $('device-tag').textContent = `inference lokal · ${ev.device} · load ${ev.load_sec}s`;
+      await startAudio();
+      setRecording(true); setStatus('Listening');
+      break;
+    case 'segment_start': upsertSegment(ev.segment_id, { start: ev.start_sec, text: '', final: false }); setStatus('Speech'); break;
+    case 'partial':
+      upsertSegment(ev.segment_id, { start: ev.start_sec, text: ev.text, final: false, meta: ev });
+      updateVitals(ev); break;
+    case 'final':
+      upsertSegment(ev.segment_id, { start: ev.start_sec, text: ev.text, final: true, meta: ev });
+      updateVitals(ev); setStatus(state.recording ? 'Listening' : 'Idle'); break;
+    case 'segment_drop': removeSegment(ev.segment_id); setStatus('Listening'); break;
+    case 'summary':
+      setRecording(false); setStatus('Selesai');
+      state.lastTranscript = ev.transcript;
+      saveHistory(ev);
+      state.ws?.close(); state.ws = null;
+      toast(`Sesi tersimpan · ${ev.summary.words} kata`);
+      break;
+    case 'error':
+      setRecording(false); teardownAudio(); setStatus('Error');
+      toast(ev.message.length > 120 ? `${ev.message.slice(0, 120)}…` : ev.message);
+      break;
+  }
+}
+
+function updateVitals(ev) {
+  if (ev.first_partial_latency_ms != null) $('v-first').textContent = Math.round(ev.first_partial_latency_ms);
+  $('v-proc').textContent = Math.round(ev.proc_ms);
+  if (ev.rtf != null) $('v-rtf').textContent = ev.rtf.toFixed(2);
+}
+
+/* ---------------------------------------------------------------- timeline */
+function resetBoard() {
+  state.segments.clear();
+  $('track').innerHTML = '';
+  $('dock').innerHTML = '';
+  ['v-first', 'v-proc', 'v-rtf'].forEach((id) => { $(id).textContent = '–'; });
+  $('v-words').textContent = '0'; $('seg-count').textContent = '0';
+  renderTranscript();
+}
+
+function upsertSegment(id, data) {
+  const seg = { ...(state.segments.get(id) || {}), ...data };
+  state.segments.set(id, seg);
+  let el = document.getElementById(`seg-${id}`);
+  if (!el) {
+    $('empty')?.remove();
+    el = document.createElement('div');
+    el.id = `seg-${id}`; el.className = 'seg';
+    $('track').appendChild(el);
+    const d = document.createElement('button');
+    d.className = 'dock-item'; d.id = `dock-${id}`;
+    d.onclick = () => el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    $('dock').appendChild(d);
+  }
+  el.classList.toggle('partial', !seg.final);
+  const m = seg.meta || {};
+  const tags = seg.final
+    ? [`<span class="tag dark">final</span>`,
+       m.final_latency_ms != null ? `<span class="tag">latency ${Math.round(m.final_latency_ms)} ms</span>` : '',
+       m.rtf != null ? `<span class="tag">RTF ${m.rtf.toFixed(2)}</span>` : '']
+    : [`<span class="tag lime">live</span>`, m.proc_ms != null ? `<span class="tag">update ${Math.round(m.proc_ms)} ms</span>` : ''];
+  el.innerHTML = `
+    <span class="node"><svg><use href="#i-doc"/></svg></span><span class="stem"></span>
+    <div class="seg-meta"><b>${fmtTime(seg.start)}</b>Segmen ${id + 1}${m.audio_sec ? ` · ${m.audio_sec.toFixed(1)} s` : ''}</div>
+    <div class="seg-card"><p>${esc(seg.text) || '<span class="muted">…</span>'}</p><div class="seg-foot">${tags.join('')}</div></div>`;
+  const dock = $(`dock-${id}`);
+  const words = seg.text ? seg.text.split(/\s+/).length : 0;
+  dock.className = `dock-item ${seg.final ? '' : 'live'}`;
+  dock.innerHTML = `${fmtTime(seg.start)}${words ? `<sup>${words}</sup>` : ''}`;
+  $('timeline').scrollLeft = $('timeline').scrollWidth;
+  $('dock').scrollLeft = $('dock').scrollWidth;
+  renderTranscript();
+}
+
+function removeSegment(id) {
+  state.segments.delete(id);
+  $(`seg-${id}`)?.remove(); $(`dock-${id}`)?.remove();
+  renderTranscript();
+}
+
+function renderTranscript() {
+  const segs = [...state.segments.values()].filter((s) => s.text);
+  const finals = segs.filter((s) => s.final);
+  $('v-words').textContent = finals.reduce((n, s) => n + s.text.split(/\s+/).length, 0);
+  $('seg-count').textContent = finals.length;
+  $('transcript').innerHTML = segs.length
+    ? segs.map((s) => (s.final ? esc(s.text) : `<span class="partial-text">${esc(s.text)}</span>`)).join(' ')
+    : '<span class="muted">Belum ada transkrip.</span>';
+  $('transcript').scrollTop = $('transcript').scrollHeight;
+}
+
+function currentText() {
+  return [...state.segments.values()].filter((s) => s.final && s.text).map((s) => s.text).join(' ');
+}
+$('btn-copy').onclick = async () => {
+  const t = currentText(); if (!t) return toast('Belum ada transkrip.');
+  await navigator.clipboard.writeText(t); toast('Transkrip disalin.');
+};
+$('btn-download').onclick = () => {
+  const t = currentText(); if (!t) return toast('Belum ada transkrip.');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([t], { type: 'text/plain' }));
+  a.download = `transkrip_${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.txt`;
+  a.click();
+};
+$('btn-clear').onclick = () => { if (!state.recording) { resetBoard(); $('track').innerHTML = '<div class="empty" id="empty">Tekan tombol <b>●</b> lalu mulai bicara.</div>'; } };
+
+/* ---------------------------------------------------------------- waveform */
+function pushLevel(chunk) {
+  const keep = 16000 * 3;
+  const merged = new Float32Array(Math.min(keep, state.levelBuf.length + chunk.length));
+  const old = state.levelBuf.subarray(Math.max(0, state.levelBuf.length - (merged.length - chunk.length)));
+  merged.set(old); merged.set(chunk, old.length);
+  state.levelBuf = merged;
+  let sum = 0; for (const v of chunk) sum += v * v;
+  const db = 10 * Math.log10(sum / chunk.length + 1e-12);
+  $('level').textContent = `${Math.round(db)} dBFS`;
+}
+
+function drawWave() {
+  const c = $('wave'); const g = c.getContext('2d');
+  const w = (c.width = c.clientWidth * devicePixelRatio); const h = (c.height = 90 * devicePixelRatio);
+  g.clearRect(0, 0, w, h);
+  const bars = 64; const buf = state.levelBuf; const step = Math.floor(16000 * 3 / bars);
+  const bw = w / bars;
+  // baseline grid like the reference chart
+  g.strokeStyle = '#d6d5cf'; g.lineWidth = 1; g.setLineDash([3, 4]);
+  g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke(); g.setLineDash([]);
+  for (let i = 0; i < bars; i++) {
+    const start = buf.length - (bars - i) * step;
+    let peak = 0;
+    if (start >= 0) for (let j = start; j < start + step; j += 8) peak = Math.max(peak, Math.abs(buf[j]));
+    const amp = Math.min(1, Math.sqrt(peak) * 1.3);
+    const bh = Math.max(3, amp * (h - 10));
+    g.fillStyle = i > bars - 6 ? '#b9cc2a' : '#e3f55a';
+    const x = i * bw + bw * 0.18;
+    const y = (h - bh) / 2;
+    g.beginPath(); g.roundRect(x, y, bw * 0.64, bh, bw * 0.3); g.fill();
+  }
+  requestAnimationFrame(drawWave);
+}
+
+/* ---------------------------------------------------------------- history */
+function loadHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch { return []; } }
+function saveHistory(ev) {
+  const h = loadHistory();
+  h.unshift({ id: Date.now(), at: new Date().toLocaleString('id-ID'), model: $('session-name').textContent,
+              transcript: ev.transcript, summary: ev.summary, file: ev.session_file });
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0, 50)));
+}
+function renderHistory() {
+  const h = loadHistory();
+  $('history-list').innerHTML = h.length ? h.map((s, i) =>
+    `<div class="hist-item" data-i="${i}"><div><b>${esc(s.model)}</b><small>${esc(s.at)}</small></div><span class="tag">${s.summary.words} kata</span></div>`).join('')
+    : '<p class="muted">Belum ada sesi.</p>';
+}
+$('history-list').addEventListener('click', (e) => {
+  const item = e.target.closest('.hist-item'); if (!item) return;
+  document.querySelectorAll('.hist-item').forEach((x) => x.classList.toggle('active', x === item));
+  const s = loadHistory()[item.dataset.i];
+  $('history-title').textContent = `${s.model} · ${s.at}`;
+  $('history-text').textContent = s.transcript || '(kosong)';
+  const sm = s.summary;
+  const p = (o) => (o ? `${Math.round(o.p50)} ms` : '–');
+  $('history-stats').innerHTML = [
+    ['Durasi audio', `${sm.session_audio_sec} s`], ['Segmen', sm.segments], ['Kata', sm.words],
+    ['Latency awal (p50)', p(sm.first_partial_latency_ms)], ['Update (p50)', p(sm.partial_update_proc_ms)],
+    ['Latency final (p50)', p(sm.final_latency_ms)], ['RTF rata-rata', sm.rtf_mean ?? '–'],
+  ].map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('')
+    + `<div class="stat" style="grid-column:1/-1"><small>File sesi</small><code>${esc(s.file)}</code></div>`;
+  state.lastTranscript = s.transcript;
+});
+
+/* ---------------------------------------------------------------- evaluation */
+$('btn-fill').onclick = () => { $('hyp').value = state.lastTranscript || currentText(); };
+$('btn-score').onclick = async () => {
+  const body = { reference: $('ref').value, hypothesis: $('hyp').value };
+  const r = await (await fetch('/api/score', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+  if (r.error) return toast(r.error);
+  $('score-stats').innerHTML = [
+    ['WER', `${r.wer}%`, true], ['CER', `${r.cer}%`, true], ['Benar', r.hits], ['Substitusi', r.substitutions],
+    ['Deletion', r.deletions], ['Insertion', r.insertions], ['Kata referensi', r.ref_words],
+  ].map(([k, v, hl]) => `<div class="stat ${hl ? 'hl' : ''}"><small>${k}</small><b>${v}</b></div>`).join('');
+  $('score-align').innerHTML = r.alignment.map((a) => {
+    if (a.type === 'equal') return `<span class="w equal">${esc(a.ref)}</span>`;
+    if (a.type === 'substitute') return `<span class="w substitute" title="ref: ${esc(a.ref)}">${esc(a.hyp)}</span>`;
+    if (a.type === 'delete') return `<span class="w delete">${esc(a.ref)}</span>`;
+    return `<span class="w insert">${esc(a.hyp)}</span>`;
+  }).join('') + '<div class="legend"><span class="w substitute">substitusi</span><span class="w delete">deletion</span><span class="w insert">insertion</span></div>';
+};
+
+loadModels();
+drawWave();

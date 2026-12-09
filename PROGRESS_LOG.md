@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-09 20:09
+- **Branch:** `rafif-dev`
+- **File:** `app/` (baru), `tests/test_streaming.py`, `config/config.yaml`, `requirements.txt`, `README.md`
+- **Deskripsi:** Aplikasi real-time (FastAPI + WebSocket + UI web): streaming mikrofon, VAD, transkrip sementara/final, pilihan model CNN-BiLSTM-CTC dan Whisper, pengukuran latency per sesi, tab Evaluasi WER/CER, riwayat sesi. Tes streaming (5) lulus; uji end-to-end Whisper-small di CPU berhasil tapi RTF ~1.5 (perlu GPU).
+
 ### 2026-12-09 19:49
 - **Branch:** `rafif-dev`
 - **File:** `PROGRESS_LOG.md`
