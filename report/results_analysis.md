@@ -7,7 +7,7 @@ Answers to the research questions from the full test run. Every number comes fro
 - `output/plots/test/` (plots)
 
 The full test was run in the Kaggle notebook [evaluating-noise-robustness-in-indonesian-asr](https://www.kaggle.com/code/darrenvincent/evaluating-noise-robustness-in-indonesian-asr);
-the data audit in [aol-dl-data](https://www.kaggle.com/code/darrenvincent/aol-dl-data) and the training in [aol-dl-train-cnn-bilstm-ctc](https://www.kaggle.com/code/darrenvincent/aol-dl-train-cnn-bilstm-ctc).
+the data audit in [dataset](https://www.kaggle.com/code/darrenvincent/dataset) and the training in [train-cnn-bilstm-ctc](https://www.kaggle.com/code/darrenvincent/train-cnn-bilstm-ctc).
 
 ## 1. What was run
 

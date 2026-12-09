@@ -16,8 +16,8 @@ Conditions: **Clean, 20 dB, 10 dB, 5 dB, 0 dB**. Metrics: WER, CER, absolute/rel
 > model and the full test (15,673 utterances x 5 conditions) were run on Kaggle (Tesla T4, 16 GB): see
 > [Full runs on Kaggle](#full-runs-on-kaggle). Results are summarized [below](#results); the full analysis is in
 > [`report/results_analysis.md`](report/results_analysis.md). The extension adds material for the Deep Learning and
-> Speech Recognition courses without new training (training curves, a generalization-gap check, a model comparison
-> and a latency benchmark): see [Using this repository for Deep Learning and Speech Recognition](#using-this-repository-for-deep-learning-and-speech-recognition).
+> Speech Recognition courses (training curves, a generalization-gap check, a model comparison, a latency benchmark
+> and a separate, pre-registered noise-augmentation experiment that is still running): see [Using this repository for Deep Learning and Speech Recognition](#using-this-repository-for-deep-learning-and-speech-recognition).
 > The final results are protected by sha256 hashes (`python -m src.check_protected verify`).
 
 ## Research questions
@@ -99,11 +99,20 @@ the full test set). With the lecturer's approval, the training and the full test
 all three models on the same Tesla T4 GPU so that RTFx stays comparable. This repository holds the code, the pilot
 and the downloaded results. The notebooks show the runs with their logs and outputs:
 
-| Notebook | What it does | Code commit | Run |
-|---|---|---|---|
-| [aol-dl-data](https://www.kaggle.com/code/darrenvincent/aol-dl-data) | Downloads both datasets, runs the audit and checks the result is identical to the laptop | [`e55a836`](https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR/tree/e55a836df4b1b2c1de0ae087a8ed6bceb9060e83) | CPU |
-| [aol-dl-train-cnn-bilstm-ctc](https://www.kaggle.com/code/darrenvincent/aol-dl-train-cnn-bilstm-ctc) | Downloads and checks the data again, then trains the custom model | [`6f22cc7`](https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR/tree/6f22cc7ea763270d2b00ddcb240685a0048745a3) | T4, 7.1 h (48 epochs) |
-| [evaluating-noise-robustness-in-indonesian-asr](https://www.kaggle.com/code/darrenvincent/evaluating-noise-robustness-in-indonesian-asr) | Checks data and model, repeats the pilot and compares it with the laptop, then runs and evaluates the full test | [`ce13344`](https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR/tree/ce13344706adeb57410848e8e6c3661c10a80c1f) | T4, 7.3 h (one session) |
+| Notebook | Folder in `notebooks/kaggle/` | What it does | Code commit | Run |
+|---|---|---|---|---|
+| [dataset](https://www.kaggle.com/code/darrenvincent/dataset) | `data/` | Downloads both datasets, runs the audit and checks the result is identical to the laptop | [`e55a836`](https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR/tree/e55a836df4b1b2c1de0ae087a8ed6bceb9060e83) | CPU |
+| [train-cnn-bilstm-ctc](https://www.kaggle.com/code/darrenvincent/train-cnn-bilstm-ctc) | `train_cnn_bilstm_ctc/` | Downloads and checks the data again, then trains the custom model | [`6f22cc7`](https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR/tree/6f22cc7ea763270d2b00ddcb240685a0048745a3) | T4, 7.1 h (48 epochs) |
+| [evaluating-noise-robustness-in-indonesian-asr](https://www.kaggle.com/code/darrenvincent/evaluating-noise-robustness-in-indonesian-asr) | `full_test/` | Checks data and model, repeats the pilot and compares it with the laptop, then runs and evaluates the full test | [`ce13344`](https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR/tree/ce13344706adeb57410848e8e6c3661c10a80c1f) | T4, 7.3 h (one session) |
+| `aol-dl-train-cnn-bilstm-ctc-aug` | `train_cnn_bilstm_ctc_aug/` | Extension: gets and audits the data (`src/kaggle_setup.py`), trains with `--augment` ([Noise-augmentation experiment](#noise-augmentation-experiment-in-progress)) | [`ac23e65`](https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR/tree/ac23e6594bab503db7e7858e8f5b502da5d76a15) | T4, in progress |
+| `aol-dl-infer-cnn-bilstm-ctc-aug` | `infer_cnn_bilstm_ctc_aug/` | Extension: rebuilds the test mixtures (checked byte-identical to the laptop) and transcribes them with the augmented `best.pt` | | not run yet |
+
+- Each folder holds the notebook and its `kernel-metadata.json` (the Kaggle CLI needs one folder per kernel). The
+  repository copies of the first three are the latest saved version on Kaggle: the same code as the runs, with
+  shorter comments. The actual runs, with their outputs and logs, are Version 1 on Kaggle.
+- Files saved from the runs, in `output/kaggle/`: `TEST_STATUS.json` (status of the full test: code commit, models
+  finished, session hours, pilot check), `PILOT_CHECK.json` (the pilot repeated on Kaggle compared with the laptop
+  run) and `config_kaggle_test.yaml` (configuration of the full test: Kaggle paths, Whisper batch size 16).
 
 - Each notebook clones this repository (branch `dev_darren`) when it runs and calls the same `python -m src...`
   commands as the [Pipeline](#pipeline). Only the paths in `config.yaml` point to Kaggle folders, and Whisper uses
@@ -116,8 +125,6 @@ and the downloaded results. The notebooks show the runs with their logs and outp
   Re-running `src.evaluate` locally on the downloaded predictions reproduces every result table.
 - Environment on Kaggle: Python 3.13, PyTorch 2.11 (CUDA 13.0), transformers 5.23.0, jiwer 4.0.0.
   Laptop: Python 3.12, PyTorch 2.11 (CUDA 12.6), transformers 5.23.0.
-- **Versions on Kaggle:** Version 1 of each notebook is the run, with its output and logs, and is shown by default.
-  Version 3 is the same code with shorter comments, saved without running (Version 2 is an intermediate tidy-up).
 - **Running a notebook again** clones the latest code on `dev_darren`. Since the runs above, the code changed only
   in plot styling, comments and the added analysis script, and these changes were checked to give identical results.
 
@@ -173,30 +180,134 @@ and `vocab` entries.
 
 ## Using this repository for Deep Learning and Speech Recognition
 
-The same study serves two courses. Each course has a folder in `report/` that links the relevant files; shared
-material (user testing of the app, common figures) is in `report/shared/`. App: `<APP_LINK_TBD>`.
+The same study serves two courses. This section maps each course to its files. The written course reports are
+still to come; their tables and figures come from `output/`. App: `<APP_LINK_TBD>`.
 
 | Course | Focus | Code | Outputs |
 |---|---|---|---|
-| Deep Learning ([`report/dl/`](report/dl/README.md)) | Custom architecture, training from scratch, generalization, model size and cost | `src/custom_cnn_bilstm_ctc.py`, `src/train_custom_model.py`, `src/plot_training.py`, `src/generalization_gap.py`, `src/model_comparison.py` | `output/training/custom_cnn_bilstm_ctc/`, `output/plots/training/`, `output/results/comparison/` |
-| Speech Recognition ([`report/sr/`](report/sr/README.md)) | WER/CER under noise, noise categories, error types, speed and latency | `src/noise_mixing.py`, `src/inference.py`, `src/evaluate.py`, `src/analysis.py`, `src/latency_benchmark.py` | `output/results/test/`, `output/plots/test/`, `output/results/latency/` |
-| Shared ([`report/shared/`](report/shared/README.md)) | User testing of the app, figures used by both reports | | `report/shared/user_testing/` |
+| Deep Learning | Custom architecture, training from scratch, generalization, model size and cost, noise augmentation | `src/custom_cnn_bilstm_ctc.py`, `src/train_custom_model.py`, `src/plot_training.py`, `src/generalization_gap.py`, `src/model_comparison.py`, `src/compare_aug.py` | `output/training/`, `output/plots/training/`, `output/results/comparison/`, `output/plots/test/accuracy_vs_speed.png` |
+| Speech Recognition | WER/CER under noise, noise categories, error types, speed and latency | `src/noise_mixing.py`, `src/inference.py`, `src/evaluate.py`, `src/analysis.py`, `src/latency_benchmark.py` | `output/results/test/` (incl. `analysis/`), `output/plots/test/`, `output/results/latency/`, [`report/results_analysis.md`](report/results_analysis.md) |
+| Both | User testing of the app; shared figures (WER vs SNR, accuracy vs speed, training curves, model comparison) are linked from `output/`, not copied | | `report/shared/user_testing/` |
 
-Extension outputs (no new training; the test split is not used):
+The extension outputs below use no test data for any decision, and only the noise-augmentation run trains a model.
 
-- **Training record** ([`output/training/custom_cnn_bilstm_ctc/`](output/training/custom_cnn_bilstm_ctc/README.md)):
-  unmodified copies of the Kaggle run's `history.csv`, `training_summary.json`, `config_kaggle_train.yaml` and
-  `DATA_INFO.json`. That run logged train loss and val WER/CER per epoch; `val_loss` and per-epoch train WER/CER
-  were added to `src.train_custom_model` afterwards and apply to new runs only.
+### Training record and generalization gap
+
+`output/training/custom_cnn_bilstm_ctc/` holds unmodified copies of the baseline training record (the original
+folder `output/models/custom_cnn_bilstm_ctc/` is git-ignored with the checkpoints):
+
+- **Source:** the Kaggle run [train-cnn-bilstm-ctc](https://www.kaggle.com/code/darrenvincent/train-cnn-bilstm-ctc),
+  code commit `6f22cc7`, one Tesla T4. Files: `history.csv` (per epoch: `epoch, train_loss, val_wer, val_cer,
+  train_sec, epoch_sec`, WER/CER as fractions), `training_summary.json` (best val CER, epochs, data sizes, parameter
+  count, model config, software and hardware), `config_kaggle_train.yaml` and `DATA_INFO.json` (manifest
+  fingerprints checked against the laptop).
+- **Validation metrics are optimistic.** They come from a fixed 2,000-utterance subset of the val split
+  (`random_state=42`), and the val sentences also occur in the training split. They mostly measure generalization
+  to new speakers, not to new text.
+- **No val loss and no per-epoch train WER/CER for the baseline.** `val_loss` and the `train_eval_*` columns were
+  added to `src.train_custom_model` after this run and exist only for new runs.
 - **Training curves** (`python -m src.plot_training`): `output/plots/training/custom_cnn_bilstm_ctc/loss.png` and
   `metrics.png`, best epoch (lowest val CER) marked.
-- **Generalization gap** (`python -m src.generalization_gap`): `best.pt` scored on a fixed 2,000-utterance training
-  subset and on the 2,000-utterance val subset used during training, both clean
-  (`output/training/custom_cnn_bilstm_ctc/generalization_gap.csv`).
-- **Model comparison** (`python -m src.model_comparison`): parameters, checkpoint size, training cost, clean and
-  0 dB WER/CER, RTFx and GPU memory in one table (`output/results/comparison/`).
-- **Latency** (`python -m src.latency_benchmark`): batch-1 latency for 1-8 s chunks cut from clean val audio, on the
-  laptop GPU and CPU (`output/results/latency/`). Laptop numbers, not comparable to the T4 RTFx.
+- **Generalization gap** (`python -m src.generalization_gap`, `generalization_gap.csv`): `best.pt` scored clean on a
+  fixed 2,000-utterance training subset and on the val subset: train-eval 0.18 % WER / 0.07 % CER, val 2.32 % WER /
+  0.69 % CER.
+
+### Model comparison
+
+`python -m src.model_comparison` writes `output/results/comparison/model_comparison.csv`. It only reads existing
+files (`best.pt`, the local Hugging Face cache at the pinned revisions, the final tables in `output/results/test/`);
+no number was measured again.
+
+- `n_params`: custom counted from `best.pt`; pretrained counted from the cached `config.json`, built on the meta
+  device (tied weights counted once). `checkpoint_size_mb`: file size in MB (10^6 bytes) of `best.pt` or of the
+  cached weight files (`size_note` says which).
+- `training_time_h`, `training_hardware`, `training_note`: only the custom model was trained (48 epochs, 7.1 h);
+  empty for the pretrained models.
+- `wer_clean`, `wer_0dB`, `cer_clean`, `cer_0dB`: corpus-level % on the full test set, copied from
+  `summary_by_model_condition.csv`. `rtfx`, `inference_sec_total` (78,365 utterance-conditions, warm-up excluded) and
+  `peak_gpu_memory_gb` come from the full-test run.
+- `inference_hardware`, `inference_batch_size`, `inference_dtype`: Whisper float16 batch 16, Wav2Vec2 float32 batch
+  8, custom float32 batch 16. RTFx and memory depend on these settings.
+- **Hardware labels:** every training and full-test number is from one Tesla T4 (Kaggle, 16 GB). The laptop was not
+  used for any number in this table.
+
+### Latency (laptop)
+
+`python -m src.latency_benchmark` writes `output/results/latency/latency_nvidia-geforce-rtx-3050-laptop-gpu.csv`
+(columns `model, device, device_name, dtype, chunk_sec, status, n, mean_ms, median_ms, p95_ms, rtf`) and a `.json`
+with the setup (software versions, CPU threads, code commit).
+
+- **Setup:** chunks of 1, 2, 4 and 8 s cut at seeded offsets from 20 clean **validation** utterances per length (seed
+  42; the test split is not used). Each call is `model.transcribe([chunk])` at batch 1, timed end to end with CUDA
+  synchronization, after 3 warm-up calls. Precision as in `config.yaml`, greedy decoding.
+- **Hardware:** laptop RTX 3050 (4 GB, shared with the display) and its CPU (8 PyTorch threads), Windows 11. These
+  are single-chunk latencies, not comparable to the batch throughput (RTFx) on the T4. Whisper is not run on CPU.
+
+| Model | Device | 1 s | 2 s | 4 s | 8 s |
+|---|---|---|---|---|---|
+| CNN-BiLSTM-CTC | GPU | 21 (0.021) | 33 (0.017) | 61 (0.015) | 110 (0.014) |
+| CNN-BiLSTM-CTC | CPU | 29 (0.029) | 51 (0.026) | 94 (0.024) | 161 (0.020) |
+| Wav2Vec2 XLSR | GPU | 59 (0.059) | 75 (0.038) | 125 (0.031) | 260 (0.033) |
+| Wav2Vec2 XLSR | CPU | 344 (0.344) | 419 (0.209) | 686 (0.172) | 1,436 (0.179) |
+| Whisper Large-v3 | GPU | 3,346 (3.35) | 8,385 (4.19) | 13,002 (3.25) | 15,528 (1.94) |
+
+Mean latency in ms per chunk, RTF (latency / chunk duration) in brackets; below 1 is faster than real time.
+
+- **None of the models streams.** The BiLSTM is bidirectional and Whisper is an encoder-decoder over the whole input,
+  so each needs the complete chunk; Wav2Vec2 is used the same way. Every chunk is transcribed independently.
+- **The Whisper rows are not representative.** Whisper pads every input to 30 s, and its float16 weights (about
+  3.1 GB) barely fit on the 4 GB card next to the display. Latency is high and varies strongly (p95 up to 1.7x the
+  median), probably because the driver moves memory to shared system RAM (not measured). Read these rows as "does not
+  run in real time on a 4 GB laptop GPU". All numbers are indicative, measured once with other programs running.
+
+### Noise-augmentation experiment (in progress)
+
+A secondary experiment: the baseline CNN-BiLSTM-CTC trained again from scratch with on-the-fly noise
+(`custom_cnn_bilstm_ctc_aug`, `src.train_custom_model --augment`). The final results are not touched: it has its own
+model name, checkpoint folder (`output/models/custom_cnn_bilstm_ctc_aug/`, git-ignored), training record folder
+(`output/training/custom_cnn_bilstm_ctc_aug/`, filled after the run) and result tag `test_aug`.
+
+- **Pre-registered design** (`augmentation` block in `config.yaml`, fixed before training): per utterance and epoch,
+  noise with probability 0.5; SNR uniform in [0, 20] dB, measured on active speech like the test mixtures; noise from
+  `noise_train`, restricted to the 6 evaluation categories (56 files, about 47 min), preloaded; category uniform,
+  then file uniform, then a random offset, with clipping protection per mixture. The draw is seeded per (seed 42,
+  epoch, utterance index), so `--resume` reproduces it.
+- **Silent crops:** a noise crop quieter than -60 dBFS is redrawn. This fix (`ac23e65`) followed the crash of
+  Version 1 of the run on `noise_train/Munching_1.wav`.
+- **Everything else as the baseline:** clean val subset for checkpoint selection (val CER), clean train-eval subset,
+  same features, architecture, vocabulary, optimizer, schedule, batch size, epochs, early stopping and seed.
+- **Evaluation:** test inference uses the same mixtures as the final results (`conditions_test.csv`, checked
+  byte-identical). `src.compare_aug` compares tag `test_aug` with the final baseline predictions (read only), per
+  condition and per noise category, with a paired bootstrap 95 % CI of the difference. Outputs:
+  `output/results/test_aug/`, `output/plots/test_aug/`.
+- **Caveats:** single seed (training variance between runs is not measured). Matched categories: the training noise
+  has the same 6 categories as the test noise, from different recordings, so the result is about robustness to these
+  noise types, not to unseen noise. If the run stops at `--max-hours` before early stopping, `best.pt` is still valid
+  and `training_summary.json` has `"finished": false`.
+
+```bash
+python -m src.train_custom_model --augment --out-dir output/models/custom_cnn_bilstm_ctc_aug   # Kaggle T4
+python -m src.inference --models custom_cnn_bilstm_ctc_aug --split test --tag-suffix aug        # Kaggle T4
+python -m src.compare_aug                                                                       # laptop
+```
+
+On Kaggle, both notebooks are started with `kaggle kernels push -p notebooks/kaggle/<folder> --accelerator
+NvidiaTeslaT4` (inference only after training has finished). After inference, put
+`predictions_test_aug_custom_cnn_bilstm_ctc_aug.csv` and `run_test_aug_custom_cnn_bilstm_ctc_aug.json` in
+`output/predictions/`, then run `src.compare_aug`.
+
+### User testing (draft)
+
+> **Draft, pending coordination with the app developer.** The protocol (app, participants, tasks, models compared,
+> date) is still to be decided.
+
+- Templates: `report/shared/user_testing/questionnaire_template.md` and `ratings_template.csv` (rating 1-5 per task,
+  optional comment). The app uses the custom CNN-BiLSTM-CTC `best.pt`.
+- Consent: every participant is told what is recorded and how it is stored, agrees before starting and can stop at
+  any time. Signed consent forms stay offline with the organizers.
+- **Anonymization:** participants appear only as `P01`, `P02`, ... in every file. No names, e-mail addresses, phone
+  numbers or other personal data, and no audio recordings of participants, are committed. Any link between IDs and
+  people stays offline.
 
 ## Datasets
 
@@ -266,6 +377,12 @@ data/
 notebooks/
   exploration.ipynb         # dataset audit and EDA
   experiments.ipynb         # listen to pilot mixtures
+  kaggle/                   # one folder per Kaggle notebook, with its kernel-metadata.json:
+    data/                   #   data download and audit (copy of the run's code)
+    train_cnn_bilstm_ctc/   #   baseline training (copy of the run's code)
+    full_test/              #   full test of the three models (copy of the run's code)
+    train_cnn_bilstm_ctc_aug/   # noise-augmented training
+    infer_cnn_bilstm_ctc_aug/   # test inference of the augmented model
 src/
   data_loader.py            # download, metadata, audio loading, manifests
   audio_validation.py       # integrity, duration, silence/RMS, clipping, valid/review/invalid
@@ -283,6 +400,8 @@ src/
   generalization_gap.py     # best.pt on a train subset vs. the val subset
   model_comparison.py       # size, cost, accuracy and speed of the three models
   latency_benchmark.py      # batch-1 chunk latency on val audio (laptop)
+  kaggle_setup.py           # data download and audit for the extension notebooks on Kaggle
+  compare_aug.py            # augmented vs. baseline model on the same test mixtures
 config/config.yaml          # all experiment settings
 output/
   predictions/              # predictions and run metadata per tag (test_pilot, test)
@@ -292,19 +411,17 @@ output/
   plots/                    # plots per tag
   plots/training/           # training curves
   training/                 # training record of the custom model and the generalization-gap check
-  kaggle/                   # status, pilot check, configuration and notebook links of the Kaggle runs
+  kaggle/                   # status, pilot check and configuration of the Kaggle full test
   PROTECTED_SHA256.txt      # sha256 of every final result file and of the baseline best.pt
   models/, logs/            # checkpoints and logs (not committed)
 tests/                      # unit tests: normalization, SNR mixing, metrics, resume, analysis, config, guards
 report/
   results_analysis.md       # answers to the research questions
   whisper_model_selection.md
-  dl/                       # Deep Learning course material (links to outputs)
-  sr/                       # Speech Recognition course material (links to outputs)
-  shared/                   # material for both courses, incl. user_testing/ templates
+  shared/user_testing/      # questionnaire and ratings templates (draft)
 ```
 
-The final report and presentation also go in `report/`; their tables and figures come from `output/`.
+The final reports and presentation also go in `report/`; their tables and figures come from `output/`.
 
 ## Pipeline
 
@@ -384,7 +501,7 @@ baseline folder `output/models/custom_cnn_bilstm_ctc/`); a new run refuses to st
 - Padding: packed sequences with per-utterance output lengths. Decoding: CTC greedy.
 - Training: AdamW (lr 5e-4, weight decay 1e-5), one-cycle schedule, batch 16, gradient clipping 5.0, mixed precision, at most 50 epochs, early stopping after 5 epochs without improvement in CER on a fixed-seed 2,000-utterance validation subset.
 - Training data are shuffled with seed 42 + epoch number. After every epoch the full training state (model, optimizer, learning-rate schedule, early-stopping counter) is saved to `last.pt`, so an interrupted run continues with `--resume` on the same data order and schedule. A resumed run was checked against an uninterrupted one: the losses agree to the fourth decimal place (GPU arithmetic is not bit-exact).
-- Result ([Kaggle notebook](https://www.kaggle.com/code/darrenvincent/aol-dl-train-cnn-bilstm-ctc), T4, all 72,987 training utterances): early stopping after 48 epochs (8.9 min per epoch, 7.1 h), best epoch 43 with validation WER 2.32 % and CER 0.69 %. The validation sentences also occur in the training split, so these numbers are optimistic.
+- Result ([Kaggle notebook](https://www.kaggle.com/code/darrenvincent/train-cnn-bilstm-ctc), T4, all 72,987 training utterances): early stopping after 48 epochs (8.9 min per epoch, 7.1 h), best epoch 43 with validation WER 2.32 % and CER 0.69 %. The validation sentences also occur in the training split, so these numbers are optimistic.
 
 **Text normalization** (`preprocessing.normalize_text`, used for both references and hypotheses): NFKC, lowercase, `%` → `persen`, digits → Indonesian words (`2018` → `dua ribu delapan belas`), hyphens → spaces, accent stripping, punctuation removal, whitespace collapse. No stemming or lemmatization. Original transcripts are never modified.
 
