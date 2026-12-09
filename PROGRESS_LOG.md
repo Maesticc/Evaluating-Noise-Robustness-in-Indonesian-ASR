@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 02:02
+- **Branch:** `rafif-dev`
+- **File:** `app/static/style.css`, `app/static/index.html`, `app/static/app.js`
+- **Deskripsi:** Latar belakang lime diganti latar kosmik (bintang + aurora lime/hijau/biru, CSS saja) dan tombol on/off animasi latar di pojok kanan bawah (tersimpan di browser, default mati jika sistem diatur kurangi animasi).
+
 ### 2026-12-10 01:56
 - **Branch:** `rafif-dev`
 - **File:** `app/static/index.html`, `app/static/app.js`, `app/static/style.css`

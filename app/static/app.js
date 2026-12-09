@@ -447,6 +447,19 @@ $('live-file').addEventListener('change', async () => {
   }
 });
 
+/* ---------------------------------------------------------------- background animation toggle */
+(() => {
+  const saved = localStorage.getItem('lt-motion');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const apply = (on) => {
+    document.body.classList.toggle('still', !on);
+    $('motion-label').textContent = `Animasi latar: ${on ? 'on' : 'off'}`;
+  };
+  let on = saved ? saved === 'on' : !reduce;
+  apply(on);
+  $('motion-toggle').onclick = () => { on = !on; localStorage.setItem('lt-motion', on ? 'on' : 'off'); apply(on); };
+})();
+
 loadModels();
 drawWave();
 // open a tab directly, e.g. /#eval
