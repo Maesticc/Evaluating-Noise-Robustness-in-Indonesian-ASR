@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-09 20:41
+- **Branch:** `rafif-dev`
+- **File:** `app/static/style.css`
+- **Deskripsi:** Perbaikan layout responsive (HP/tablet/desktop): bingkai tidak lagi terdorong keluar layar, tampilan HP tanpa bingkai, tombol rekam dan dock menempel di bawah. Dicek dengan screenshot 390/800/1366 px.
+
 ### 2026-12-09 20:14
 - **Branch:** `rafif-dev`
 - **File:** `app/server.py`, `app/static/app.js`
