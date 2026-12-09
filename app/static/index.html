@@ -12,7 +12,6 @@
   <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h2l2-6 3 12 3-9 2 6 2-3h4"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12l3 3 5-6"/></symbol>
-  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/></symbol>
   <symbol id="i-doc" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2.5"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></symbol>
@@ -32,7 +31,6 @@
         <button class="tab active" data-view="live"><svg><use href="#i-wave"/></svg>Live</button>
         <button class="tab" data-view="history"><svg><use href="#i-clock"/></svg>Riwayat</button>
         <button class="tab" data-view="eval"><svg><use href="#i-check"/></svg>Evaluasi</button>
-        <button class="tab" data-view="about"><svg><use href="#i-info"/></svg>Tentang</button>
       </nav>
     </header>
 
@@ -160,20 +158,6 @@
       </div>
     </section>
 
-    <!-- ABOUT -->
-    <section class="view" id="view-about">
-      <div class="card about">
-        <h2>Transkripsi kuliah real-time untuk mahasiswa dan siswa</h2>
-        <p>Aplikasi menampilkan teks penjelasan guru/dosen selagi mereka berbicara, sehingga pelajar bisa fokus mendengarkan dan meninjau ulang materi. Semua pengenalan suara berjalan <b>lokal</b> di perangkat ini, tanpa API speech recognition eksternal.</p>
-        <ol>
-          <li>Mikrofon browser → audio 16 kHz dikirim per 100 ms lewat WebSocket ke server lokal.</li>
-          <li>Voice activity detection memotong aliran menjadi segmen ucapan.</li>
-          <li>Selama segmen berjalan, model men-decode ulang segmen setiap interval → <b>transkrip sementara</b>.</li>
-          <li>Saat pembicara jeda, segmen di-decode final → <b>transkrip tetap</b>.</li>
-        </ol>
-        <p>Model: <b>CNN-BiLSTM-CTC</b> (dilatih sendiri, ringan) dan <b>Whisper</b> (pretrained, lebih tahan noise). Setiap sesi disimpan di <code>output/realtime_sessions/</code> beserta pengukuran latency.</p>
-      </div>
-    </section>
 
     <footer class="dock">
       <span class="dock-icon"><svg><use href="#i-clock"/></svg></span>

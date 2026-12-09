@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 01:53
+- **Branch:** `rafif-dev`
+- **File:** `app/static/index.html`, `app/static/style.css`
+- **Deskripsi:** Halaman dan tab Tentang dihapus dari aplikasi.
+
 ### 2026-12-10 01:51
 - **Branch:** `rafif-dev`
 - **File:** `report/figures/system_architecture.svg`, `report/figures/system_architecture.png`
