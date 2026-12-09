@@ -11,10 +11,14 @@ Comparative study of Indonesian automatic speech recognition (ASR) under environ
 
 Conditions: **Clean, 20 dB, 10 dB, 5 dB, 0 dB**. Metrics: WER, CER, absolute/relative WER degradation, RTFx.
 
-> **Status: complete.** The pilot (small training batch: 30 test utterances x 5 conditions) was run on a laptop
-> (RTX 3050, 4 GB). The training of the custom model and the full test (15,673 utterances x 5 conditions) were run
-> on Kaggle (Tesla T4, 16 GB): see [Full runs on Kaggle](#full-runs-on-kaggle). Results are summarized
-> [below](#results); the full analysis is in [`report/results_analysis.md`](report/results_analysis.md).
+> **Status: main study complete and frozen; extension phase for the course deliverables.** The pilot (small
+> training batch: 30 test utterances x 5 conditions) was run on a laptop (RTX 3050, 4 GB). The training of the custom
+> model and the full test (15,673 utterances x 5 conditions) were run on Kaggle (Tesla T4, 16 GB): see
+> [Full runs on Kaggle](#full-runs-on-kaggle). Results are summarized [below](#results); the full analysis is in
+> [`report/results_analysis.md`](report/results_analysis.md). The extension adds material for the Deep Learning and
+> Speech Recognition courses without new training (training curves, a generalization-gap check, a model comparison
+> and a latency benchmark): see [Using this repository for Deep Learning and Speech Recognition](#using-this-repository-for-deep-learning-and-speech-recognition).
+> The final results are protected by sha256 hashes (`python -m src.check_protected verify`).
 
 ## Research questions
 
@@ -117,6 +121,83 @@ and the downloaded results. The notebooks show the runs with their logs and outp
 - **Running a notebook again** clones the latest code on `dev_darren`. Since the runs above, the code changed only
   in plot styling, comments and the added analysis script, and these changes were checked to give identical results.
 
+## Download the trained model
+
+The trained custom CNN-BiLSTM-CTC checkpoint (`best.pt`, epoch 43 of the Kaggle run) is published as a GitHub
+Release asset, because checkpoints are not committed to the repository.
+
+| | |
+|---|---|
+| Download | `<GITHUB_RELEASE_URL_TBD>` |
+| File | `best.pt`, 17,651,795 bytes (17.7 MB) |
+| sha256 | `4222c1baf006a97a135013623accd7f37d5942f1b935c252d14d9b620415781b` |
+| Parameters | 4,393,722 (architecture and features stored in the checkpoint) |
+| Validation (fixed 2,000-utterance subset) | WER 2.32 %, CER 0.69 % (optimistic, see [Limitations](#limitations)) |
+
+**Training data licence.** The model was trained on the
+[Indonesian-ASR-11-Class-Dataset](https://huggingface.co/datasets/Atika88/Indonesian-ASR-11-Class-Dataset)
+(CC BY 4.0, DOI [10.57967/hf/10345](https://doi.org/10.57967/hf/10345)). Attribution is required: cite the dataset
+when you use or redistribute the model or its outputs.
+
+**Security.** The checkpoint is a PyTorch pickle file, and loading an untrusted pickle can run arbitrary code.
+Check the sha256 before loading:
+
+```bash
+sha256sum best.pt                                     # Linux / macOS / Git Bash
+certutil -hashfile best.pt SHA256                     # Windows
+```
+
+Loading it (place the file at `output/models/custom_cnn_bilstm_ctc/best.pt`, the path in `config.yaml`):
+
+```python
+import hashlib
+
+from src.custom_cnn_bilstm_ctc import load_checkpoint, pad_batch
+from src.data_loader import load_audio
+
+path = "output/models/custom_cnn_bilstm_ctc/best.pt"
+expected = "4222c1baf006a97a135013623accd7f37d5942f1b935c252d14d9b620415781b"
+assert hashlib.sha256(open(path, "rb").read()).hexdigest() == expected, "checksum mismatch: do not load"
+
+model = load_checkpoint(path, device="cpu")           # CustomASR in eval mode, vocabulary included
+wave, _ = load_audio("path/to/audio.wav", 16000)      # mono, resampled to 16 kHz
+wave_batch, lengths = pad_batch([wave], "cpu")
+log_probs, out_lengths = model(wave_batch, lengths)
+print(model.greedy_decode(log_probs, out_lengths)[0])  # normalized lowercase text
+```
+
+`load_checkpoint` uses `torch.load(..., weights_only=False)`. The checkpoint holds only tensors, strings, numbers,
+lists and dicts, so `torch.load(path, weights_only=True)` also loads it (tested with PyTorch 2.11): applications
+that only need the weights can use that safer mode and rebuild the model with `CustomASR` from the stored `config`
+and `vocab` entries.
+
+## Using this repository for Deep Learning and Speech Recognition
+
+The same study serves two courses. Each course has a folder in `report/` that links the relevant files; shared
+material (user testing of the app, common figures) is in `report/shared/`. App: `<APP_LINK_TBD>`.
+
+| Course | Focus | Code | Outputs |
+|---|---|---|---|
+| Deep Learning ([`report/dl/`](report/dl/README.md)) | Custom architecture, training from scratch, generalization, model size and cost | `src/custom_cnn_bilstm_ctc.py`, `src/train_custom_model.py`, `src/plot_training.py`, `src/generalization_gap.py`, `src/model_comparison.py` | `output/training/custom_cnn_bilstm_ctc/`, `output/plots/training/`, `output/results/comparison/` |
+| Speech Recognition ([`report/sr/`](report/sr/README.md)) | WER/CER under noise, noise categories, error types, speed and latency | `src/noise_mixing.py`, `src/inference.py`, `src/evaluate.py`, `src/analysis.py`, `src/latency_benchmark.py` | `output/results/test/`, `output/plots/test/`, `output/results/latency/` |
+| Shared ([`report/shared/`](report/shared/README.md)) | User testing of the app, figures used by both reports | | `report/shared/user_testing/` |
+
+Extension outputs (no new training; the test split is not used):
+
+- **Training record** ([`output/training/custom_cnn_bilstm_ctc/`](output/training/custom_cnn_bilstm_ctc/README.md)):
+  unmodified copies of the Kaggle run's `history.csv`, `training_summary.json`, `config_kaggle_train.yaml` and
+  `DATA_INFO.json`. That run logged train loss and val WER/CER per epoch; `val_loss` and per-epoch train WER/CER
+  were added to `src.train_custom_model` afterwards and apply to new runs only.
+- **Training curves** (`python -m src.plot_training`): `output/plots/training/custom_cnn_bilstm_ctc/loss.png` and
+  `metrics.png`, best epoch (lowest val CER) marked.
+- **Generalization gap** (`python -m src.generalization_gap`): `best.pt` scored on a fixed 2,000-utterance training
+  subset and on the 2,000-utterance val subset used during training, both clean
+  (`output/training/custom_cnn_bilstm_ctc/generalization_gap.csv`).
+- **Model comparison** (`python -m src.model_comparison`): parameters, checkpoint size, training cost, clean and
+  0 dB WER/CER, RTFx and GPU memory in one table (`output/results/comparison/`).
+- **Latency** (`python -m src.latency_benchmark`): batch-1 latency for 1-8 s chunks cut from clean val audio, on the
+  laptop GPU and CPU (`output/results/latency/`). Laptop numbers, not comparable to the T4 RTFx.
+
 ## Datasets
 
 | Dataset | Used for | Not used for |
@@ -196,18 +277,31 @@ src/
   inference.py              # predictions, runtime and configuration per model
   evaluate.py               # WER, CER, degradation, RTFx, tables and plots
   analysis.py               # error types, paired model differences, noise ranking, per speaker
-  utils.py                  # config, seeds, logging, environment info
+  utils.py                  # config, seeds, logging, environment info, final-results guard
+  check_protected.py        # sha256 check of the final results (write / verify)
+  plot_training.py          # training curves from history.csv
+  generalization_gap.py     # best.pt on a train subset vs. the val subset
+  model_comparison.py       # size, cost, accuracy and speed of the three models
+  latency_benchmark.py      # batch-1 chunk latency on val audio (laptop)
 config/config.yaml          # all experiment settings
 output/
   predictions/              # predictions and run metadata per tag (test_pilot, test)
   results/                  # result tables per tag
+  results/comparison/       # model comparison table
+  results/latency/          # latency benchmark (laptop)
   plots/                    # plots per tag
+  plots/training/           # training curves
+  training/                 # training record of the custom model and the generalization-gap check
   kaggle/                   # status, pilot check, configuration and notebook links of the Kaggle runs
+  PROTECTED_SHA256.txt      # sha256 of every final result file and of the baseline best.pt
   models/, logs/            # checkpoints and logs (not committed)
-tests/                      # unit tests: normalization, SNR mixing, metrics, resume, analysis, config
+tests/                      # unit tests: normalization, SNR mixing, metrics, resume, analysis, config, guards
 report/
   results_analysis.md       # answers to the research questions
   whisper_model_selection.md
+  dl/                       # Deep Learning course material (links to outputs)
+  sr/                       # Speech Recognition course material (links to outputs)
+  shared/                   # material for both courses, incl. user_testing/ templates
 ```
 
 The final report and presentation also go in `report/`; their tables and figures come from `output/`.
@@ -249,10 +343,23 @@ python -m src.analysis --pilot
 
 # 6. Full comparison
 python -m src.noise_mixing build-pairs --split test
-python -m src.inference [--max-hours H]                         # an interrupted run continues with --resume
-python -m src.evaluate
+python -m src.inference --allow-final-overwrite [--max-hours H] # an interrupted run continues with --resume
+python -m src.evaluate --allow-final-overwrite                  # tag test is protected: refused without the flag
 python -m src.analysis
+
+# 7. Extension (course deliverables, no training; run on the laptop)
+python -m src.check_protected verify                            # before and after: final results unchanged
+python -m src.plot_training
+python -m src.generalization_gap
+python -m src.model_comparison
+python -m src.latency_benchmark
 ```
+
+`src.inference` and `src.evaluate` refuse to write tag `test`, which holds the final results, unless
+`--allow-final-overwrite` is given. `src.train_custom_model --out-dir DIR` writes checkpoints to `DIR` (default: the
+baseline folder `output/models/custom_cnn_bilstm_ctc/`); a new run refuses to start when `DIR` already holds a
+`best.pt`. New training runs log `val_loss` and train WER/CER/loss on a fixed 2,000-utterance training subset
+(`train_eval_*` columns in `history.csv`).
 
 ## Experimental protocol
 
