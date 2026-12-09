@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 02:05
+- **Branch:** `rafif-dev`
+- **File:** `app/static/style.css`
+- **Deskripsi:** Aurora latar diredupkan (brightness 70%).
+
 ### 2026-12-10 02:04
 - **Branch:** `rafif-dev`
 - **File:** `app/static/style.css`
