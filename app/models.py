@@ -1,8 +1,9 @@
 """Local ASR models for the real-time app. Reuses the loaders from src/model_loader.py.
 
 - ctc:     the CNN-BiLSTM-CTC trained in this project (checkpoint from config models.custom_cnn_bilstm_ctc)
-- whisper: a smaller Whisper checkpoint (config realtime.whisper), because Large-v3 is too slow
-           to re-decode every update on a laptop
+- whisper:  a smaller Whisper checkpoint (config realtime.whisper), because Large-v3 is too slow
+            to re-decode every update on a laptop (main model)
+- wav2vec2: the pretrained Wav2Vec2 XLSR Indonesian from the experiments (comparison)
 """
 
 from __future__ import annotations
@@ -14,11 +15,12 @@ import time
 import numpy as np
 import torch
 
-from src.model_loader import CustomModel, WhisperModel
+from src.model_loader import CustomModel, Wav2Vec2Model, WhisperModel
 
 APP_MODELS = {
-    "ctc": "CNN-BiLSTM-CTC",
     "whisper": "Whisper",
+    "ctc": "CNN-BiLSTM-CTC",
+    "wav2vec2": "Wav2Vec2",
 }
 
 
@@ -48,6 +50,8 @@ class ModelRegistry:
             wcfg = cfg["models"]["whisper"]
             wcfg.update(self.rt.get("whisper", {}))
             return WhisperModel(cfg, self.device)
+        if key == "wav2vec2":
+            return Wav2Vec2Model(self.cfg, self.device)
         raise ValueError(f"Unknown model '{key}'. Choose from {list(APP_MODELS)}")
 
     def get(self, key: str):

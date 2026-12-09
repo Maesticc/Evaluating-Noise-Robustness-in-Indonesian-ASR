@@ -42,3 +42,6 @@ Thumbs.db
 
 # Planning document (kept locally)
 ASR_Noise_Robustness_Comparative_Study_Plan_*.pdf
+
+# Real-time app sessions (may contain participants' speech)
+output/realtime_sessions/

@@ -8,7 +8,7 @@ const fmtTime = (sec) => {
 const HISTORY_KEY = 'live-transcribe-history';
 
 const state = {
-  model: 'ctc', models: [], ws: null, ctx: null, stream: null, node: null,
+  model: 'whisper', models: [], ws: null, ctx: null, stream: null, node: null,
   recording: false, startedAt: 0, timer: null,
   segments: new Map(),          // id -> {start, text, final, meta}
   lastTranscript: '', levelBuf: new Float32Array(0),

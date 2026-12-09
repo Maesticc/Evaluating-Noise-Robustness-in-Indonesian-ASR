@@ -124,7 +124,7 @@ async def ws_transcribe(ws: WebSocket):
                 continue
             data = json.loads(msg.get("text") or "{}")
             if data.get("type") == "start":
-                key = data.get("model", "ctc")
+                key = data.get("model", "whisper")
                 await ws.send_text(json.dumps({"type": "loading", "model": key}))
                 try:
                     _, info = await asyncio.to_thread(registry.get, key)

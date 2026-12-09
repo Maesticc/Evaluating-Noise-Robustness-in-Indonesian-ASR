@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 01:18
+- **Branch:** `rafif-dev`
+- **File:** `app/models.py`, `app/server.py`, `app/static/app.js`, `config/config.yaml`, `src/custom_cnn_bilstm_ctc.py`, `.gitignore`
+- **Deskripsi:** Masukan tim: Whisper-small jadi model default (revision dikunci `973afd2`), Wav2Vec2 ditambahkan sebagai pembanding (uji GPU: update p50 37 ms, RTF 0.04), checkpoint CTC dimuat dengan `weights_only=True`, `output/realtime_sessions/` masuk `.gitignore` (bisa berisi ucapan peserta). 36 tes lulus.
+
 ### 2026-12-09 20:52
 - **Branch:** `rafif-dev`
 - **File:** `.venv/` (lokal, tidak di-commit), `PROGRESS_LOG.md`
