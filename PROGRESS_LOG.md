@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 02:03
+- **Branch:** `rafif-dev`
+- **File:** `app/static/style.css`
+- **Deskripsi:** Animasi latar kini sepenuhnya diatur tombol on/off (aturan CSS reduced-motion yang menimpa tombol dihapus); gerak aurora dan kelip bintang dipercepat agar terlihat.
+
 ### 2026-12-10 02:02
 - **Branch:** `rafif-dev`
 - **File:** `app/static/style.css`
