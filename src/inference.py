@@ -5,8 +5,11 @@ after every batch to a .partial.csv file, so a stopped run continues with --resu
 
 Usage:
     python -m src.inference [--models ...] [--pilot] [--resume] [--max-hours H] [--allow-final-overwrite]
+    python -m src.inference --models custom_cnn_bilstm_ctc_aug --split test --tag-suffix aug   # tag test_aug
 
 Tag `test` holds the final predictions: writing it is refused unless --allow-final-overwrite is given.
+--tag-suffix S reads the same conditions manifest but writes tag <split>[_pilot]_S, so an extension model is
+scored on exactly the same mixtures without touching the final tag.
 """
 
 from __future__ import annotations
@@ -19,7 +22,7 @@ import traceback
 import pandas as pd
 import torch
 
-from src.model_loader import MODEL_NAMES, load_model
+from src.model_loader import ALL_MODEL_NAMES, MODEL_NAMES, load_model
 from src.noise_mixing import generate_waveform
 from src.utils import (ensure_dir, environment_info, get_logger, guard_final_tag, load_config, load_json,
                        manifest_path, project_path, resolve_device, save_json, set_seed)
@@ -148,10 +151,17 @@ def run_model(cfg: dict, name: str, conditions: pd.DataFrame, tag: str, device: 
     return True
 
 
+def output_tag(split: str, pilot: bool = False, suffix: str | None = None, limit: int | None = None) -> str:
+    """Tag of the written predictions: <split>[_pilot][_<suffix>][_limit<N>]."""
+    if suffix is not None and (not suffix or not suffix.replace("_", "").isalnum()):
+        raise ValueError(f"--tag-suffix must be letters, digits or '_', got {suffix!r}")
+    return f"{split}{'_pilot' if pilot else ''}{f'_{suffix}' if suffix else ''}{f'_limit{limit}' if limit else ''}"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", default=None)
-    parser.add_argument("--models", nargs="+", default=list(MODEL_NAMES), choices=MODEL_NAMES)
+    parser.add_argument("--models", nargs="+", default=list(MODEL_NAMES), choices=ALL_MODEL_NAMES)
     parser.add_argument("--split", default="test")
     parser.add_argument("--pilot", action="store_true")
     parser.add_argument("--resume", action="store_true", help="Continue an unfinished run (skips rows already done)")
@@ -160,22 +170,24 @@ def main() -> None:
     parser.add_argument("--limit", type=int, default=None, help="Debug only: first N utterances")
     parser.add_argument("--allow-final-overwrite", action="store_true",
                         help="Allow rewriting the final predictions of tag 'test' (refused by default)")
+    parser.add_argument("--tag-suffix", default=None,
+                        help="Write tag <split>[_pilot]_<suffix> (same conditions manifest), e.g. 'aug' -> test_aug")
     args = parser.parse_args()
-    guard_final_tag(f"{args.split}{'_pilot' if args.pilot else ''}{f'_limit{args.limit}' if args.limit else ''}",
+    guard_final_tag(output_tag(args.split, args.pilot, args.tag_suffix, args.limit),
                     args.allow_final_overwrite)  # before loading data or models
     deadline = time.time() + args.max_hours * 3600 if args.max_hours else None
 
     cfg = load_config(args.config)
     set_seed(cfg["project"]["seed"])
     device = resolve_device(cfg["inference"]["device"])
-    tag = f"{args.split}{'_pilot' if args.pilot else ''}"
-    conditions = pd.read_csv(manifest_path(cfg, f"conditions_{tag}.csv"))
+    manifest_tag = f"{args.split}{'_pilot' if args.pilot else ''}"
+    conditions = pd.read_csv(manifest_path(cfg, f"conditions_{manifest_tag}.csv"))
     conditions["noise_id"] = conditions["noise_id"].fillna("")
     conditions["noise_category"] = conditions["noise_category"].fillna("")
     if args.limit:
         keep = sorted(conditions["utt_id"].unique())[: args.limit]
         conditions = conditions[conditions["utt_id"].isin(keep)]
-        tag += f"_limit{args.limit}"
+    tag = output_tag(args.split, args.pilot, args.tag_suffix, args.limit)
     for name in args.models:
         if not run_model(cfg, name, conditions, tag, device, resume=args.resume, deadline=deadline):
             print(f"Stopped at the time budget during {name}. Run the same command with --resume to continue.")

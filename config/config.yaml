@@ -85,9 +85,19 @@ mixing:
 pilot:
   n_utterances: 30
 
+# Noise augmentation for the extension run (python -m src.train_custom_model --augment), fixed in advance.
+# Per training utterance and epoch: noise with probability p_noise, SNR uniform in [snr_min_db, snr_max_db],
+# category uniform over the evaluation categories, then a file uniform within it, then a random offset.
+# Validation and train-eval subsets stay clean.
+augmentation:
+  p_noise: 0.5
+  snr_min_db: 0.0
+  snr_max_db: 20.0
+  noise_pool: noise_train   # restricted to the evaluation categories
+
 models:
   custom_cnn_bilstm_ctc:
-    features:                    # log-Mel filterbank, frozen for all runs
+    features: &ctc_features      # log-Mel filterbank, frozen for all runs
       sample_rate: 16000
       n_fft: 400                 # 25 ms window
       win_length: 400
@@ -95,7 +105,7 @@ models:
       n_mels: 80
       log_offset: 1.0e-6
       per_utterance_norm: true
-    architecture:
+    architecture: &ctc_architecture
       cnn_channels: [32, 32]
       lstm_hidden: 256
       lstm_layers: 3
@@ -114,6 +124,15 @@ models:
       num_workers: 2
       amp: true
     checkpoint: output/models/custom_cnn_bilstm_ctc/best.pt
+    batch_size: 16               # inference batch size
+
+  # Extension experiment: the same model trained from scratch with noise augmentation (--augment).
+  # Features and architecture are aliases of the baseline blocks, so they cannot drift; training
+  # hyperparameters are read from the baseline `training` block.
+  custom_cnn_bilstm_ctc_aug:
+    features: *ctc_features
+    architecture: *ctc_architecture
+    checkpoint: output/models/custom_cnn_bilstm_ctc_aug/best.pt
     batch_size: 16               # inference batch size
 
   # revision = exact Hugging Face commit, so every run uses the same model version

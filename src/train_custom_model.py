@@ -10,8 +10,15 @@ be followed over training.
 Checkpoints go to --out-dir (default: the folder of `models.custom_cnn_bilstm_ctc.checkpoint`). A new run
 refuses to start when that folder already holds best.pt: pass a new --out-dir or continue with --resume.
 
+--augment trains the extension model `custom_cnn_bilstm_ctc_aug` (default folder: its configured checkpoint)
+with the pre-registered noise augmentation of the `augmentation` config block: each training utterance, each
+epoch, gets noise with probability p_noise at an SNR drawn uniformly from [snr_min_db, snr_max_db]. The noise
+comes from the noise_train pool restricted to the evaluation categories (category uniform, then file uniform,
+then a random offset). The draw depends only on (seed, epoch, index), so --resume reproduces it. Validation
+and train-eval subsets stay clean. Everything else is identical to the baseline run.
+
 Usage:
-    python -m src.train_custom_model [--max-epochs N] [--resume] [--max-hours H] [--out-dir DIR]
+    python -m src.train_custom_model [--max-epochs N] [--resume] [--max-hours H] [--out-dir DIR] [--augment]
 """
 
 from __future__ import annotations
@@ -28,12 +35,14 @@ from torch.utils.data import DataLoader, Dataset
 
 from src.custom_cnn_bilstm_ctc import CharVocab, CustomASR, pad_batch, save_checkpoint
 from src.data_loader import eligible_speech
-from src.noise_mixing import load_speech
+from src.noise_mixing import load_noise, load_speech, mix_at_snr, pairing_noise, select_noise_segment
 from src.preprocessing import normalize_text
 from src.utils import (ensure_dir, environment_info, get_logger, load_config, project_path, resolve_device,
-                       save_json, set_seed)
+                       save_json, set_seed, stable_seed)
 
 TRAIN_EVAL_UTTERANCES = 2000  # fixed-seed subset of the training split scored every epoch
+BASELINE_MODEL = "custom_cnn_bilstm_ctc"
+AUG_MODEL = "custom_cnn_bilstm_ctc_aug"
 
 
 class SpeechDataset(Dataset):
@@ -48,6 +57,61 @@ class SpeechDataset(Dataset):
         wave = load_speech(self.cfg, row["audio_path"])
         text = normalize_text(row["transcript"], self.cfg)
         return wave, torch.tensor(self.vocab.encode(text), dtype=torch.long), text
+
+
+def augmentation_settings(cfg: dict) -> dict:
+    """The pre-registered augmentation settings plus the noise files they use (stored with the run)."""
+    acfg = cfg["augmentation"]
+    if acfg["noise_pool"] != cfg["mixing"]["augmentation_noise_pool"]:
+        raise ValueError("augmentation.noise_pool must equal mixing.augmentation_noise_pool")
+    noise = pairing_noise(cfg, "train")  # noise_train, restricted to the evaluation categories
+    return {"p_noise": float(acfg["p_noise"]), "snr_min_db": float(acfg["snr_min_db"]),
+            "snr_max_db": float(acfg["snr_max_db"]), "noise_pool": acfg["noise_pool"],
+            "categories": sorted(noise["noise_category"].unique()),
+            "noise_ids": sorted(noise["noise_id"].astype(str))}
+
+
+class AugmentedSpeechDataset(SpeechDataset):
+    """Training set with on-the-fly noise. Set `epoch` before each epoch's DataLoader is built: the noise
+    of item i depends only on (seed, epoch, i). All noise files are loaded into memory once."""
+
+    def __init__(self, cfg: dict, rows: pd.DataFrame, vocab: CharVocab):
+        super().__init__(cfg, rows, vocab)
+        acfg = cfg["augmentation"]
+        self.p_noise = float(acfg["p_noise"])
+        self.snr_min = float(acfg["snr_min_db"])
+        self.snr_max = float(acfg["snr_max_db"])
+        self.seed = cfg["project"]["seed"]
+        self.sr = cfg["audio"]["target_sample_rate"]
+        self.epoch = 1
+        # noise waveforms per category, loaded once (no disk reads per item)
+        noise = pairing_noise(cfg, "train")
+        self.categories = sorted(noise["noise_category"].unique())
+        self.noise = {}
+        for cat in self.categories:
+            paths = noise.loc[noise["noise_category"] == cat, "noise_path"]
+            self.noise[cat] = [load_noise(cfg, p) for p in paths]
+
+    def augment(self, wave: np.ndarray, i: int) -> tuple[np.ndarray, dict | None]:
+        """Return the (possibly noisy) waveform and the mixing info (None if kept clean)."""
+        rng = np.random.default_rng(stable_seed(self.seed, "aug", self.epoch, i))
+        if rng.random() >= self.p_noise:
+            return wave, None
+        snr = float(rng.uniform(self.snr_min, self.snr_max))
+        category = self.categories[int(rng.integers(len(self.categories)))]
+        files = self.noise[category]
+        noise = files[int(rng.integers(len(files)))]
+        # random start in the noise file (same rule as build_pairs; short files are tiled)
+        if noise.size >= wave.size:
+            offset = int(rng.integers(noise.size - wave.size + 1))
+        else:
+            offset = int(rng.integers(noise.size))
+        segment = select_noise_segment(noise, wave.size, offset)
+        return mix_at_snr(wave, segment, snr, self.cfg["mixing"], self.sr, gain=None)
+
+    def __getitem__(self, i):
+        wave, labels, text = super().__getitem__(i)
+        return self.augment(wave, i)[0], labels, text
 
 
 def collate(batch):
@@ -93,9 +157,9 @@ def train_eval_subset(train_df: pd.DataFrame, seed: int, n: int = TRAIN_EVAL_UTT
     return train_df.sample(n=min(n, len(train_df)), random_state=seed)
 
 
-def default_out_dir(cfg: dict):
-    """Folder of the configured checkpoint (the baseline run)."""
-    return project_path(cfg["models"]["custom_cnn_bilstm_ctc"]["checkpoint"]).parent
+def default_out_dir(cfg: dict, model: str = BASELINE_MODEL):
+    """Folder of the configured checkpoint (the baseline run, or the augmented run)."""
+    return project_path(cfg["models"][model]["checkpoint"]).parent
 
 
 def check_out_dir(out_dir, resume: bool) -> None:
@@ -136,14 +200,21 @@ def load_training_state(path, settings: dict, model, optim, sched, scaler, devic
 
 def train(cfg: dict, max_epochs: int | None = None, max_train_utt: int | None = None, resume: bool = False,
           max_hours: float | None = None, out_dir=None,
-          train_eval_utt: int = TRAIN_EVAL_UTTERANCES) -> None:
+          train_eval_utt: int = TRAIN_EVAL_UTTERANCES, augment: bool = False) -> None:
     """`max_hours`: stop after the last epoch that fits in this time (e.g. a Kaggle session).
-    `out_dir`: checkpoint folder (default: folder of the configured checkpoint)."""
+    `out_dir`: checkpoint folder (default: folder of the configured checkpoint).
+    `augment`: train the noise-augmented model (training hyperparameters stay those of the baseline)."""
     session_start = time.time()
-    mcfg = cfg["models"]["custom_cnn_bilstm_ctc"]
-    tcfg = mcfg["training"]
+    model_name = AUG_MODEL if augment else BASELINE_MODEL
+    tcfg = cfg["models"][BASELINE_MODEL]["training"]
+    mcfg = cfg["models"][BASELINE_MODEL]
+    if augment:  # features/architecture from the aug entry (YAML aliases of the baseline blocks)
+        mcfg = {**cfg["models"][AUG_MODEL], "training": tcfg}
+        for key in ("features", "architecture"):
+            if mcfg[key] != cfg["models"][BASELINE_MODEL][key]:
+                raise ValueError(f"{AUG_MODEL}.{key} differs from the baseline; it must be identical")
     seed = cfg["project"]["seed"]
-    out_dir = project_path(out_dir) if out_dir else default_out_dir(cfg)
+    out_dir = project_path(out_dir) if out_dir else default_out_dir(cfg, model_name)
     check_out_dir(out_dir, resume)  # before any data loading
     out_dir = ensure_dir(out_dir)
     set_seed(seed)
@@ -161,7 +232,12 @@ def train(cfg: dict, max_epochs: int | None = None, max_train_utt: int | None = 
     vocab = CharVocab.from_texts(normalize_text(t, cfg) for t in train_df["transcript"])
     log.info("Vocabulary (%d incl. blank): %s", len(vocab), "".join(vocab.itos[1:]))
 
-    train_set = SpeechDataset(cfg, train_df, vocab)
+    aug = augmentation_settings(cfg) if augment else None
+    aug_extra = {"model_name": AUG_MODEL, "augmentation": aug} if augment else {}  # saved with the run
+    if augment:
+        log.info("Noise augmentation: p=%.2f, SNR U[%.1f, %.1f] dB, %d noise files in %s",
+                 aug["p_noise"], aug["snr_min_db"], aug["snr_max_db"], len(aug["noise_ids"]), aug["categories"])
+    train_set = AugmentedSpeechDataset(cfg, train_df, vocab) if augment else SpeechDataset(cfg, train_df, vocab)
     steps_per_epoch = math.ceil(len(train_set) / tcfg["batch_size"])
     val_loader = DataLoader(SpeechDataset(cfg, val_df, vocab), batch_size=tcfg["batch_size"], shuffle=False,
                             collate_fn=collate, num_workers=tcfg["num_workers"])
@@ -183,6 +259,8 @@ def train(cfg: dict, max_epochs: int | None = None, max_train_utt: int | None = 
     last_path = out_dir / "last.pt"
     # A run can only be resumed with the same settings it was started with.
     settings = {"epochs": epochs, "n_train": len(train_df), "vocab": vocab.itos}
+    if augment:
+        settings["augmentation"] = aug
     start_epoch, best, patience, history = 1, math.inf, 0, []
     if resume:
         start_epoch, best, patience, history = load_training_state(last_path, settings, model, optim, sched,
@@ -204,7 +282,9 @@ def train(cfg: dict, max_epochs: int | None = None, max_train_utt: int | None = 
                 log.info("Time budget of %.1f h reached after epoch %d; continue with --resume", max_hours, epoch - 1)
                 stopped_by_time = True
                 break
-        # shuffle order depends only on the epoch, so a resumed run sees the same order
+        # shuffle order (and the noise, with --augment) depends only on the epoch, so a resumed run sees the same
+        if augment:
+            train_set.epoch = epoch
         train_loader = DataLoader(train_set, batch_size=tcfg["batch_size"], shuffle=True, collate_fn=collate,
                                   num_workers=tcfg["num_workers"],
                                   generator=torch.Generator().manual_seed(seed + epoch))
@@ -246,7 +326,8 @@ def train(cfg: dict, max_epochs: int | None = None, max_train_utt: int | None = 
         if score < best:
             best, patience = score, 0
             save_checkpoint(out_dir / "best.pt", model, mcfg,
-                            {"epoch": epoch, "val": {k: val[k] for k in ("wer", "cer")}, "seed": seed})
+                            {"epoch": epoch, "val": {k: val[k] for k in ("wer", "cer")}, "seed": seed,
+                             **aug_extra})
             log.info("New best val %s %.4f -> saved %s", metric, score, out_dir / "best.pt")
         else:
             patience += 1
@@ -255,6 +336,7 @@ def train(cfg: dict, max_epochs: int | None = None, max_train_utt: int | None = 
     save_json({"best_val_" + metric: best, "epochs_run": len(history), "finished": not stopped_by_time,
                "n_train": len(train_df), "n_val": len(val_df), "n_train_eval": len(train_eval_df),
                "n_params": n_params, "config": mcfg,
+               **aug_extra,
                "environment": environment_info()},
               out_dir / "training_summary.json")
 
@@ -272,9 +354,11 @@ def main() -> None:
                              "to overwrite an existing best.pt there.")
     parser.add_argument("--train-eval-utterances", type=int, default=TRAIN_EVAL_UTTERANCES,
                         help="Size of the fixed training subset scored every epoch")
+    parser.add_argument("--augment", action="store_true",
+                        help="Train custom_cnn_bilstm_ctc_aug with the pre-registered noise augmentation")
     args = parser.parse_args()
     train(load_config(args.config), args.max_epochs, args.max_train_utterances, args.resume, args.max_hours,
-          args.out_dir, args.train_eval_utterances)
+          args.out_dir, args.train_eval_utterances, args.augment)
 
 
 if __name__ == "__main__":
