@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 01:56
+- **Branch:** `rafif-dev`
+- **File:** `app/static/index.html`, `app/static/app.js`, `app/static/style.css`
+- **Deskripsi:** Tombol Upload audio di halaman Live: file rekaman ditranskripsi dengan model terpilih dan hasilnya tampil di timeline, panel transkrip, statistik, dan riwayat (tetap juga tersedia di tab Evaluasi). Toolbar HP jadi grid 2x2.
+
 ### 2026-12-10 01:53
 - **Branch:** `rafif-dev`
 - **File:** `app/static/index.html`, `app/static/style.css`

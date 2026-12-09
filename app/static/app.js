@@ -400,6 +400,53 @@ $('btn-file').onclick = async () => {
   } finally { btn.disabled = false; }
 };
 
+/* ---------------------------------------------------------------- upload on the Live page */
+$('btn-upload-live').onclick = () => {
+  if (state.recording) return toast('Hentikan rekaman dulu.');
+  $('live-file').click();
+};
+$('live-file').addEventListener('change', async () => {
+  const f = $('live-file').files[0];
+  $('live-file').value = '';
+  if (!f) return;
+  const btn = $('btn-upload-live');
+  btn.disabled = true; $('rec-btn').classList.add('busy');
+  resetBoard();
+  $('track').innerHTML = `<div class="empty" id="empty">Memproses <b>${esc(f.name)}</b>…</div>`;
+  setStatus('Memproses');
+  $('session-name').textContent = f.name;
+  const form = new FormData();
+  form.append('file', f);
+  form.append('model', state.model);
+  form.append('participant', $('participant').value.trim());
+  form.append('task', $('task').value);
+  try {
+    const r = await (await fetch('/api/transcribe-file', { method: 'POST', body: form })).json();
+    if (r.error) throw new Error(r.error);
+    $('track').innerHTML = '';
+    r.segments.forEach((g, i) => upsertSegment(i, { start: g.start_sec, text: g.text, final: true, meta: { audio_sec: g.audio_sec } }));
+    if (!r.segments.length) $('track').innerHTML = '<div class="empty" id="empty">Tidak ada ucapan terdeteksi di file ini.</div>';
+    const s = r.summary;
+    $('session-name').textContent = `${r.model.label} · ${f.name}`;
+    $('v-dur').textContent = fmtTime(s.audio_sec); $('dock-time').textContent = fmtTime(s.audio_sec);
+    $('v-rtf').textContent = s.rtf_total.toFixed(2);
+    $('v-proc').textContent = s.final_proc_ms ? Math.round(s.final_proc_ms.p50) : '–';
+    $('v-first').textContent = '–';
+    setStatus('Selesai');
+    state.lastTranscript = r.transcript;
+    state.lastSessionFile = r.session_file;
+    saveHistory({ transcript: r.transcript, session_file: r.session_file,
+                  summary: { session_audio_sec: s.audio_sec, segments: s.segments, words: s.words, rtf_mean: s.rtf_total } });
+    toast(`Selesai · ${s.words} kata dari ${s.audio_sec} s audio`);
+  } catch (err) {
+    $('track').innerHTML = '';
+    setStatus('Error');
+    toast(err.message || 'Gagal memproses file.');
+  } finally {
+    btn.disabled = false; $('rec-btn').classList.remove('busy');
+  }
+});
+
 loadModels();
 drawWave();
 // open a tab directly, e.g. /#eval

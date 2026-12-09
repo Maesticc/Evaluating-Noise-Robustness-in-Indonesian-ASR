@@ -15,6 +15,7 @@
   <symbol id="i-doc" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2.5"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V4m-4 4 4-4 4 4M5 19h14"/></symbol>
   <symbol id="i-chip" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 17h3M12 17h7"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></symbol>
@@ -68,6 +69,8 @@
         </div>
         <span class="device-tag" id="device-tag">device: –</span>
         <div class="chips right">
+          <button class="chip dark" id="btn-upload-live" title="Transkripsi file rekaman (.wav, .mp3, .flac, .ogg)"><svg><use href="#i-up"/></svg>Upload audio</button>
+          <input type="file" id="live-file" accept=".wav,.mp3,.flac,.ogg,.m4a,.aac,.webm,.opus,audio/*" hidden>
           <button class="chip ghost" id="btn-copy"><svg><use href="#i-copy"/></svg>Salin</button>
           <button class="chip ghost" id="btn-download"><svg><use href="#i-down"/></svg>Unduh .txt</button>
           <button class="chip ghost" id="btn-clear"><svg><use href="#i-trash"/></svg>Bersihkan</button>
