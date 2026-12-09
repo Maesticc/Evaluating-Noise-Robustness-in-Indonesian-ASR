@@ -43,6 +43,7 @@ from src.utils import (ensure_dir, environment_info, get_logger, load_config, pr
 TRAIN_EVAL_UTTERANCES = 2000  # fixed-seed subset of the training split scored every epoch
 BASELINE_MODEL = "custom_cnn_bilstm_ctc"
 AUG_MODEL = "custom_cnn_bilstm_ctc_aug"
+MAX_OFFSET_DRAWS = 100  # tries to find a noise crop that is not digital silence
 
 
 class SpeechDataset(Dataset):
@@ -67,6 +68,7 @@ def augmentation_settings(cfg: dict) -> dict:
     noise = pairing_noise(cfg, "train")  # noise_train, restricted to the evaluation categories
     return {"p_noise": float(acfg["p_noise"]), "snr_min_db": float(acfg["snr_min_db"]),
             "snr_max_db": float(acfg["snr_max_db"]), "noise_pool": acfg["noise_pool"],
+            "min_noise_rms_dbfs": float(cfg["noise_audit"]["silence_rms_dbfs"]),  # quieter crops are redrawn
             "categories": sorted(noise["noise_category"].unique()),
             "noise_ids": sorted(noise["noise_id"].astype(str))}
 
@@ -84,6 +86,7 @@ class AugmentedSpeechDataset(SpeechDataset):
         self.seed = cfg["project"]["seed"]
         self.sr = cfg["audio"]["target_sample_rate"]
         self.epoch = 1
+        self.silence_power = 10 ** (cfg["noise_audit"]["silence_rms_dbfs"] / 10)  # -60 dBFS as mean power
         # noise waveforms per category, loaded once (no disk reads per item)
         noise = pairing_noise(cfg, "train")
         self.categories = sorted(noise["noise_category"].unique())
@@ -101,13 +104,18 @@ class AugmentedSpeechDataset(SpeechDataset):
         category = self.categories[int(rng.integers(len(self.categories)))]
         files = self.noise[category]
         noise = files[int(rng.integers(len(files)))]
-        # random start in the noise file (same rule as build_pairs; short files are tiled)
-        if noise.size >= wave.size:
-            offset = int(rng.integers(noise.size - wave.size + 1))
-        else:
-            offset = int(rng.integers(noise.size))
-        segment = select_noise_segment(noise, wave.size, offset)
-        return mix_at_snr(wave, segment, snr, self.cfg["mixing"], self.sr, gain=None)
+        # random start in the noise file (same rule as build_pairs; short files are tiled).
+        # A few noise_train files contain stretches of digital silence (e.g. Munching_1: 2.9 s of zeros), where no
+        # SNR can be set. Such a crop (RMS below the noise audit's silence threshold) is redrawn from the same rng.
+        for _ in range(MAX_OFFSET_DRAWS):
+            if noise.size >= wave.size:
+                offset = int(rng.integers(noise.size - wave.size + 1))
+            else:
+                offset = int(rng.integers(noise.size))
+            segment = select_noise_segment(noise, wave.size, offset)
+            if np.mean(segment.astype(np.float64) ** 2) >= self.silence_power:
+                return mix_at_snr(wave, segment, snr, self.cfg["mixing"], self.sr, gain=None)
+        raise ValueError(f"No non-silent noise segment found for item {i} after {MAX_OFFSET_DRAWS} draws")
 
     def __getitem__(self, i):
         wave, labels, text = super().__getitem__(i)

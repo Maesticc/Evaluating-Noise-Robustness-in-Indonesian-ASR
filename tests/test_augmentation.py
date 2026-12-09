@@ -231,3 +231,21 @@ def test_kaggle_config_changes_only_paths_and_checkpoint(tmp_path):
     for key in ("features", "architecture"):
         assert new["models"]["custom_cnn_bilstm_ctc_aug"][key] == old["models"]["custom_cnn_bilstm_ctc"][key]
     assert new["paths"]["noise_root"] == str(tmp_path / "data" / "ms_snsd")
+
+
+def test_silent_noise_stretches_are_never_used(cfg, monkeypatch):
+    """A noise file with a long run of digital silence (like noise_train/Munching_1.wav) must not crash mixing."""
+    def noise_with_silence(cfg, path):
+        x = _noise(path)
+        x[: x.size * 9 // 10] = 0.0  # 90 % digital silence
+        return x
+
+    monkeypatch.setattr(tcm, "load_noise", noise_with_silence)
+    ds = _dataset(cfg, 300)
+    ds.epoch = 1
+    short = np.ones(SR // 4, dtype=np.float32) * 0.1  # short item: many crops fall inside the silence
+    noisy = [ds.augment(short, i)[1] for i in range(300)]
+    assert any(x is not None for x in noisy)
+    for info in noisy:
+        if info is not None:
+            assert abs(info["achieved_snr_db"] - info["target_snr_db"]) < 0.1
