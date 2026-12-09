@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 01:51
+- **Branch:** `rafif-dev`
+- **File:** `report/figures/system_architecture.svg`, `report/figures/system_architecture.png`
+- **Deskripsi:** Diagram arsitektur sistem aplikasi real-time (browser, server lokal, StreamingTranscriber, model ASR, endpoint evaluasi, logger sesi) untuk laporan SR; SVG bisa diedit, PNG 2880x1720.
+
 ### 2026-12-10 01:28
 - **Branch:** `rafif-dev`
 - **File:** `app/server.py`, `app/static/*`, `tests/test_app_server.py`, `report/shared/user_testing/protocol.md`, `report/shared/user_testing/reading_texts.md`, `README.md`, `requirements.txt`

@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="860" viewBox="0 0 1440 860" font-family="Segoe UI, Inter, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#3b3b39"/>
+    </marker>
+    <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#7d8f12"/>
+    </marker>
+    <marker id="arrw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#ffffff"/>
+    </marker>
+    <style>
+      .panel { fill: #ebeae5; stroke: none; }
+      .box { fill: #ffffff; stroke: #cfcec8; stroke-width: 1.2; }
+      .key { fill: #e3f55a; stroke: #b9cc2a; stroke-width: 1.2; }
+      .dark { fill: #3b3b39; }
+      .title { font-size: 17px; font-weight: 600; fill: #1d1d1b; }
+      .h { font-size: 15px; font-weight: 600; fill: #1d1d1b; }
+      .t { font-size: 13px; fill: #55554f; }
+      .w { font-size: 13px; fill: #ffffff; }
+      .wh { font-size: 15px; font-weight: 600; fill: #ffffff; }
+      .lbl { font-size: 12px; fill: #3b3b39; }
+      .lblg { font-size: 12px; fill: #6a7a0c; font-weight: 600; }
+      .line { stroke: #3b3b39; stroke-width: 1.6; fill: none; }
+      .lineg { stroke: #7d8f12; stroke-width: 1.8; fill: none; }
+      .dash { stroke-dasharray: 5 4; }
+    </style>
+  </defs>
+
+  <rect width="1440" height="860" fill="#f6f5f1"/>
+
+  <!-- local boundary -->
+  <rect x="20" y="20" width="1400" height="820" rx="26" fill="none" stroke="#8a8a84" stroke-width="1.5" class="dash"/>
+  <text x="44" y="50" class="title">Laptop: everything runs locally, no external speech recognition API</text>
+
+  <!-- ============ BROWSER ============ -->
+  <rect x="44" y="72" width="330" height="744" rx="20" class="panel"/>
+  <text x="66" y="104" class="h">Browser (Chrome / Edge)</text>
+
+  <rect x="66" y="124" width="286" height="62" rx="14" class="box"/>
+  <text x="84" y="150" class="h">Microphone</text>
+  <text x="84" y="171" class="t">getUserMedia, mono</text>
+
+  <rect x="66" y="226" width="286" height="78" rx="14" class="box"/>
+  <text x="84" y="252" class="h">AudioWorklet</text>
+  <text x="84" y="273" class="t">resample 48 kHz → 16 kHz</text>
+  <text x="84" y="292" class="t">float32 chunks of 100 ms</text>
+
+  <rect x="66" y="344" width="286" height="62" rx="14" class="box"/>
+  <text x="84" y="370" class="h">WebSocket client</text>
+  <text x="84" y="391" class="t">sends audio, receives events</text>
+
+  <rect x="66" y="446" width="286" height="118" rx="14" class="key"/>
+  <text x="84" y="472" class="h">Live view</text>
+  <text x="84" y="493" class="t">timeline of segments</text>
+  <text x="84" y="512" class="t">partial text (grey) → final text</text>
+  <text x="84" y="531" class="t">latency, update time, RTF, words</text>
+  <text x="84" y="550" class="t">participant ID and task</text>
+
+  <rect x="66" y="604" width="286" height="98" rx="14" class="box"/>
+  <text x="84" y="630" class="h">Evaluation tab</text>
+  <text x="84" y="651" class="t">reference text (script)</text>
+  <text x="84" y="670" class="t">score live session, or upload</text>
+  <text x="84" y="689" class="t">a recording (.wav .mp3 .flac .ogg)</text>
+
+  <rect x="66" y="732" width="286" height="62" rx="14" class="box"/>
+  <text x="84" y="758" class="h">History</text>
+  <text x="84" y="779" class="t">past sessions (browser storage)</text>
+
+  <path d="M209 186 V226" class="line" marker-end="url(#arr)"/>
+  <path d="M209 304 V344" class="line" marker-end="url(#arr)"/>
+  <path d="M209 406 V446" class="lineg" marker-end="url(#arrg)"/>
+
+  <!-- ============ SERVER ============ -->
+  <rect x="404" y="72" width="660" height="744" rx="20" class="panel"/>
+  <text x="426" y="104" class="h">Local server (Python, FastAPI + Uvicorn)</text>
+
+  <rect x="426" y="124" width="250" height="62" rx="14" class="box"/>
+  <text x="444" y="150" class="h">WebSocket /ws</text>
+  <text x="444" y="171" class="t">start (model, ID, task) / stop</text>
+
+  <rect x="426" y="226" width="250" height="78" rx="14" class="box"/>
+  <text x="444" y="252" class="h">Audio queue + worker</text>
+  <text x="444" y="273" class="t">drains the backlog, feeds it at</text>
+  <text x="444" y="292" class="t">once (never falls behind)</text>
+
+  <!-- streaming transcriber -->
+  <rect x="426" y="336" width="616" height="260" rx="16" fill="#3b3b39"/>
+  <text x="448" y="366" class="wh">StreamingTranscriber</text>
+  <text x="640" y="366" class="w" opacity=".7">app/streaming.py</text>
+
+  <rect x="448" y="384" width="180" height="92" rx="12" fill="#4d4d4a"/>
+  <text x="464" y="408" class="wh">VAD</text>
+  <text x="464" y="428" class="w">30 ms frames, energy</text>
+  <text x="464" y="446" class="w">above adaptive</text>
+  <text x="464" y="464" class="w">noise floor + 10 dB</text>
+
+  <rect x="644" y="384" width="180" height="92" rx="12" fill="#4d4d4a"/>
+  <text x="660" y="408" class="wh">Segment buffer</text>
+  <text x="660" y="428" class="w">opens on speech onset</text>
+  <text x="660" y="446" class="w">+ 0.3 s pre-roll</text>
+  <text x="660" y="464" class="w">max 15 s</text>
+
+  <rect x="840" y="384" width="184" height="92" rx="12" fill="#e3f55a"/>
+  <text x="856" y="408" class="h">Decode scheduler</text>
+  <text x="856" y="428" class="lbl">partial: re-decode segment</text>
+  <text x="856" y="446" class="lbl">every 0.6 s (Whisper 1.0 s)</text>
+  <text x="856" y="464" class="lbl">final: after 0.7 s pause</text>
+
+  <path d="M628 430 H642" stroke="#ffffff" stroke-width="1.6" marker-end="url(#arrw)"/>
+  <path d="M824 430 H838" stroke="#ffffff" stroke-width="1.6" marker-end="url(#arrw)"/>
+
+  <text x="448" y="512" class="w">Latency measured on the server clock:</text>
+  <text x="448" y="534" class="w" opacity=".85">first partial = speech onset → first text · update = decode time per partial</text>
+  <text x="448" y="554" class="w" opacity=".85">final = last speech frame → final text (includes the pause) · RTF = decode time / audio</text>
+  <text x="448" y="578" class="w" opacity=".85">events sent back: segment_start · partial · final · summary</text>
+
+  <rect x="720" y="124" width="322" height="78" rx="14" class="box"/>
+  <text x="738" y="150" class="h">Session logger</text>
+  <text x="738" y="171" class="t">output/realtime_sessions/*.json</text>
+  <text x="738" y="190" class="t">transcript, segments, latency, WER</text>
+
+  <rect x="426" y="634" width="300" height="78" rx="14" class="box"/>
+  <text x="444" y="660" class="h">POST /api/transcribe-file</text>
+  <text x="444" y="681" class="t">decode file to 16 kHz, feed it through</text>
+  <text x="444" y="700" class="t">the same pipeline in 100 ms chunks</text>
+
+  <rect x="742" y="634" width="300" height="78" rx="14" class="box"/>
+  <text x="760" y="660" class="h">POST /api/score</text>
+  <text x="760" y="681" class="t">normalize_text (as in experiments)</text>
+  <text x="760" y="700" class="t">jiwer: WER, CER, S / D / I, alignment</text>
+
+  <rect x="426" y="740" width="616" height="54" rx="14" class="box"/>
+  <text x="444" y="764" class="h">config/config.yaml · realtime</text>
+  <text x="444" y="783" class="t">VAD and update settings, Whisper checkpoint and pinned revision, device (auto: GPU if available)</text>
+
+  <!-- server internal arrows -->
+  <path d="M551 186 V226" class="line" marker-end="url(#arr)"/>
+  <path d="M551 304 V336" class="line" marker-end="url(#arr)"/>
+  <path d="M576 634 V596" class="line" marker-end="url(#arr)"/>
+  <path d="M932 336 V202" class="line" marker-end="url(#arr)"/>
+  <text x="940" y="276" class="lbl">save on stop</text>
+  <path d="M892 634 V596" class="line dash" marker-end="url(#arr)"/>
+  <text x="900" y="620" class="lbl">score → session file</text>
+
+  <!-- ============ MODELS ============ -->
+  <rect x="1094" y="72" width="302" height="744" rx="20" class="panel"/>
+  <text x="1116" y="104" class="h">ASR models (PyTorch, local GPU)</text>
+  <text x="1116" y="126" class="t">transcribe(segment) → text</text>
+
+  <rect x="1116" y="336" width="258" height="98" rx="14" class="key"/>
+  <text x="1134" y="362" class="h">Whisper-small (default)</text>
+  <text x="1134" y="383" class="t">encoder-decoder Transformer</text>
+  <text x="1134" y="402" class="t">pretrained, language = Indonesian</text>
+  <text x="1134" y="421" class="t">most robust to noise</text>
+
+  <rect x="1116" y="454" width="258" height="80" rx="14" class="box"/>
+  <text x="1134" y="480" class="h">Wav2Vec2 XLSR Indonesian</text>
+  <text x="1134" y="501" class="t">pretrained, CTC greedy</text>
+  <text x="1134" y="520" class="t">fastest, comparison model</text>
+
+  <rect x="1116" y="554" width="258" height="80" rx="14" class="box"/>
+  <text x="1134" y="580" class="h">CNN-BiLSTM-CTC</text>
+  <text x="1134" y="601" class="t">trained in this project (best.pt)</text>
+  <text x="1134" y="620" class="t">log-Mel input, CTC greedy</text>
+
+  <!-- ============ CROSS ARROWS ============ -->
+  <!-- browser -> server audio -->
+  <path d="M352 362 H390 V155 H426" class="line" marker-end="url(#arr)"/>
+  <text x="383" y="300" class="lbl" transform="rotate(-90 383 300)">audio, PCM 16 kHz</text>
+  <!-- server -> browser events -->
+  <path d="M426 520 H398 V392 H354" class="lineg" marker-end="url(#arrg)"/>
+  <text x="414" y="505" class="lblg" transform="rotate(-90 414 505)">partial / final</text>
+  <!-- evaluation tab -> server (HTTP) -->
+  <path d="M352 652 H392 V673 H426" class="line" marker-end="url(#arr)"/>
+  <path d="M352 690 H384 V726 H760 V714" class="line" marker-end="url(#arr)"/>
+  <text x="560" y="722" class="lbl">HTTP</text>
+  <!-- decode scheduler <-> models -->
+  <path d="M1024 404 H1080" class="line"/>
+  <path d="M1080 385 V594" class="line"/>
+  <path d="M1080 385 H1114" class="line" marker-end="url(#arr)"/>
+  <path d="M1080 494 H1114" class="line" marker-end="url(#arr)"/>
+  <path d="M1080 594 H1114" class="line" marker-end="url(#arr)"/>
+  <text x="1046" y="397" class="lbl">audio</text>
+  <path d="M1080 456 H1026" class="lineg" marker-end="url(#arrg)"/>
+  <text x="1048" y="474" class="lblg">text</text>
+  <text x="1086" y="650" class="lbl">one model per session</text>
+</svg>
