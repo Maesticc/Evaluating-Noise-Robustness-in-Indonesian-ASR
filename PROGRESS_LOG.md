@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 02:04
+- **Branch:** `rafif-dev`
+- **File:** `app/static/style.css`
+- **Deskripsi:** Animasi latar dipercepat: aurora bergerak lebih jauh (siklus 9 dtk), bintang berkelip lebih cepat dan bergeser pelan diagonal secara terus-menerus.
+
 ### 2026-12-10 02:03
 - **Branch:** `rafif-dev`
 - **File:** `app/static/style.css`
