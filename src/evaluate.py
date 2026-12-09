@@ -11,6 +11,9 @@ hypotheses of every model. Confidence intervals: utterance-level bootstrap.
 
 Usage:
     python -m src.evaluate [--pilot] [--split test] [--models custom_cnn_bilstm_ctc wav2vec2 whisper]
+                           [--allow-final-overwrite]
+
+Tag `test` holds the final results: writing it is refused unless --allow-final-overwrite is given.
 """
 
 from __future__ import annotations
@@ -32,8 +35,8 @@ from matplotlib.ticker import FuncFormatter
 
 from src.model_loader import MODEL_NAMES
 from src.preprocessing import normalize_text
-from src.utils import (ensure_dir, get_logger, load_config, load_json, manifest_path, project_path,
-                       relative_to_project, results_path, save_json)
+from src.utils import (ensure_dir, get_logger, guard_final_tag, load_config, load_json, manifest_path,
+                       project_path, relative_to_project, results_path, save_json)
 
 log = get_logger("evaluate")
 CONDITION_ORDER = ["clean", "snr_20dB", "snr_10dB", "snr_5dB", "snr_0dB"]
@@ -417,8 +420,12 @@ def main() -> None:
     parser.add_argument("--models", nargs="+", default=None, choices=MODEL_NAMES,
                         help="Models to compare (default: every model with predictions). The primary "
                              "comparison uses exactly one Whisper checkpoint.")
+    parser.add_argument("--allow-final-overwrite", action="store_true",
+                        help="Allow rewriting the final results of tag 'test' (refused by default)")
     args = parser.parse_args()
-    evaluate(load_config(args.config), args.tag or f"{args.split}{'_pilot' if args.pilot else ''}", args.models)
+    tag = args.tag or f"{args.split}{'_pilot' if args.pilot else ''}"
+    guard_final_tag(tag, args.allow_final_overwrite)  # before any computation
+    evaluate(load_config(args.config), tag, args.models)
 
 
 if __name__ == "__main__":

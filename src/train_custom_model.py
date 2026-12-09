@@ -3,8 +3,15 @@
 The validation split picks the best checkpoint and stops training early; the test split is not used.
 The training state is saved to last.pt after every epoch, so a stopped run continues with --resume.
 
+Every epoch logs the train loss, the val WER/CER/CTC loss on the fixed val subset, and WER/CER/CTC loss on
+a fixed subset of training utterances (train-eval, clean audio, eval mode), so the generalization gap can
+be followed over training.
+
+Checkpoints go to --out-dir (default: the folder of `models.custom_cnn_bilstm_ctc.checkpoint`). A new run
+refuses to start when that folder already holds best.pt: pass a new --out-dir or continue with --resume.
+
 Usage:
-    python -m src.train_custom_model [--max-epochs N] [--resume] [--max-hours H]
+    python -m src.train_custom_model [--max-epochs N] [--resume] [--max-hours H] [--out-dir DIR]
 """
 
 from __future__ import annotations
@@ -25,6 +32,8 @@ from src.noise_mixing import load_speech
 from src.preprocessing import normalize_text
 from src.utils import (ensure_dir, environment_info, get_logger, load_config, project_path, resolve_device,
                        save_json, set_seed)
+
+TRAIN_EVAL_UTTERANCES = 2000  # fixed-seed subset of the training split scored every epoch
 
 
 class SpeechDataset(Dataset):
@@ -48,14 +57,54 @@ def collate(batch):
 
 @torch.no_grad()
 def evaluate(model: CustomASR, loader: DataLoader, device: str) -> dict:
+    """WER, CER (fractions) and mean CTC loss in eval mode. The loss uses the training setup (blank=0,
+    zero_infinity=True, mean over targets per utterance) and is averaged over utterances."""
     model.eval()
-    refs, hyps = [], []
-    for waves, _, texts in loader:
+    ctc = torch.nn.CTCLoss(blank=0, zero_infinity=True, reduction="none")
+    refs, hyps, losses = [], [], []
+    for waves, labels, texts in loader:
         wave, lengths = pad_batch(waves, device)
         log_probs, out_lengths = model(wave, lengths)
+        targets = torch.cat(labels).to(device)
+        target_lengths = torch.tensor([len(l) for l in labels], device=device)
+        loss = ctc(log_probs.float().transpose(0, 1), targets, out_lengths, target_lengths)
+        # same as CTCLoss(reduction="mean") per batch, but weighted by utterances across batches
+        losses += (loss / target_lengths.clamp(min=1)).tolist()
         hyps += model.greedy_decode(log_probs, out_lengths)
         refs += texts
-    return {"wer": jiwer.wer(refs, hyps), "cer": jiwer.cer(refs, hyps), "example": (refs[0], hyps[0])}
+    return {"wer": jiwer.wer(refs, hyps), "cer": jiwer.cer(refs, hyps), "loss": float(np.mean(losses)),
+            "example": (refs[0], hyps[0])}
+
+
+def training_frames(cfg: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Training utterances (duration-filtered) and the fixed-seed val subset used for checkpoint selection."""
+    tcfg = cfg["models"]["custom_cnn_bilstm_ctc"]["training"]
+    seed = cfg["project"]["seed"]
+    train_df, val_df = eligible_speech(cfg, "train"), eligible_speech(cfg, "val")
+    dur = pd.to_numeric(train_df["duration_sec"], errors="coerce")
+    train_df = train_df[dur <= tcfg["max_train_duration_sec"]]
+    if tcfg.get("max_val_utterances") and len(val_df) > tcfg["max_val_utterances"]:
+        val_df = val_df.sample(n=tcfg["max_val_utterances"], random_state=seed)
+    return train_df, val_df
+
+
+def train_eval_subset(train_df: pd.DataFrame, seed: int, n: int = TRAIN_EVAL_UTTERANCES) -> pd.DataFrame:
+    """Fixed-seed subset of the training utterances, scored on clean audio like the val subset."""
+    return train_df.sample(n=min(n, len(train_df)), random_state=seed)
+
+
+def default_out_dir(cfg: dict):
+    """Folder of the configured checkpoint (the baseline run)."""
+    return project_path(cfg["models"]["custom_cnn_bilstm_ctc"]["checkpoint"]).parent
+
+
+def check_out_dir(out_dir, resume: bool) -> None:
+    """A new (non-resume) run must not overwrite an existing best.pt."""
+    best = out_dir / "best.pt"
+    if not resume and best.exists():
+        raise FileExistsError(
+            f"{best} already exists and a new run would overwrite it. Pass a new --out-dir for a new run, "
+            "or use --resume to continue the run saved there.")
 
 
 def save_training_state(path, settings: dict, epoch: int, best: float, patience: int, history: list,
@@ -86,26 +135,28 @@ def load_training_state(path, settings: dict, model, optim, sched, scaler, devic
 
 
 def train(cfg: dict, max_epochs: int | None = None, max_train_utt: int | None = None, resume: bool = False,
-          max_hours: float | None = None) -> None:
-    """`max_hours`: stop after the last epoch that fits in this time (e.g. a Kaggle session)."""
+          max_hours: float | None = None, out_dir=None,
+          train_eval_utt: int = TRAIN_EVAL_UTTERANCES) -> None:
+    """`max_hours`: stop after the last epoch that fits in this time (e.g. a Kaggle session).
+    `out_dir`: checkpoint folder (default: folder of the configured checkpoint)."""
     session_start = time.time()
     mcfg = cfg["models"]["custom_cnn_bilstm_ctc"]
     tcfg = mcfg["training"]
     seed = cfg["project"]["seed"]
+    out_dir = project_path(out_dir) if out_dir else default_out_dir(cfg)
+    check_out_dir(out_dir, resume)  # before any data loading
+    out_dir = ensure_dir(out_dir)
     set_seed(seed)
     device = resolve_device(cfg["inference"]["device"])
-    out_dir = ensure_dir(project_path(mcfg["checkpoint"]).parent)
     log = get_logger("train_custom", project_path(cfg["paths"]["logs_dir"]) / "train_custom_model.log")
 
-    train_df, val_df = eligible_speech(cfg, "train"), eligible_speech(cfg, "val")
-    dur = pd.to_numeric(train_df["duration_sec"], errors="coerce")
-    train_df = train_df[dur <= tcfg["max_train_duration_sec"]]
+    train_df, val_df = training_frames(cfg)
     if max_train_utt or tcfg.get("max_train_utterances"):
         n = max_train_utt or tcfg["max_train_utterances"]
         train_df = train_df.sample(n=min(n, len(train_df)), random_state=seed)
-    if tcfg.get("max_val_utterances") and len(val_df) > tcfg["max_val_utterances"]:
-        val_df = val_df.sample(n=tcfg["max_val_utterances"], random_state=seed)
-    log.info("Train utterances: %d | val utterances: %d | device: %s", len(train_df), len(val_df), device)
+    train_eval_df = train_eval_subset(train_df, seed, train_eval_utt)
+    log.info("Train utterances: %d | train-eval: %d | val utterances: %d | device: %s | out: %s",
+             len(train_df), len(train_eval_df), len(val_df), device, out_dir)
 
     vocab = CharVocab.from_texts(normalize_text(t, cfg) for t in train_df["transcript"])
     log.info("Vocabulary (%d incl. blank): %s", len(vocab), "".join(vocab.itos[1:]))
@@ -114,6 +165,8 @@ def train(cfg: dict, max_epochs: int | None = None, max_train_utt: int | None = 
     steps_per_epoch = math.ceil(len(train_set) / tcfg["batch_size"])
     val_loader = DataLoader(SpeechDataset(cfg, val_df, vocab), batch_size=tcfg["batch_size"], shuffle=False,
                             collate_fn=collate, num_workers=tcfg["num_workers"])
+    train_eval_loader = DataLoader(SpeechDataset(cfg, train_eval_df, vocab), batch_size=tcfg["batch_size"],
+                                   shuffle=False, collate_fn=collate, num_workers=tcfg["num_workers"])
 
     model = CustomASR(vocab, mcfg["features"], mcfg["architecture"]).to(device)
     n_params = sum(p.numel() for p in model.parameters())
@@ -177,13 +230,17 @@ def train(cfg: dict, max_epochs: int | None = None, max_train_utt: int | None = 
 
         train_sec = time.time() - t0
         val = evaluate(model, val_loader, device)
+        tr = evaluate(model, train_eval_loader, device)
         record = {"epoch": epoch, "train_loss": float(np.mean(losses)), "val_wer": val["wer"],
-                  "val_cer": val["cer"], "train_sec": round(train_sec, 1), "epoch_sec": round(time.time() - t0, 1)}
+                  "val_cer": val["cer"], "train_sec": round(train_sec, 1), "epoch_sec": round(time.time() - t0, 1),
+                  "val_loss": val["loss"], "train_eval_wer": tr["wer"], "train_eval_cer": tr["cer"],
+                  "train_eval_loss": tr["loss"]}
         history.append(record)
         pd.DataFrame(history).to_csv(out_dir / "history.csv", index=False)  # saved every epoch
-        log.info("epoch %d | loss %.4f | val WER %.4f | val CER %.4f | train %.0fs, total %.0fs | ref=%r hyp=%r",
-                 epoch, record["train_loss"], val["wer"], val["cer"], record["train_sec"], record["epoch_sec"],
-                 *val["example"])
+        log.info("epoch %d | loss %.4f | val loss %.4f WER %.4f CER %.4f | train-eval loss %.4f WER %.4f CER %.4f"
+                 " | train %.0fs, total %.0fs | ref=%r hyp=%r",
+                 epoch, record["train_loss"], val["loss"], val["wer"], val["cer"], tr["loss"], tr["wer"], tr["cer"],
+                 record["train_sec"], record["epoch_sec"], *val["example"])
 
         score = val[metric]
         if score < best:
@@ -196,7 +253,8 @@ def train(cfg: dict, max_epochs: int | None = None, max_train_utt: int | None = 
         save_training_state(last_path, settings, epoch, best, patience, history, model, optim, sched, scaler)
 
     save_json({"best_val_" + metric: best, "epochs_run": len(history), "finished": not stopped_by_time,
-               "n_train": len(train_df), "n_val": len(val_df), "n_params": n_params, "config": mcfg,
+               "n_train": len(train_df), "n_val": len(val_df), "n_train_eval": len(train_eval_df),
+               "n_params": n_params, "config": mcfg,
                "environment": environment_info()},
               out_dir / "training_summary.json")
 
@@ -209,8 +267,14 @@ def main() -> None:
     parser.add_argument("--resume", action="store_true", help="Continue the interrupted run saved in last.pt")
     parser.add_argument("--max-hours", type=float, default=None,
                         help="Stop cleanly before this many hours (e.g. 11 on Kaggle); continue later with --resume")
+    parser.add_argument("--out-dir", default=None,
+                        help="Checkpoint folder (default: folder of the configured checkpoint). A new run refuses "
+                             "to overwrite an existing best.pt there.")
+    parser.add_argument("--train-eval-utterances", type=int, default=TRAIN_EVAL_UTTERANCES,
+                        help="Size of the fixed training subset scored every epoch")
     args = parser.parse_args()
-    train(load_config(args.config), args.max_epochs, args.max_train_utterances, args.resume, args.max_hours)
+    train(load_config(args.config), args.max_epochs, args.max_train_utterances, args.resume, args.max_hours,
+          args.out_dir, args.train_eval_utterances)
 
 
 if __name__ == "__main__":

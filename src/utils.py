@@ -50,6 +50,21 @@ def results_path(cfg: dict, tag: str) -> Path:
     return project_path(cfg["paths"].get("results_dir", "output/results")) / tag
 
 
+FINAL_TAGS = frozenset({"test"})  # tags whose predictions, tables and plots are final results
+
+
+class FinalResultsError(RuntimeError):
+    """Raised when a command would overwrite the final results without explicit permission."""
+
+
+def guard_final_tag(tag: str, allow_overwrite: bool = False) -> None:
+    """Refuse to write outputs for a final tag (e.g. `test`) unless `allow_overwrite` is set."""
+    if tag in FINAL_TAGS and not allow_overwrite:
+        raise FinalResultsError(
+            f"Tag '{tag}' holds the final results; refusing to overwrite them. Use another tag, or pass "
+            "--allow-final-overwrite if regenerating the final results is really intended.")
+
+
 def relative_to_project(path: str | os.PathLike) -> str:
     """Path relative to the repository root when possible (keeps local folders out of saved files)."""
     p = Path(path)

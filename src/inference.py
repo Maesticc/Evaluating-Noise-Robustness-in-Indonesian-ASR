@@ -4,7 +4,9 @@ Timing covers the model only (no waveform generation, no warm-up batch). Predict
 after every batch to a .partial.csv file, so a stopped run continues with --resume.
 
 Usage:
-    python -m src.inference [--models ...] [--pilot] [--resume] [--max-hours H]
+    python -m src.inference [--models ...] [--pilot] [--resume] [--max-hours H] [--allow-final-overwrite]
+
+Tag `test` holds the final predictions: writing it is refused unless --allow-final-overwrite is given.
 """
 
 from __future__ import annotations
@@ -19,8 +21,8 @@ import torch
 
 from src.model_loader import MODEL_NAMES, load_model
 from src.noise_mixing import generate_waveform
-from src.utils import (ensure_dir, environment_info, get_logger, load_config, load_json, manifest_path,
-                       project_path, resolve_device, save_json, set_seed)
+from src.utils import (ensure_dir, environment_info, get_logger, guard_final_tag, load_config, load_json,
+                       manifest_path, project_path, resolve_device, save_json, set_seed)
 
 ROW_KEY = ["utt_id", "condition", "realization"]
 
@@ -156,7 +158,11 @@ def main() -> None:
     parser.add_argument("--max-hours", type=float, default=None,
                         help="Stop cleanly after this many hours (e.g. 11 on Kaggle); continue later with --resume")
     parser.add_argument("--limit", type=int, default=None, help="Debug only: first N utterances")
+    parser.add_argument("--allow-final-overwrite", action="store_true",
+                        help="Allow rewriting the final predictions of tag 'test' (refused by default)")
     args = parser.parse_args()
+    guard_final_tag(f"{args.split}{'_pilot' if args.pilot else ''}{f'_limit{args.limit}' if args.limit else ''}",
+                    args.allow_final_overwrite)  # before loading data or models
     deadline = time.time() + args.max_hours * 3600 if args.max_hours else None
 
     cfg = load_config(args.config)
