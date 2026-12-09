@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-09 20:52
+- **Branch:** `rafif-dev`
+- **File:** `.venv/` (lokal, tidak di-commit), `PROGRESS_LOG.md`
+- **Deskripsi:** Virtual environment khusus project dengan PyTorch 2.11.0+cu126 (GPU RTX 4050), total 4.89 GB. 36 tes lulus. Uji Whisper-small di GPU (audio TTS 8.7 s): latency awal p50 779 ms, update p50 623 ms, latency final p50 1364 ms, RTF 0.40 (CPU sebelumnya: ~3100 ms, RTF 1.51).
+
 ### 2026-12-09 20:41
 - **Branch:** `rafif-dev`
 - **File:** `app/static/style.css`
