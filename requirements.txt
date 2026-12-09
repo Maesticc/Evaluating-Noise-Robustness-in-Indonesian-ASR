@@ -21,3 +21,4 @@ pytest==9.2.0
 # Real-time app (python -m app.server)
 fastapi==0.166.0
 uvicorn[standard]==0.56.0
+python-multipart==0.0.34

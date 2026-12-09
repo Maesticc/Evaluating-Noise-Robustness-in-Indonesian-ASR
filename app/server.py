@@ -9,19 +9,24 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import re
+import shutil
+import subprocess
+import tempfile
 import time
 from datetime import datetime
 from pathlib import Path
 
 import jiwer
 import numpy as np
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, File, Form, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from app.models import APP_MODELS, ModelRegistry
 from app.streaming import StreamConfig, StreamingTranscriber
+from src.data_loader import load_audio
 from src.preprocessing import normalize_text
 from src.utils import ensure_dir, load_config, project_path
 
@@ -54,16 +59,21 @@ def models():
 class ScoreRequest(BaseModel):
     reference: str
     hypothesis: str
+    session_file: str | None = None   # when given, the score is also written into that session JSON
 
 
-@app.post("/api/score")
-def score(req: ScoreRequest):
+def score_texts(reference: str, hypothesis: str) -> dict:
     """WER/CER of a transcript against a reference text, with the same normalization as the experiments."""
-    ref, hyp = normalize_text(req.reference, cfg), normalize_text(req.hypothesis, cfg)
+    ref, hyp = normalize_text(reference, cfg), normalize_text(hypothesis, cfg)
     if not ref:
         return {"error": "Teks referensi kosong."}
-    words = jiwer.process_words(ref, hyp or "")
-    chars = jiwer.process_characters(ref, hyp or "")
+    n_ref = len(ref.split())
+    if not hyp:  # nothing recognized: every reference word is a deletion
+        return {"wer": 100.0, "cer": 100.0, "substitutions": 0, "deletions": n_ref, "insertions": 0, "hits": 0,
+                "ref_words": n_ref, "reference_normalized": ref, "hypothesis_normalized": "",
+                "alignment": [{"type": "delete", "ref": ref, "hyp": ""}]}
+    words = jiwer.process_words(ref, hyp)
+    chars = jiwer.process_characters(ref, hyp)
     alignment = []
     for chunk in words.alignments[0]:
         r = words.references[0][chunk.ref_start_idx:chunk.ref_end_idx]
@@ -71,8 +81,96 @@ def score(req: ScoreRequest):
         alignment.append({"type": chunk.type, "ref": " ".join(r), "hyp": " ".join(h)})
     return {"wer": round(words.wer * 100, 2), "cer": round(chars.cer * 100, 2),
             "substitutions": words.substitutions, "deletions": words.deletions,
-            "insertions": words.insertions, "hits": words.hits, "ref_words": len(ref.split()),
+            "insertions": words.insertions, "hits": words.hits, "ref_words": n_ref,
             "reference_normalized": ref, "hypothesis_normalized": hyp, "alignment": alignment}
+
+
+def session_path(relative: str) -> Path | None:
+    """Resolve a session file name sent by the client, only inside the sessions folder."""
+    path = project_path(relative).resolve()
+    return path if path.parent == sessions_dir.resolve() and path.suffix == ".json" and path.exists() else None
+
+
+@app.post("/api/score")
+def score(req: ScoreRequest):
+    result = score_texts(req.reference, req.hypothesis)
+    if "error" not in result and req.session_file and (path := session_path(req.session_file)):
+        record = json.loads(path.read_text(encoding="utf-8"))
+        record["score"] = {"reference": req.reference, "hypothesis": req.hypothesis,
+                           **{k: result[k] for k in ("wer", "cer", "substitutions", "deletions", "insertions",
+                                                     "hits", "ref_words")}}
+        path.write_text(json.dumps(record, indent=2, ensure_ascii=False), encoding="utf-8")
+        result["saved_to"] = req.session_file
+    return result
+
+
+AUDIO_EXTENSIONS = {".wav", ".mp3", ".flac", ".ogg", ".m4a", ".aac", ".webm", ".opus"}
+
+
+def decode_audio_file(path: Path, sample_rate: int) -> np.ndarray:
+    """Read an uploaded recording as 16 kHz mono. soundfile handles wav/mp3/flac/ogg;
+    other formats (m4a, aac, webm) need ffmpeg on PATH."""
+    try:
+        return load_audio(path, target_sr=sample_rate)[0]
+    except Exception as first_error:
+        if not shutil.which("ffmpeg"):
+            raise ValueError(f"Format {path.suffix} tidak bisa dibaca tanpa ffmpeg. "
+                             "Pakai .wav/.mp3/.flac/.ogg, atau install ffmpeg.") from first_error
+        out = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", str(sample_rate),
+                              "-f", "f32le", "-"], capture_output=True, check=True)
+        return np.frombuffer(out.stdout, dtype=np.float32).copy()
+
+
+def transcribe_recording(audio: np.ndarray, key: str) -> StreamingTranscriber:
+    """Feed a recording through the same streaming pipeline as the live mode (100 ms chunks, as fast
+    as the model allows). Segmentation and decoding are identical; wall-clock latency is not meaningful."""
+    session = StreamingTranscriber(registry.transcriber(key), stream_config(key))
+    step = session.cfg.sample_rate // 10
+    for i in range(0, len(audio), step):
+        session.feed(audio[i:i + step])
+    session.flush()
+    return session
+
+
+@app.post("/api/transcribe-file")
+async def transcribe_file(file: UploadFile = File(...), model: str = Form("whisper"), reference: str = Form(""),
+                          participant: str = Form(""), task: str = Form("")):
+    suffix = Path(file.filename or "").suffix.lower()
+    if suffix not in AUDIO_EXTENSIONS:
+        return {"error": f"Format tidak didukung: {suffix or '(tanpa ekstensi)'}. "
+                         f"Pakai salah satu: {', '.join(sorted(AUDIO_EXTENSIONS))}"}
+    if model not in APP_MODELS:
+        return {"error": f"Model tidak dikenal: {model}"}
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / f"upload{suffix}"
+        path.write_bytes(await file.read())
+        try:
+            audio = await asyncio.to_thread(decode_audio_file, path, 16000)
+        except Exception as exc:
+            return {"error": f"Audio tidak bisa dibaca: {exc}"}
+    if not len(audio):
+        return {"error": "File audio kosong."}
+    try:
+        _, info = await asyncio.to_thread(registry.get, model)
+    except Exception as exc:
+        return {"error": str(exc)}
+    t0 = time.perf_counter()
+    session = await asyncio.to_thread(transcribe_recording, audio, model)
+    elapsed = time.perf_counter() - t0
+    summary = session.summary()
+    file_summary = {"audio_sec": round(len(audio) / 16000, 2), "processing_sec": round(elapsed, 2),
+                    "rtf_total": round(elapsed / (len(audio) / 16000), 3), "segments": summary["segments"],
+                    "words": summary["words"], "final_proc_ms": summary["final_proc_ms"]}
+    result = {"model": info, "transcript": session.transcript(), "summary": file_summary,
+              "segments": [{"start_sec": s["start_sec"], "audio_sec": s["audio_sec"], "text": s["text"]}
+                           for s in session.finals]}
+    if reference.strip():
+        result["score"] = score_texts(reference, session.transcript())
+    result["session_file"] = save_session(
+        {"model": info, "participant": participant, "task": task, "source": "file", "filename": file.filename},
+        session, file_summary, score=result["score"] if "wer" in result.get("score", {}) else None,
+        reference=reference)
+    return result
 
 
 def stream_config(model_key: str) -> StreamConfig:
@@ -132,7 +230,8 @@ async def ws_transcribe(ws: WebSocket):
                     await ws.send_text(json.dumps({"type": "error", "message": str(exc)}))
                     continue
                 state.update(session=StreamingTranscriber(registry.transcriber(key), stream_config(key)),
-                             model=info, started=time.perf_counter(), events=[])
+                             model=info, started=time.perf_counter(), events=[], source="live",
+                             participant=clean_label(data.get("participant")), task=clean_label(data.get("task")))
                 queue = asyncio.Queue()
                 worker_task = asyncio.create_task(worker())
                 await ws.send_text(json.dumps({"type": "ready", **info}))
@@ -154,16 +253,28 @@ async def ws_transcribe(ws: WebSocket):
             worker_task.cancel()
 
 
-def save_session(state: dict, session: StreamingTranscriber, summary: dict) -> str:
-    """Every session is saved as JSON: evidence for the latency measurements in the report."""
+def clean_label(value) -> str:
+    """Participant/task labels go into file names: keep letters, digits, '-' and '_' only."""
+    return re.sub(r"[^A-Za-z0-9_-]", "", str(value or ""))[:20]
+
+
+def save_session(state: dict, session: StreamingTranscriber, summary: dict, score: dict | None = None,
+                 reference: str = "") -> str:
+    """Every session is saved as JSON: evidence for the latency and WER results in the report.
+    Participants are identified by an ID (P01, P02, ...), never by name."""
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    path = sessions_dir / f"{stamp}_{state['model']['model']}.json"
-    record = {"created": datetime.now().isoformat(timespec="seconds"), "model": state["model"],
-              "stream_config": session.cfg.__dict__, "summary": summary, "transcript": session.transcript(),
-              "segments": session.finals, "updates": session.updates}
+    participant, task = clean_label(state.get("participant")), clean_label(state.get("task"))
+    parts = [stamp, participant, task, state["model"]["model"], state.get("source", "live")]
+    path = sessions_dir / ("_".join(p for p in parts if p) + ".json")
+    record = {"created": datetime.now().isoformat(timespec="seconds"), "source": state.get("source", "live"),
+              "participant": participant, "task": task, "filename": state.get("filename"),
+              "model": state["model"], "stream_config": session.cfg.__dict__, "summary": summary,
+              "transcript": session.transcript(), "segments": session.finals, "updates": session.updates}
+    if score:
+        record["score"] = {"reference": reference, **{k: score[k] for k in
+                           ("wer", "cer", "substitutions", "deletions", "insertions", "hits", "ref_words")}}
     path.write_text(json.dumps(record, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
     return path.relative_to(project_path(".")).as_posix()
-
 
 def main():
     import uvicorn

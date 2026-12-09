@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 01:28
+- **Branch:** `rafif-dev`
+- **File:** `app/server.py`, `app/static/*`, `tests/test_app_server.py`, `report/shared/user_testing/protocol.md`, `report/shared/user_testing/reading_texts.md`, `README.md`, `requirements.txt`
+- **Deskripsi:** Paket user testing: field ID peserta + task di app (masuk nama dan isi file sesi), skor WER/CER tersimpan ke file sesi, upload rekaman (.wav/.mp3/.flac/.ogg) lewat pipeline streaming yang sama lalu dihitung WER/CER terhadap naskah, protokol testing (task T1-T3, observasi, kuesioner 4 skala form SR) dan 4 teks bacaan. Uji upload MP3 di GPU: RTF 0.22. 41 tes lulus.
+
 ### 2026-12-10 01:18
 - **Branch:** `rafif-dev`
 - **File:** `app/models.py`, `app/server.py`, `app/static/app.js`, `config/config.yaml`, `src/custom_cnn_bilstm_ctc.py`, `.gitignore`

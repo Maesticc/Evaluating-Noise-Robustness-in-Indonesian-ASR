@@ -187,7 +187,8 @@ python -m app.server --preload ctc   # load a model before the first session
 - An energy-based VAD splits the stream into speech segments. While a segment is open, it is re-decoded every `update_interval_sec` (partial transcript); after a pause of `silence_sec` it is decoded once more (final transcript).
 - Models: the CNN-BiLSTM-CTC trained here (needs `output/models/custom_cnn_bilstm_ctc/best.pt`) and a smaller Whisper (`realtime.whisper` in `config/config.yaml`).
 - Every session is saved to `output/realtime_sessions/` with per-update latency: first partial latency, update decode time, final latency and RTF.
-- The Evaluasi tab computes WER/CER of a session against a reference text with the same normalization as the experiments.
+- The Evaluasi tab computes WER/CER against a reference text with the same normalization as the experiments, either for the last live session (the score is written into its session file) or for an uploaded recording (`.wav`, `.mp3`, `.flac`, `.ogg`; other formats need ffmpeg). Recordings go through the same streaming pipeline in 100 ms chunks, so segmentation and decoding match the live mode; for files only processing time and RTF are reported, not live latency.
+- For user testing, set the participant ID (`P01` ...) and task next to the model buttons; they are added to the session file name and content. Protocol and reading texts: `report/shared/user_testing/`.
 - Whisper needs a GPU for real-time use (CPU, whisper-small: RTF about 1.5). Install the CUDA build of PyTorch.
 
 ## Repository structure

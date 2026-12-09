@@ -39,14 +39,14 @@ async function loadModels() {
   renderChips();
 }
 function renderChips() {
-  $('model-chips').innerHTML = state.models.map((m) =>
+  $('model-chips').innerHTML = $('file-model-chips').innerHTML = state.models.map((m) =>
     `<button class="chip ${m.key === state.model ? 'active' : ''}" data-key="${m.key}" title="${esc(m.unavailable || '')}"
       ${state.recording || m.unavailable ? 'disabled' : ''}>${esc(m.label)}${m.unavailable ? ' · belum tersedia' : ''}</button>`).join('');
 }
-$('model-chips').addEventListener('click', (e) => {
+['model-chips', 'file-model-chips'].forEach((id) => $(id).addEventListener('click', (e) => {
   const b = e.target.closest('.chip'); if (!b || state.recording) return;
   state.model = b.dataset.key; renderChips();
-});
+}));
 
 /* ---------------------------------------------------------------- recording */
 $('rec-btn').addEventListener('click', () => (state.recording ? stop() : start()));
@@ -65,7 +65,7 @@ async function start() {
   const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
   ws.binaryType = 'arraybuffer';
   state.ws = ws;
-  ws.onopen = () => ws.send(JSON.stringify({ type: 'start', model: state.model }));
+  ws.onopen = () => ws.send(JSON.stringify({ type: 'start', model: state.model, participant: $('participant').value.trim(), task: $('task').value }));
   ws.onmessage = (e) => onEvent(JSON.parse(e.data));
   ws.onclose = () => { if (state.recording) { teardownAudio(); setRecording(false); toast('Koneksi ke server terputus.'); } };
   ws.onerror = () => { btn.classList.remove('busy'); toast('Server tidak dapat dihubungi.'); teardownAudio(); };
@@ -137,6 +137,7 @@ async function onEvent(ev) {
     case 'summary':
       setRecording(false); setStatus('Selesai');
       state.lastTranscript = ev.transcript;
+      state.lastSessionFile = ev.session_file;
       saveHistory(ev);
       state.ws?.close(); state.ws = null;
       toast(`Sesi tersimpan · ${ev.summary.words} kata`);
@@ -272,7 +273,8 @@ function drawWave() {
 function loadHistory() { try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; } catch { return []; } }
 function saveHistory(ev) {
   const h = loadHistory();
-  h.unshift({ id: Date.now(), at: new Date().toLocaleString('id-ID'), model: $('session-name').textContent,
+  const who = [$('participant').value.trim(), $('task').value].filter(Boolean).join(' · ');
+  h.unshift({ id: Date.now(), at: new Date().toLocaleString('id-ID'), model: $('session-name').textContent + (who ? ` · ${who}` : ''),
               transcript: ev.transcript, summary: ev.summary, file: ev.session_file });
   localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0, 50)));
 }
@@ -297,14 +299,30 @@ $('history-list').addEventListener('click', (e) => {
   ].map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('')
     + `<div class="stat" style="grid-column:1/-1"><small>File sesi</small><code>${esc(s.file)}</code></div>`;
   state.lastTranscript = s.transcript;
+  state.lastSessionFile = s.file;
+});
+
+/* ---------------------------------------------------------------- user-testing fields */
+['participant', 'task'].forEach((id) => {
+  const el = $(id);
+  el.value = localStorage.getItem(`lt-${id}`) || '';
+  const mark = () => el.classList.toggle('set', !!el.value);
+  mark();
+  el.addEventListener('input', () => {
+    if (id === 'participant') el.value = el.value.toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+    localStorage.setItem(`lt-${id}`, el.value); mark();
+  });
 });
 
 /* ---------------------------------------------------------------- evaluation */
-$('btn-fill').onclick = () => { $('hyp').value = state.lastTranscript || currentText(); };
-$('btn-score').onclick = async () => {
-  const body = { reference: $('ref').value, hypothesis: $('hyp').value };
-  const r = await (await fetch('/api/score', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
-  if (r.error) return toast(r.error);
+$('eval-mode').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#eval-mode button').forEach((x) => x.classList.toggle('active', x === b));
+  $('mode-live').hidden = b.dataset.mode !== 'live';
+  $('mode-file').hidden = b.dataset.mode !== 'file';
+});
+
+function renderScore(r) {
   $('score-stats').innerHTML = [
     ['WER', `${r.wer}%`, true], ['CER', `${r.cer}%`, true], ['Benar', r.hits], ['Substitusi', r.substitutions],
     ['Deletion', r.deletions], ['Insertion', r.insertions], ['Kata referensi', r.ref_words],
@@ -315,7 +333,74 @@ $('btn-score').onclick = async () => {
     if (a.type === 'delete') return `<span class="w delete">${esc(a.ref)}</span>`;
     return `<span class="w insert">${esc(a.hyp)}</span>`;
   }).join('') + '<div class="legend"><span class="w substitute">substitusi</span><span class="w delete">deletion</span><span class="w insert">insertion</span></div>';
+}
+
+function clearResult() {
+  ['score-stats', 'score-align', 'file-result', 'score-saved'].forEach((id) => { $(id).innerHTML = ''; });
+}
+
+$('btn-fill').onclick = () => { $('hyp').value = state.lastTranscript || currentText(); };
+$('btn-score').onclick = async () => {
+  clearResult();
+  const fromSession = state.lastSessionFile && $('hyp').value.trim() === (state.lastTranscript || '').trim();
+  const body = { reference: $('ref').value, hypothesis: $('hyp').value, session_file: fromSession ? state.lastSessionFile : null };
+  const r = await (await fetch('/api/score', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+  if (r.error) return toast(r.error);
+  renderScore(r);
+  if (r.saved_to) $('score-saved').textContent = 'tersimpan ke sesi';
+};
+
+/* file upload: same streaming pipeline, run on a recording */
+const fileInput = $('audio-file');
+function showFile() {
+  const f = fileInput.files[0];
+  $('drop').classList.toggle('has-file', !!f);
+  $('drop-text').textContent = f ? `${f.name} · ${(f.size / 1048576).toFixed(1)} MB` : 'Pilih atau seret file ke sini';
+}
+fileInput.addEventListener('change', showFile);
+['dragover', 'dragleave', 'drop'].forEach((t) => $('drop').addEventListener(t, (e) => {
+  e.preventDefault();
+  $('drop').classList.toggle('over', t === 'dragover');
+  if (t === 'drop' && e.dataTransfer.files.length) { fileInput.files = e.dataTransfer.files; showFile(); }
+}));
+
+$('btn-file').onclick = async () => {
+  const f = fileInput.files[0];
+  if (!f) return toast('Pilih file rekaman dulu.');
+  if (state.recording) return toast('Hentikan rekaman live dulu.');
+  clearResult();
+  const btn = $('btn-file'); btn.disabled = true;
+  $('file-result').innerHTML = '<p class="loading">Memproses rekaman… (model dimuat dulu bila belum)</p>';
+  const form = new FormData();
+  form.append('file', f);
+  form.append('model', state.model);
+  form.append('reference', $('ref').value);
+  form.append('participant', $('participant').value.trim());
+  form.append('task', $('task').value);
+  try {
+    const r = await (await fetch('/api/transcribe-file', { method: 'POST', body: form })).json();
+    if (r.error) { $('file-result').innerHTML = ''; return toast(r.error); }
+    if (r.score && !r.score.error) renderScore(r.score);
+    else $('score-stats').innerHTML = '';
+    const s = r.summary;
+    $('score-saved').textContent = `${r.model.label} · ${r.model.device}`;
+    $('file-result').innerHTML = `
+      <div class="stats-grid">
+        <div class="stat"><small>Durasi audio</small><b>${s.audio_sec} s</b></div>
+        <div class="stat"><small>Waktu proses</small><b>${s.processing_sec} s</b></div>
+        <div class="stat"><small>RTF</small><b>${s.rtf_total}</b></div>
+        <div class="stat"><small>Segmen</small><b>${s.segments}</b></div>
+      </div>
+      <div class="file-segs">${r.segments.map((g) => `<div class="file-seg"><b>${fmtTime(g.start_sec)}</b><span>${esc(g.text)}</span></div>`).join('') || '<p class="muted">Tidak ada ucapan terdeteksi.</p>'}</div>
+      <p class="hint" style="margin-top:12px">Tersimpan: <code>${esc(r.session_file)}</code></p>`;
+    state.lastTranscript = r.transcript;
+    $('hyp').value = r.transcript;
+  } catch {
+    $('file-result').innerHTML = ''; toast('Gagal menghubungi server.');
+  } finally { btn.disabled = false; }
 };
 
 loadModels();
 drawWave();
+// open a tab directly, e.g. /#eval
+document.querySelector(`.tab[data-view="${location.hash.slice(1)}"]`)?.click();

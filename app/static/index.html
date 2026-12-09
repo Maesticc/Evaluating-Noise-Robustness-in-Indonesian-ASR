@@ -59,6 +59,15 @@
       <div class="chips-row">
         <span class="chip-icon"><svg><use href="#i-chip"/></svg></span>
         <div class="chips" id="model-chips"></div>
+        <div class="test-fields">
+          <input id="participant" maxlength="10" placeholder="ID peserta (P01)" title="ID peserta untuk user testing, tanpa nama">
+          <select id="task" title="Task user testing">
+            <option value="">Tanpa task</option>
+            <option value="T1">T1 · ruang tenang</option>
+            <option value="T2">T2 · ruang bising</option>
+            <option value="T3">T3 · bebas</option>
+          </select>
+        </div>
         <span class="device-tag" id="device-tag">device: –</span>
         <div class="chips right">
           <button class="chip ghost" id="btn-copy"><svg><use href="#i-copy"/></svg>Salin</button>
@@ -112,18 +121,41 @@
     <section class="view" id="view-eval">
       <div class="split">
         <div class="card">
-          <div class="card-head"><span>Uji akurasi (WER)</span></div>
-          <p class="hint">Bacakan teks referensi dengan aplikasi, lalu bandingkan hasilnya. Normalisasi teks sama dengan eksperimen (huruf kecil, tanda baca dihapus, angka ditulis kata).</p>
-          <label>Teks referensi</label>
+          <div class="card-head">
+            <span>Uji akurasi (WER / CER)</span>
+            <div class="seg-switch" id="eval-mode">
+              <button class="active" data-mode="live">Sesi live</button>
+              <button data-mode="file">Upload rekaman</button>
+            </div>
+          </div>
+          <p class="hint">Teks dinormalisasi sama seperti eksperimen: huruf kecil, tanda baca dihapus, angka ditulis kata.</p>
+
+          <label>Naskah asli (referensi)</label>
           <textarea id="ref" rows="5" placeholder="Teks yang dibacakan..."></textarea>
-          <label>Hasil transkripsi</label>
-          <textarea id="hyp" rows="5" placeholder="Otomatis terisi dari sesi terakhir"></textarea>
-          <div class="chips"><button class="chip dark" id="btn-score">Hitung WER / CER</button><button class="chip" id="btn-fill">Pakai sesi terakhir</button></div>
+
+          <div id="mode-live">
+            <label>Hasil transkripsi</label>
+            <textarea id="hyp" rows="5" placeholder="Otomatis terisi dari sesi terakhir"></textarea>
+            <div class="chips"><button class="chip dark" id="btn-score">Hitung WER / CER</button><button class="chip" id="btn-fill">Pakai sesi terakhir</button></div>
+          </div>
+
+          <div id="mode-file" hidden>
+            <label>File rekaman (.wav, .mp3, .flac, .ogg)</label>
+            <label class="drop" id="drop">
+              <input type="file" id="audio-file" accept=".wav,.mp3,.flac,.ogg,.m4a,.aac,.webm,.opus,audio/*">
+              <svg><use href="#i-down"/></svg>
+              <span id="drop-text">Pilih atau seret file ke sini</span>
+            </label>
+            <label>Model</label>
+            <div class="chips" id="file-model-chips"></div>
+            <div class="chips" style="margin-top:14px"><button class="chip dark" id="btn-file">Transkripsi &amp; hitung</button></div>
+          </div>
         </div>
         <div class="card">
-          <div class="card-head"><span>Hasil</span></div>
+          <div class="card-head"><span>Hasil</span><span class="device-tag" id="score-saved"></span></div>
           <div class="stats-grid" id="score-stats"></div>
           <div class="align" id="score-align"></div>
+          <div id="file-result"></div>
         </div>
       </div>
     </section>

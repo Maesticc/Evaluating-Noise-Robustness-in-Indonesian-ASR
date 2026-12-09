@@ -1,0 +1,72 @@
+import io
+import json
+
+import numpy as np
+import pytest
+import soundfile as sf
+
+fastapi = pytest.importorskip("fastapi")
+from fastapi.testclient import TestClient  # noqa: E402
+
+import app.server as server  # noqa: E402
+
+SR = 16000
+
+
+@pytest.fixture()
+def client(tmp_path, monkeypatch):
+    monkeypatch.setattr(server, "sessions_dir", tmp_path)
+    monkeypatch.setattr(server, "project_path", lambda rel: tmp_path.parent / rel)
+
+    class FakeRegistry:
+        def get(self, key):
+            return None, {"model": key, "label": key, "device": "cpu"}
+
+        def transcriber(self, key):
+            return lambda audio: "saya belajar dua jam"
+
+    monkeypatch.setattr(server, "registry", FakeRegistry())
+    return TestClient(server.app)
+
+
+def wav_bytes(fmt="WAV"):
+    t = np.arange(int(2.0 * SR)) / SR
+    tone = (0.3 * np.sin(2 * np.pi * 220 * t)).astype(np.float32)
+    audio = np.concatenate([np.zeros(SR // 2, np.float32), tone, np.zeros(SR, np.float32)])
+    buf = io.BytesIO()
+    sf.write(buf, audio, SR, format=fmt)
+    return buf.getvalue()
+
+
+def test_score_uses_experiment_normalization():
+    r = server.score_texts("Saya belajar 2 jam.", "saya belajar dua jem")
+    assert r["wer"] == 25.0 and r["substitutions"] == 1 and r["ref_words"] == 4
+
+
+def test_score_empty_hypothesis_counts_all_deletions():
+    r = server.score_texts("satu dua tiga", "")
+    assert r["wer"] == 100.0 and r["deletions"] == 3
+
+
+def test_clean_label_keeps_ids_safe():
+    assert server.clean_label("P01") == "P01"
+    assert server.clean_label("../P 01;rm") == "P01rm"
+
+
+def test_transcribe_file_scores_and_saves_session(client, tmp_path):
+    res = client.post("/api/transcribe-file",
+                      files={"file": ("rekaman.wav", wav_bytes(), "audio/wav")},
+                      data={"model": "whisper", "reference": "Saya belajar 2 jam", "participant": "P01",
+                            "task": "T1"}).json()
+    assert res["score"]["wer"] == 0.0
+    assert res["summary"]["segments"] == 1
+    saved = list(tmp_path.glob("*_P01_T1_whisper_file.json"))
+    assert len(saved) == 1
+    record = json.loads(saved[0].read_text(encoding="utf-8"))
+    assert record["source"] == "file" and record["score"]["wer"] == 0.0
+
+
+def test_transcribe_file_rejects_unknown_format(client):
+    res = client.post("/api/transcribe-file", files={"file": ("notes.txt", b"hello", "text/plain")},
+                      data={"model": "whisper"}).json()
+    assert "error" in res
