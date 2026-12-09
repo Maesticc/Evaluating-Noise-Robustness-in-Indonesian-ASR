@@ -34,11 +34,14 @@ async function loadModels() {
     state.models = r.models;
     $('device-tag').textContent = `inference lokal · ${r.device}`;
   } catch { state.models = [{ key: 'ctc', label: 'CNN-BiLSTM-CTC' }, { key: 'whisper', label: 'Whisper' }]; }
+  const usable = state.models.filter((m) => !m.unavailable);
+  if (!usable.some((m) => m.key === state.model) && usable.length) state.model = usable[0].key;
   renderChips();
 }
 function renderChips() {
   $('model-chips').innerHTML = state.models.map((m) =>
-    `<button class="chip ${m.key === state.model ? 'active' : ''}" data-key="${m.key}" ${state.recording ? 'disabled' : ''}>${esc(m.label)}</button>`).join('');
+    `<button class="chip ${m.key === state.model ? 'active' : ''}" data-key="${m.key}" title="${esc(m.unavailable || '')}"
+      ${state.recording || m.unavailable ? 'disabled' : ''}>${esc(m.label)}${m.unavailable ? ' · belum tersedia' : ''}</button>`).join('');
 }
 $('model-chips').addEventListener('click', (e) => {
   const b = e.target.closest('.chip'); if (!b || state.recording) return;
@@ -140,7 +143,9 @@ async function onEvent(ev) {
       break;
     case 'error':
       setRecording(false); teardownAudio(); setStatus('Error');
-      toast(ev.message.length > 120 ? `${ev.message.slice(0, 120)}…` : ev.message);
+      state.ws?.close(); state.ws = null;
+      console.error(ev.message);
+      toast(ev.message.length > 160 ? `…${ev.message.slice(-160)}` : ev.message);
       break;
   }
 }

@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-09 20:14
+- **Branch:** `rafif-dev`
+- **File:** `app/server.py`, `app/static/app.js`
+- **Deskripsi:** Model tanpa checkpoint (CTC) dinonaktifkan di UI dan Whisper dipilih otomatis; pesan error lebih jelas.
+
 ### 2026-12-09 20:09
 - **Branch:** `rafif-dev`
 - **File:** `app/` (baru), `tests/test_streaming.py`, `config/config.yaml`, `requirements.txt`, `README.md`

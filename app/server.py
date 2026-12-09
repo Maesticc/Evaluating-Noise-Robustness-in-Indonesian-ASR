@@ -43,7 +43,11 @@ def index():
 
 @app.get("/api/models")
 def models():
-    return {"models": [{"key": k, "label": v} for k, v in APP_MODELS.items()], "device": registry.device,
+    ctc_ckpt = project_path(cfg["models"]["custom_cnn_bilstm_ctc"]["checkpoint"])
+    missing = {"ctc": None if ctc_ckpt.exists() else
+               f"Checkpoint belum ada: {cfg['models']['custom_cnn_bilstm_ctc']['checkpoint']}"}
+    return {"models": [{"key": k, "label": v, "unavailable": missing.get(k)} for k, v in APP_MODELS.items()],
+            "device": registry.device,
             "stream": rt_cfg.get("stream", {})}
 
 
