@@ -1,0 +1,1 @@
+Sekarang kita masuk ke materi listrik dinamis. Arus listrik adalah aliran muatan yang melewati sebuah penghantar dalam waktu tertentu. Menurut hukum Ohm, tegangan sama dengan arus dikali hambatan. Jika hambatan sepuluh ohm dan arusnya dua ampere, maka tegangannya adalah dua puluh volt. Coba kerjakan latihan nomor lima.

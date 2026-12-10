@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 11:21
+- **Branch:** `rafif-dev`
+- **File:** `report/shared/user_testing/scripts/P01.txt` - `P05.txt`
+- **Deskripsi:** Lima naskah bacaan berbeda (satu per peserta, 44-47 kata, sekitar 15-20 detik dibaca) bertema materi kuliah/sekolah: biologi, sejarah, fisika, ekonomi, pemrograman. Berisi angka, nama, dan istilah untuk analisis error.
+
 ### 2026-12-10 11:15
 - **Branch:** `rafif-dev`
 - **File:** `config/config.yaml`, `app/models.py`, `app/server.py`

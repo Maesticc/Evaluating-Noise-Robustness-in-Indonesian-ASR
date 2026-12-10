@@ -1,0 +1,1 @@
+Hari ini kita akan mempelajari dasar pemrograman. Sebuah algoritma adalah urutan langkah yang logis untuk menyelesaikan masalah. Dalam program, kita menyimpan data di dalam variabel, lalu menggunakan perulangan agar perintah bisa dijalankan berkali kali. Untuk praktikum besok, pastikan laptop kalian sudah terpasang Python versi tiga.
