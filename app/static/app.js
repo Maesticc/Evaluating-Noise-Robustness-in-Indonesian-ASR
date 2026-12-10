@@ -155,7 +155,7 @@ async function onEvent(ev) {
     case 'ready':
       resetBoard();
       $('session-name').textContent = ev.label;
-      $('device-tag').textContent = `inference lokal · ${ev.device} · load ${ev.load_sec}s`;
+      $('device-tag').textContent = `inference lokal · ${ev.device} · load ${ev.load_sec}s · mic ${state.ctx ? state.ctx.sampleRate / 1000 : '?'} kHz`;
       state.ready = true;
       (state.backlog || []).forEach((c) => state.ws?.send(c.buffer));
       state.backlog = [];

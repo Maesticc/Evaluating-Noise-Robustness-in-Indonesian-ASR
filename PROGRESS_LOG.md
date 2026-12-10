@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 19:37
+- **Branch:** `rafif-dev`
+- **File:** `app/static/app.js`
+- **Deskripsi:** Label perangkat di halaman Live kini menampilkan sample rate mikrofon (`mic 16 kHz` = resample oleh browser aktif; `mic 48 kHz`/`44.1 kHz` = fallback ke resample di worklet).
+
 ### 2026-12-10 19:34
 - **Branch:** `rafif-dev`
 - **File:** `config/config.yaml`, `app/static/app.js`
