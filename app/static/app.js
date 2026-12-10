@@ -248,7 +248,14 @@ $('btn-download').onclick = () => {
   a.download = `transkrip_${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.txt`;
   a.click();
 };
-$('btn-clear').onclick = () => { if (!state.recording) { resetBoard(); $('track').innerHTML = '<div class="empty" id="empty">Tekan tombol <b>●</b> lalu mulai bicara.</div>'; } };
+$('btn-clear').onclick = () => {
+  if (state.recording || state.busy) return toast('Hentikan rekaman dulu.');
+  resetBoard();
+  $('track').innerHTML = '<div class="empty" id="empty">Tekan tombol <b>●</b> lalu mulai bicara.</div>';
+  $('v-dur').textContent = '00:00'; $('dock-time').textContent = '00:00';
+  $('session-name').textContent = 'Siap merekam';
+  setStatus('Idle');
+};
 
 /* ---------------------------------------------------------------- waveform */
 function pushLevel(chunk) {

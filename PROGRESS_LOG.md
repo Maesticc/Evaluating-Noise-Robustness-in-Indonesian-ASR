@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 12:10
+- **Branch:** `rafif-dev`
+- **File:** `app/static/app.js`
+- **Deskripsi:** Tombol Bersihkan kini mengembalikan status ke Idle, durasi ke 00:00, dan judul ke 'Siap merekam' (sebelumnya status tetap 'Selesai' dan durasi lama tetap tampil); diabaikan saat merekam/menyelesaikan.
+
 ### 2026-12-10 11:52
 - **Branch:** `rafif-dev`
 - **File:** `app/static/index.html`, `app/static/app.js`, `app/static/style.css`, `app/server.py`, `tests/test_app_server.py`
