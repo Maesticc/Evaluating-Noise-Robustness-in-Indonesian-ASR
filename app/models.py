@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import copy
+import re
 import threading
 import time
 
@@ -24,6 +25,62 @@ APP_MODELS = {
     "ctc_aug": "CTC + noise aug",
     "wav2vec2": "Wav2Vec2",
 }
+
+
+# Whisper sometimes loops on one word ("sato, sato, sato, ...") until max_new_tokens, which also makes
+# that decode very slow. Two guards for the app (the experiment code in src/ is unchanged):
+# 1) a token budget that grows with the audio length, 2) runs of one repeated word/phrase are capped.
+WHISPER_TOKENS_PER_SEC = 8      # about twice a fast Indonesian speaking rate in Whisper tokens
+WHISPER_MIN_TOKENS = 16
+MAX_REPEATS = 6                 # a word or phrase said more than 6 times in a row is treated as a loop
+
+
+def whisper_token_budget(n_samples: int, sample_rate: int = 16000, cap: int = 440) -> int:
+    sec = n_samples / sample_rate
+    return int(min(cap, max(WHISPER_MIN_TOKENS, sec * WHISPER_TOKENS_PER_SEC + 8)))
+
+
+def _norm(word: str) -> str:
+    return re.sub(r"[^\w]", "", word.lower())
+
+
+def collapse_repeats(text: str, max_repeats: int = MAX_REPEATS, max_n: int = 4) -> str:
+    """Cap consecutive repetitions of the same 1..max_n word phrase at max_repeats (keeps the original words)."""
+    words = text.split()
+    for n in range(1, max_n + 1):
+        out, i = [], 0
+        while i < len(words):
+            phrase = [_norm(w) for w in words[i:i + n]]
+            if len(phrase) < n or not all(phrase):
+                out.append(words[i]); i += 1; continue
+            reps = 1
+            while [_norm(w) for w in words[i + reps * n:i + (reps + 1) * n]] == phrase:
+                reps += 1
+            if reps > max_repeats:
+                out.extend(words[i:i + max_repeats * n]); i += reps * n
+            else:
+                out.append(words[i]); i += 1
+        words = out
+    return " ".join(words)
+
+
+class GuardedWhisper:
+    """Wraps WhisperModel: per-call token budget and repeat collapsing."""
+
+    def __init__(self, model):
+        self.model = model
+        self.sample_rate = model.sample_rate
+
+    def transcribe(self, waves):
+        out = []
+        for w in waves:
+            self.model.gen_kwargs["max_new_tokens"] = whisper_token_budget(len(w), self.sample_rate)
+            out.append(collapse_repeats(self.model.transcribe([w])[0]))
+        return out
+
+    def describe(self):
+        return {**self.model.describe(), "guards": f"token budget {WHISPER_TOKENS_PER_SEC}/s, "
+                                                    f"repeats capped at {MAX_REPEATS}"}
 
 
 def pick_device(setting: str = "auto") -> str:
@@ -55,7 +112,7 @@ class ModelRegistry:
             cfg = copy.deepcopy(self.cfg)
             wcfg = cfg["models"]["whisper"]
             wcfg.update(self.rt.get("whisper", {}))
-            return WhisperModel(cfg, self.device)
+            return GuardedWhisper(WhisperModel(cfg, self.device))
         if key == "wav2vec2":
             return Wav2Vec2Model(self.cfg, self.device)
         raise ValueError(f"Unknown model '{key}'. Choose from {list(APP_MODELS)}")

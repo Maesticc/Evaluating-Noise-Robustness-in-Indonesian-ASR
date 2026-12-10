@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 11:50
+- **Branch:** `rafif-dev`
+- **File:** `app/models.py`, `tests/test_app_models.py`
+- **Deskripsi:** Pengaman loop halusinasi Whisper di aplikasi (ditemukan saat uji coba: satu kata diulang puluhan kali dan decode 11 detik): batas token per decode sesuai durasi audio (8 token/detik, min 16) dan pengulangan kata/frasa berturut-turut dibatasi 6 kali. Kode eksperimen di src/ tidak diubah. 5 tes baru, total 46 lulus.
+
 ### 2026-12-10 11:46
 - **Branch:** `rafif-dev`
 - **File:** `app/static/app.js`, `app/static/style.css`
