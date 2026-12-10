@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 19:16
+- **Branch:** `rafif-dev`
+- **File:** `app/models.py`, `app/static/app.js`
+- **Deskripsi:** Atas saran tim, aplikasi hanya menampilkan satu model CTC: CNN-BiLSTM-CTC (noise aug), yang paling tahan noise di test set tim. Baseline dan SpecAugment disembunyikan (checkpoint dan config tetap, bisa ditampilkan lagi lewat `APP_MODELS`). Pilihan model: Whisper, Wav2Vec2, CNN-BiLSTM-CTC (noise aug).
+
 ### 2026-12-10 19:11
 - **Branch:** `rafif-dev`
 - **File:** `app/models.py`

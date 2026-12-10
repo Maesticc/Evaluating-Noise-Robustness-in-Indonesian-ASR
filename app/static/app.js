@@ -33,7 +33,7 @@ async function loadModels() {
     const r = await (await fetch('/api/models')).json();
     state.models = r.models;
     $('device-tag').textContent = `inference lokal · ${r.device}`;
-  } catch { state.models = [{ key: 'ctc', label: 'CNN-BiLSTM-CTC' }, { key: 'whisper', label: 'Whisper' }]; }
+  } catch { state.models = [{ key: 'whisper', label: 'Whisper' }]; }
   const usable = state.models.filter((m) => !m.unavailable);
   if (!usable.some((m) => m.key === state.model) && usable.length) state.model = usable[0].key;
   renderChips();

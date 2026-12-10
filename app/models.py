@@ -20,13 +20,14 @@ import torch
 
 from src.model_loader import CustomModel, Wav2Vec2Model, WhisperModel
 
+# Shown in the app. Of the three CNN-BiLSTM-CTC checkpoints only the noise-augmented one is listed: it is the most
+# noise-robust on the team's test set. "ctc" (baseline) and "ctc_specaug" still load if added back here.
 APP_MODELS = {
     "whisper": "Whisper",
     "wav2vec2": "Wav2Vec2",
-    "ctc": "CNN-BiLSTM-CTC",
-    "ctc_aug": "CTC + noise aug",
-    "ctc_specaug": "CTC + SpecAugment",
+    "ctc_aug": "CNN-BiLSTM-CTC (noise aug)",
 }
+MODEL_LABELS = {**APP_MODELS, "ctc": "CNN-BiLSTM-CTC", "ctc_specaug": "CTC + SpecAugment"}
 
 
 # Whisper sometimes loops on one word ("sato, sato, sato, ...") until max_new_tokens, which also makes
@@ -131,7 +132,7 @@ class ModelRegistry:
                 # warm-up so the first real update is not slowed by lazy initialization
                 model.transcribe([np.zeros(model.sample_rate, dtype=np.float32)])
                 self._models[key] = model
-                self._info[key] = {"model": key, "label": APP_MODELS[key], "device": self.device,
+                self._info[key] = {"model": key, "label": MODEL_LABELS[key], "device": self.device,
                                    "load_sec": round(time.perf_counter() - t0, 2), **model.describe()}
             return self._models[key], self._info[key]
 
