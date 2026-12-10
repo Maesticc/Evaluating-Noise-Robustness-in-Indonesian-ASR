@@ -1,0 +1,8 @@
+utt_id,clean_cer_custom_cnn_bilstm_ctc_specaug,reference
+Clarification_M12_M12_Clarification_take12_20,42.62295081967213,Apakah sistem sudah mencatat kehadiran saya di pertemuan tadi?
+Conditional_M8_M8_Conditional_take02_14,32.142857142857146,"Jika festival budaya di Palembang semakin ramai, kota ini akan lebih hidup dan meriah."
+Confirmation_M8_M8_Confirmation_take02_02,56.52173913043478,Tolong pastikan apakah instruksi yang saya berikan sudah dilaksanakan
+Confirmation_M8_M8_Confirmation_take24_01,125.5813953488372,Apakah data yang saya unggah sudah diterima?
+Confirmation_M8_M8_Confirmation_take24_08,35.714285714285715,"Apakah kamu sudah memeriksa apakah semua dokumen yang diperlukan sudah saya serahkan?"""
+Declarative_M8_M8_Declarative_take02_03,108.77192982456141,Dosen pembimbing memberikan banyak masukan yang membangun.
+Declarative_M8_M8_Declarative_take24_11,43.13725490196079,Ujian akhir semester akan dilaksanakan minggu depan

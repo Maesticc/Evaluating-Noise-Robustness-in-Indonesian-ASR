@@ -1,0 +1,4 @@
+model,condition,noise_category,utt_id,reference,output,length_ratio,wer
+custom_cnn_bilstm_ctc_specaug,snr_5dB,CopyMachine,Imperative_M8_M8_Imperative_take05_07,ambilkan spidol itu,mbiaka a ka a a ae ieri,2.3333333333333335,233.33333333333334
+custom_cnn_bilstm_ctc_specaug,snr_0dB,CopyMachine,Imperative_M8_M8_Imperative_take05_07,ambilkan spidol itu,jaa a s a a a erai,2.3333333333333335,233.33333333333334
+custom_cnn_bilstm_ctc_specaug,snr_0dB,Typing,Imperative_M12_M12_Imperative_take23_13,ambilkan saya remote itu,ambilkan sada emote itur i u sa a sara,2.25,200.0

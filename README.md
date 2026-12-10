@@ -17,7 +17,7 @@ Conditions: **Clean, 20 dB, 10 dB, 5 dB, 0 dB**. Metrics: WER, CER, absolute/rel
 > [Full runs on Kaggle](#full-runs-on-kaggle). Results are summarized [below](#results); the full analysis is in
 > [`report/results_analysis.md`](report/results_analysis.md). The extension adds material for the Deep Learning and
 > Speech Recognition courses (training curves, a generalization-gap check, a model comparison, a latency benchmark
-> and two separate, pre-registered training experiments: noise augmentation (done) and SpecAugment (running)): see [Using this repository for Deep Learning and Speech Recognition](#using-this-repository-for-deep-learning-and-speech-recognition).
+> and two separate, pre-registered training experiments: noise augmentation and SpecAugment, both done): see [Using this repository for Deep Learning and Speech Recognition](#using-this-repository-for-deep-learning-and-speech-recognition).
 > The final results are protected by sha256 hashes (`python -m src.check_protected verify`).
 
 ## Research questions
@@ -106,8 +106,8 @@ and the downloaded results. The notebooks show the runs with their logs and outp
 | [evaluating-noise-robustness-in-indonesian-asr](https://www.kaggle.com/code/darrenvincent/evaluating-noise-robustness-in-indonesian-asr) | `full_test/` | Checks data and model, repeats the pilot and compares it with the laptop, then runs and evaluates the full test | [`ce13344`](https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR/tree/ce13344706adeb57410848e8e6c3661c10a80c1f) | T4, 7.3 h (one session) |
 | `aol-dl-train-cnn-bilstm-ctc-aug` | `train_cnn_bilstm_ctc_aug/` | Extension: gets and audits the data (`src/kaggle_setup.py`), trains with `--augment` ([Noise-augmentation experiment](#noise-augmentation-experiment-done)) | [`ac23e65`](https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR/tree/ac23e6594bab503db7e7858e8f5b502da5d76a15) | T4, 7.8 h (50 epochs) |
 | `aol-dl-infer-cnn-bilstm-ctc-aug` | `infer_cnn_bilstm_ctc_aug/` | Extension: rebuilds the test mixtures (checked byte-identical to the laptop) and transcribes them with the augmented `best.pt` | [`c255804`](https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR/tree/c2558041613b8a1c5e18d0fe1a8d20fcb79b9616) | T4, 78,365 rows, 0 failed |
-| `aol-dl-train-cnn-bilstm-ctc-specaug` | `train_cnn_bilstm_ctc_specaug/` | Extension: gets and audits the data, trains with `--specaugment` ([SpecAugment experiment](#specaugment-experiment-in-progress)) | | not run yet |
-| `aol-dl-infer-cnn-bilstm-ctc-specaug` | `infer_cnn_bilstm_ctc_specaug/` | Extension: rebuilds the test mixtures (checked byte-identical to the laptop) and transcribes them with the SpecAugment `best.pt` | | not run yet |
+| `aol-dl-train-cnn-bilstm-ctc-specaug` | `train_cnn_bilstm_ctc_specaug/` | Extension: gets and audits the data, trains with `--specaugment` ([SpecAugment experiment](#specaugment-experiment-done)) | [`b6ef39e`](https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR/tree/b6ef39ef45bc920b518760af4cfe244c0f27e860) | T4, 7.3 h (50 epochs) |
+| `aol-dl-infer-cnn-bilstm-ctc-specaug` | `infer_cnn_bilstm_ctc_specaug/` | Extension: rebuilds the test mixtures (checked byte-identical to the laptop) and transcribes them with the SpecAugment `best.pt` | [`2992ee1`](https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR/tree/2992ee14242603b2535198f4c7ad6fddf709e721) | T4, 78,365 rows, 0 failed |
 
 - Each folder holds the notebook and its `kernel-metadata.json` (the Kaggle CLI needs one folder per kernel). The
   repository copies of the first three are the latest saved version on Kaggle: the same code as the runs, with
@@ -187,7 +187,7 @@ still to come; their tables and figures come from `output/`. App: `<APP_LINK_TBD
 
 | Course | Focus | Code | Outputs |
 |---|---|---|---|
-| Deep Learning | Custom architecture, training from scratch, generalization, model size and cost, noise augmentation, SpecAugment | `src/custom_cnn_bilstm_ctc.py`, `src/train_custom_model.py`, `src/plot_training.py`, `src/generalization_gap.py`, `src/model_comparison.py`, `src/compare_aug.py` | `output/training/`, `output/plots/training/`, `output/results/comparison/`, `output/plots/test/accuracy_vs_speed.png` |
+| Deep Learning | Custom architecture, training from scratch, generalization, model size and cost, noise augmentation, SpecAugment | `src/custom_cnn_bilstm_ctc.py`, `src/train_custom_model.py`, `src/plot_training.py`, `src/generalization_gap.py`, `src/model_comparison.py`, `src/compare_aug.py`, `src/compare_experiments.py` | `output/training/`, `output/plots/training/`, `output/results/comparison/`, `output/results/experiments/`, `output/plots/test/accuracy_vs_speed.png` |
 | Speech Recognition | WER/CER under noise, noise categories, error types, speed and latency | `src/noise_mixing.py`, `src/inference.py`, `src/evaluate.py`, `src/analysis.py`, `src/latency_benchmark.py` | `output/results/test/` (incl. `analysis/`), `output/plots/test/`, `output/results/latency/`, [`report/results_analysis.md`](report/results_analysis.md) |
 | Both | User testing of the app; shared figures (WER vs SNR, accuracy vs speed, training curves, model comparison) are linked from `output/`, not copied | | `report/shared/user_testing/` |
 
@@ -228,8 +228,9 @@ no number was measured again.
   device (tied weights counted once). `checkpoint_size_mb`: file size in MB (10^6 bytes) of `best.pt` or of the
   cached weight files (`size_note` says which).
 - `training_time_h`, `training_hardware`, `training_note`: only the custom model was trained (48 epochs, 7.1 h);
-  empty for the pretrained models. The noise-augmented model gets its own row once `output/results/test_aug/` exists
-  (training time = sum of `epoch_sec` in its `history.csv`: 50 epochs, 7.8 h).
+  empty for the pretrained models. Each extension model gets its own row once its results folder exists (training
+  time = sum of `epoch_sec` in its `history.csv`): noise augmentation (`test_aug`, 50 epochs, 7.8 h) and SpecAugment
+  (`test_specaug`, 50 epochs, 7.3 h).
 - `wer_clean`, `wer_0dB`, `cer_clean`, `cer_0dB`: corpus-level % on the full test set, copied from
   `summary_by_model_condition.csv`. `rtfx`, `inference_sec_total` (78,365 utterance-conditions, warm-up excluded) and
   `peak_gpu_memory_gb` come from the full-test run.
@@ -324,7 +325,7 @@ NvidiaTeslaT4` (inference only after training has finished). After inference, pu
 `predictions_test_aug_custom_cnn_bilstm_ctc_aug.csv` and `run_test_aug_custom_cnn_bilstm_ctc_aug.json` in
 `output/predictions/`, then run `src.compare_aug`.
 
-### SpecAugment experiment (in progress)
+### SpecAugment experiment (done)
 
 A second training experiment: the baseline CNN-BiLSTM-CTC trained again from scratch with SpecAugment
 (`custom_cnn_bilstm_ctc_specaug`, `src.train_custom_model --specaugment`). It changes one thing compared with the
@@ -343,14 +344,64 @@ result tag `test_specaug`.
 - **Evaluation and caveats:** as for the noise-augmentation experiment (same test mixtures, paired bootstrap CI,
   single seed). Outputs: `output/results/test_specaug/`, `output/plots/test_specaug/`.
 
+**Results** (full test set, 15,673 utterances per condition; WER/CER in %; difference = SpecAugment - baseline in
+percentage points with the paired bootstrap 95 % CI; every difference is significant, no CI includes 0):
+
+| Condition | WER baseline | WER SpecAug | WER difference [95 % CI] | CER baseline | CER SpecAug | CER difference [95 % CI] |
+|---|---|---|---|---|---|---|
+| Clean | 6.23 | 1.73 | -4.50 [-4.66, -4.35] | 1.84 | 0.51 | -1.33 [-1.38, -1.28] |
+| 20 dB | 17.12 | 8.74 | -8.38 [-8.66, -8.11] | 6.07 | 3.29 | -2.78 [-2.90, -2.65] |
+| 10 dB | 39.97 | 30.37 | -9.61 [-9.99, -9.24] | 19.46 | 16.52 | -2.94 [-3.20, -2.69] |
+| 5 dB | 59.38 | 51.82 | -7.56 [-7.97, -7.19] | 35.16 | 33.33 | -1.83 [-2.13, -1.53] |
+| 0 dB | 78.27 | 73.59 | -4.68 [-5.01, -4.36] | 55.28 | 54.26 | -1.02 [-1.32, -0.73] |
+
+- SpecAugment gives the best clean WER of the three custom models (1.73 %), but under noise it stays close to the
+  baseline: the gain shrinks from 8-10 points at 20-10 dB to 4.7 points at 0 dB (73.6 % WER). Most errors at 0 dB
+  are deletions (38.7 % deletion rate), like the baseline.
+- The better validation numbers (val CER 0.25 % vs 0.43 % for noise augmentation and 0.69 % for the baseline) are on
+  clean audio and do not imply noise robustness.
+- The run hit the 50-epoch cap (best epoch 49), like the noise-augmentation run; the baseline stopped early at 48.
+  Both experiments therefore had the same epoch budget.
+- Per noise category, the gain is largest for ShuttingDoor, Typing and Munching (about 11-12 points over all noisy
+  conditions) and small for AirConditioner and VacuumCleaner (about 2 points). At 0 dB it is not significant for
+  AirConditioner, and VacuumCleaner is significantly worse than the baseline (+1.5 points [0.7, 2.2]).
+- Speed is unchanged (RTFx 1668, peak GPU memory 0.23 GB, Tesla T4).
+- Tables: `output/results/test_specaug/comparison_by_condition.csv`, `comparison_by_noise_category.csv`, plus its
+  own `src.evaluate` / `src.analysis` tables; plots in `output/plots/test_specaug/`; training curves in
+  `output/plots/training/custom_cnn_bilstm_ctc_specaug/`; a row in `model_comparison.csv`.
+
+**Noise augmentation (E1) vs SpecAugment (E2)** (`src.compare_experiments`; same utterances and mixtures, difference
+= E2 - E1 in percentage points with the paired bootstrap 95 % CI, same settings as `src.compare_aug`; every
+difference is significant):
+
+| Condition | WER baseline | WER E1 noise aug | WER E2 SpecAug | WER E2 - E1 [95 % CI] | CER E2 - E1 [95 % CI] |
+|---|---|---|---|---|---|
+| Clean | 6.23 | 3.92 | 1.73 | -2.19 [-2.32, -2.04] | -0.72 [-0.77, -0.67] |
+| 20 dB | 17.12 | 4.37 | 8.74 | +4.37 [4.11, 4.64] | +1.93 [1.80, 2.07] |
+| 10 dB | 39.97 | 5.53 | 30.37 | +24.84 [24.29, 25.34] | +14.74 [14.36, 15.14] |
+| 5 dB | 59.38 | 7.39 | 51.82 | +44.44 [43.85, 45.01] | +30.84 [30.35, 31.30] |
+| 0 dB | 78.27 | 12.37 | 73.59 | +61.22 [60.66, 61.85] | +49.58 [49.10, 50.11] |
+| All noisy | 48.69 | 7.41 | 41.13 | +33.72 [33.40, 34.04] | +24.27 [24.02, 24.54] |
+
+- Noise augmentation is by far the more noise-robust model: from 20 dB down, E1 beats E2 at every SNR, and the gap
+  grows as the noise gets louder. SpecAugment is better only on clean speech.
+- The comparison is not fully even: E1 trains on noise from the same 6 categories as the test noise (different
+  recordings), while E2 sees no noise at all. E1's advantage is about these noise types, not unseen noise.
+- Single seed per experiment; training variance between runs is not measured.
+- Outputs: `output/results/experiments/summary_by_condition.csv`, `e2_vs_e1_by_condition.csv`,
+  `comparison_info.json`; plot `output/plots/experiments/wer_vs_snr_experiments.png` (baseline, E1 and E2).
+
 ```bash
 python -m src.train_custom_model --specaugment --out-dir output/models/custom_cnn_bilstm_ctc_specaug    # Kaggle T4
 python -m src.inference --models custom_cnn_bilstm_ctc_specaug --split test --tag-suffix specaug        # Kaggle T4
 python -m src.compare_aug --model custom_cnn_bilstm_ctc_specaug --tag test_specaug                     # laptop
+python -m src.evaluate --tag test_specaug                                                              # laptop
+python -m src.analysis --tag test_specaug                                                              # laptop
+python -m src.compare_experiments                                                                      # laptop
 ```
 
 After inference, put `predictions_test_specaug_custom_cnn_bilstm_ctc_specaug.csv` and
-`run_test_specaug_custom_cnn_bilstm_ctc_specaug.json` in `output/predictions/`, then run the comparison above.
+`run_test_specaug_custom_cnn_bilstm_ctc_specaug.json` in `output/predictions/`, then run the commands above.
 
 ### User testing (draft)
 
@@ -460,11 +511,13 @@ src/
   latency_benchmark.py      # batch-1 chunk latency on val audio (laptop)
   kaggle_setup.py           # data download and audit for the extension notebooks on Kaggle
   compare_aug.py            # augmented or SpecAugment vs. baseline model on the same test mixtures
+  compare_experiments.py    # noise augmentation vs. SpecAugment vs. baseline (E1 vs E2)
 config/config.yaml          # all experiment settings
 output/
   predictions/              # predictions and run metadata per tag (test_pilot, test)
   results/                  # result tables per tag
   results/comparison/       # model comparison table
+  results/experiments/      # E1 vs E2 head-to-head
   results/latency/          # latency benchmark (laptop)
   plots/                    # plots per tag
   plots/training/           # training curves
