@@ -1,1 +1,10 @@
-Sekarang kita masuk ke materi teknik dasar memasak. Sebelum mulai, semua bahan harus dicuci dan dipotong dengan ukuran yang sama agar matangnya merata. Untuk membuat nasi goreng, tumis bawang merah dan bawang putih sampai harum, lalu masukkan nasi dan kecap manis. Praktik memasak akan dilaksanakan hari Kamis pukul sembilan.
+P03 - Kuliner: teknik dasar memasak
+
+[T1 - ruang tenang]
+Sekarang kita masuk ke materi teknik dasar memasak. Sebelum mulai, semua bahan harus dicuci bersih dan dipotong dengan ukuran yang sama, supaya waktu matangnya merata dan rasanya lebih enak.
+
+[T2 - ruang bising]
+Untuk membuat nasi goreng, panaskan dua sendok makan minyak di atas wajan. Tumis bawang merah dan bawang putih sampai harum, lalu masukkan telur dan aduk sampai setengah matang sebelum nasi dimasukkan.
+
+[T3 - bebas]
+Terakhir, tambahkan kecap manis, garam, dan sedikit merica, lalu aduk sampai semua bumbu tercampur rata. Praktik memasak akan dilaksanakan hari Kamis pukul sembilan pagi di dapur lantai dua.

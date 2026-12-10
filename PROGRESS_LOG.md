@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 11:34
+- **Branch:** `rafif-dev`
+- **File:** `report/shared/user_testing/scripts/P01.txt` - `P05.txt`
+- **Deskripsi:** Setiap naskah peserta dibagi tiga bagian lanjutan (T1 ruang tenang, T2 ruang bising, T3 bebas), masing-masing 25-33 kata atau sekitar 10-15 detik dibaca.
+
 ### 2026-12-10 11:30
 - **Branch:** `rafif-dev`
 - **File:** `app/share.bat`, `app/start_local.bat`, `README.md`
