@@ -113,7 +113,7 @@ class ZipRequest(BaseModel):
     files: list[str]
 
 
-@app.get("/api/session-audio")
+@app.api_route("/api/session-audio", methods=["GET", "HEAD"])
 def session_audio_preview(file: str):
     """A small MP3 of a session's recording for the in-app player. The WAV itself is never changed; the MP3 is a
     cached copy in the sessions folder's 'preview' subfolder (made on first play)."""

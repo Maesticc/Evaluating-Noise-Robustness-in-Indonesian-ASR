@@ -138,3 +138,4 @@ def test_session_audio_preview_is_a_compressed_copy(client, tmp_path):
     ev2, _ = live_session(client, save_audio=False)
     assert client.get("/api/session-audio", params={"file": ev2["session_file"]}).status_code == 404
     assert client.get("/api/session-audio", params={"file": "../x.json"}).status_code == 404
+    assert client.head("/api/session-audio", params={"file": ev["session_file"]}).status_code == 200   # player probe

@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 19:50
+- **Branch:** `rafif-dev`
+- **File:** `app/server.py`, `tests/test_app_server.py`
+- **Deskripsi:** Perbaikan: pemutar rekaman di Riwayat tidak muncul karena endpoint `/api/session-audio` menolak request HEAD (405) yang dipakai untuk mengecek ada/tidaknya rekaman. Endpoint kini menerima GET dan HEAD.
+
 ### 2026-12-10 19:46
 - **Branch:** `rafif-dev`
 - **File:** `app/server.py`, `app/static/app.js`, `app/static/style.css`, `tests/test_app_server.py`
