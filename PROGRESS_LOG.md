@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 11:23
+- **Branch:** `rafif-dev`
+- **File:** `report/shared/user_testing/scripts/P01.txt`, `P03.txt`
+- **Deskripsi:** Tema naskah P01 diganti dari biologi ke otomotif (mesin empat tak) dan P03 dari fisika ke kuliner (teknik dasar memasak).
+
 ### 2026-12-10 11:21
 - **Branch:** `rafif-dev`
 - **File:** `report/shared/user_testing/scripts/P01.txt` - `P05.txt`
