@@ -276,13 +276,20 @@ code { background: var(--surface); padding: 2px 6px; border-radius: 6px; font-si
 .lower > *, .split > * { min-width: 0; }
 
 /* user-testing fields */
-.test-fields { display: flex; gap: 8px; }
+.test-fields { display: flex; gap: 8px; align-items: center; }
 .test-fields input, .test-fields select {
   font: inherit; font-size: calc(13px * var(--fs)); border: 0; border-radius: 999px; padding: 9px 14px; background: var(--card);
   box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); width: 150px;
 }
 .test-fields input:focus, .test-fields select:focus { outline: 2px solid var(--lime); }
 .test-fields input.set { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.test-fields .save-audio {
+  display: flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer;
+  font-size: calc(13px * var(--fs)); padding: 9px 14px; border-radius: 999px; background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line); color: var(--muted);
+}
+.test-fields .save-audio input { flex: none !important; width: auto !important; padding: 0; box-shadow: none; accent-color: var(--ink); margin: 0; }
+.test-fields .save-audio:has(input:checked) { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
 
 /* evaluation: mode switch, file drop */
 .seg-switch { display: flex; background: var(--surface); border-radius: 999px; padding: 4px; }
@@ -329,7 +336,8 @@ code { background: var(--surface); padding: 2px 6px; border-radius: 6px; font-si
   .vital b { font-size: 19px; }
   .chips-row { gap: 8px; }
   .chip-icon, .device-tag { display: none; }
-  .test-fields { width: 100%; }
+  .test-fields { width: 100%; flex-wrap: wrap; }
+  .test-fields .save-audio { flex: 1 0 100%; justify-content: center; }
   .test-fields input, .test-fields select { flex: 1; width: auto; min-width: 0; }
   .chips.right { width: 100%; }
   .chips.right { display: grid; grid-template-columns: 1fr 1fr; }

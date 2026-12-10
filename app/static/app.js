@@ -83,7 +83,7 @@ async function start() {
   const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
   ws.binaryType = 'arraybuffer';
   state.ws = ws;
-  ws.onopen = () => ws.send(JSON.stringify({ type: 'start', model: state.model, participant: $('participant').value.trim(), task: $('task').value }));
+  ws.onopen = () => ws.send(JSON.stringify({ type: 'start', model: state.model, participant: $('participant').value.trim(), task: $('task').value, save_audio: $('save-audio').checked }));
   ws.onmessage = (e) => onEvent(JSON.parse(e.data));
   ws.onclose = () => {
     if (state.ws !== ws) return;          // a newer session owns the button

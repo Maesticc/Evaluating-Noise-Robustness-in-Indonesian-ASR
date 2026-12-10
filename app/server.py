@@ -93,6 +93,12 @@ def session_path(relative: str) -> Path | None:
     return path if path.parent == sessions_dir.resolve() and path.suffix == ".json" and path.exists() else None
 
 
+def session_audio(json_path: Path) -> Path | None:
+    """The recording saved next to a session JSON, if the participant agreed to keep it."""
+    wav = json_path.with_suffix(".wav")
+    return wav if wav.exists() else None
+
+
 
 @app.get("/api/session")
 def download_session(file: str):
@@ -120,6 +126,8 @@ def download_sessions_zip(req: ZipRequest):
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
         for p in paths:
             zf.write(p, arcname=p.name)
+            if wav := session_audio(p):
+                zf.write(wav, arcname=wav.name)
     name = f"sessions_{datetime.now():%Y%m%d_%H%M%S}.zip"
     return Response(buf.getvalue(), media_type="application/zip",
                     headers={"Content-Disposition": f'attachment; filename="{name}"',
@@ -252,7 +260,10 @@ async def ws_transcribe(ws: WebSocket):
                 break
             if msg.get("bytes") is not None:
                 if state["session"] is not None:
-                    queue.put_nowait(np.frombuffer(msg["bytes"], dtype=np.float32).copy())
+                    chunk = np.frombuffer(msg["bytes"], dtype=np.float32).copy()
+                    queue.put_nowait(chunk)
+                    if state.get("audio") is not None:
+                        state["audio"].append(chunk)
                 continue
             data = json.loads(msg.get("text") or "{}")
             if data.get("type") == "start":
@@ -265,7 +276,8 @@ async def ws_transcribe(ws: WebSocket):
                     continue
                 state.update(session=StreamingTranscriber(registry.transcriber(key), stream_config(key)),
                              model=info, started=time.perf_counter(), events=[], source="live",
-                             participant=clean_label(data.get("participant")), task=clean_label(data.get("task")))
+                             participant=clean_label(data.get("participant")), task=clean_label(data.get("task")),
+                             audio=[] if data.get("save_audio") else None)
                 queue = asyncio.Queue()
                 worker_task = asyncio.create_task(worker())
                 await ws.send_text(json.dumps({"type": "ready", **info}))
@@ -307,8 +319,24 @@ def save_session(state: dict, session: StreamingTranscriber, summary: dict, scor
     if score:
         record["score"] = {"reference": reference, **{k: score[k] for k in
                            ("wer", "cer", "substitutions", "deletions", "insertions", "hits", "ref_words")}}
+    if state.get("audio"):
+        record["audio_file"] = write_wav(path.with_suffix(".wav"), np.concatenate(state["audio"]),
+                                         session.cfg.sample_rate)
     path.write_text(json.dumps(record, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
     return path.relative_to(project_path(".")).as_posix()
+
+
+def write_wav(path: Path, audio: np.ndarray, sample_rate: int) -> str:
+    """16-bit mono WAV of the microphone stream, kept only with the participant's consent (local disk only)."""
+    import wave
+
+    pcm = (np.clip(audio, -1.0, 1.0) * 32767).astype("<i2")
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sample_rate)
+        w.writeframes(pcm.tobytes())
+    return path.name
 
 def main():
     import uvicorn

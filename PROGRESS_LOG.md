@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 19:41
+- **Branch:** `rafif-dev`
+- **File:** `app/server.py`, `app/static/index.html`, `app/static/app.js`, `app/static/style.css`, `tests/test_app_server.py`
+- **Deskripsi:** Fitur opsional "Simpan audio" (default mati, hanya dengan izin peserta): rekaman mikrofon sesi live disimpan sebagai WAV 16 kHz mono di samping file sesi (`output/realtime_sessions/`, tidak di-commit) dan dicatat di `audio_file`; ikut dalam ZIP "Download semua". Tujuan: perbandingan model yang adil (rekaman sama diputar ke semua model) dan analisis error. Perbaikan 2-3 sebelumnya (awal ucapan tidak hilang, resample 16 kHz) sudah dicek di browser dan aman. 1 tes baru, total 51 lulus.
+
 ### 2026-12-10 19:37
 - **Branch:** `rafif-dev`
 - **File:** `app/static/app.js`

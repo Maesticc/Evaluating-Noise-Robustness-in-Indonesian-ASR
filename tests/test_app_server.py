@@ -93,3 +93,35 @@ def test_sessions_zip(client, tmp_path):
     assert res.status_code == 200 and res.headers["x-session-count"] == "2"
     assert sorted(zipfile.ZipFile(io.BytesIO(res.content)).namelist()) == ["a.json", "b.json"]
     assert client.post("/api/sessions-zip", json={"files": ["../x.json"]}).status_code == 404
+
+
+def live_session(client, save_audio):
+    t = np.arange(int(1.5 * SR)) / SR
+    audio = np.concatenate([np.zeros(SR // 2), 0.3 * np.sin(2 * np.pi * 220 * t), np.zeros(SR)]).astype(np.float32)
+    with client.websocket_connect("/ws") as ws:
+        ws.send_text(json.dumps({"type": "start", "model": "whisper", "participant": "P01", "task": "T1",
+                                 "save_audio": save_audio}))
+        while json.loads(ws.receive_text())["type"] != "ready":
+            pass
+        for i in range(0, len(audio), 1600):
+            ws.send_bytes(audio[i:i + 1600].tobytes())
+        ws.send_text(json.dumps({"type": "stop"}))
+        while (ev := json.loads(ws.receive_text()))["type"] != "summary":
+            pass
+    return ev, len(audio)
+
+
+def test_live_session_saves_audio_only_when_asked(client, tmp_path):
+    ev, n = live_session(client, save_audio=False)
+    assert not list(tmp_path.glob("*.wav"))
+    assert "audio_file" not in json.loads((tmp_path.parent / ev["session_file"]).read_text(encoding="utf-8"))
+
+    ev, n = live_session(client, save_audio=True)
+    record = json.loads((tmp_path.parent / ev["session_file"]).read_text(encoding="utf-8"))
+    wav = tmp_path / record["audio_file"]
+    audio, sr = sf.read(wav)
+    assert sr == SR and len(audio) == n and wav.stem == (tmp_path.parent / ev["session_file"]).stem
+
+    import zipfile
+    res = client.post("/api/sessions-zip", json={"files": [ev["session_file"]]})
+    assert sorted(zipfile.ZipFile(io.BytesIO(res.content)).namelist()) == sorted([wav.name, wav.stem + ".json"])
