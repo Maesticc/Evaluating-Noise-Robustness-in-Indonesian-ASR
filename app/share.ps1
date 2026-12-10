@@ -28,17 +28,17 @@ $log = Join-Path $env:TEMP "live-transcribe-tunnel.log"
 Remove-Item $log -ErrorAction SilentlyContinue
 
 Write-Host "Starting the app on port $Port ..."
-$server = Start-Process $python -ArgumentList "-m", "app.server", "--port", "$Port" -PassThru -NoNewWindow
+$server = Start-Process $python -ArgumentList "-m", "app.server", "--port", "$Port", "--preload", "whisper" -PassThru -NoNewWindow
 $tunnel = $null
 try {
     # wait until the server answers
     $ready = $false
-    for ($i = 0; $i -lt 60 -and -not $ready; $i++) {
+    for ($i = 0; $i -lt 180 -and -not $ready; $i++) {
         Start-Sleep -Seconds 1
         try { Invoke-WebRequest "http://127.0.0.1:$Port/api/models" -UseBasicParsing -TimeoutSec 2 | Out-Null; $ready = $true } catch {}
         if ($server.HasExited) { throw "The app stopped while starting." }
     }
-    if (-not $ready) { throw "The app did not start within 60 s." }
+    if (-not $ready) { throw "The app did not start within 180 s." }
 
     Write-Host "Opening the public link ..."
     $tunnel = Start-Process $cloudflared -ArgumentList "tunnel", "--no-autoupdate", "--url", "http://127.0.0.1:$Port" `

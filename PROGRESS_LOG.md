@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 11:43
+- **Branch:** `rafif-dev`
+- **File:** `app/start_local.bat`, `app/share.ps1`
+- **Deskripsi:** Launcher memuat Whisper saat server dinyalakan (`--preload whisper`) agar sesi pertama tidak menunggu; browser dibuka otomatis setelah server siap; batas tunggu start 180 detik.
+
 ### 2026-12-10 11:34
 - **Branch:** `rafif-dev`
 - **File:** `report/shared/user_testing/scripts/P01.txt` - `P05.txt`
