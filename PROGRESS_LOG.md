@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 11:30
+- **Branch:** `rafif-dev`
+- **File:** `app/share.bat`, `app/start_local.bat`, `README.md`
+- **Deskripsi:** Launcher double-click: `share.bat` (app + link publik) dan `start_local.bat` (app lokal, browser terbuka otomatis).
+
 ### 2026-12-10 11:28
 - **Branch:** `rafif-dev`
 - **File:** `app/share.ps1`, `README.md`, `.gitignore`, `deploy/huggingface/` (dihapus)
