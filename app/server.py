@@ -113,6 +113,25 @@ class ZipRequest(BaseModel):
     files: list[str]
 
 
+@app.get("/api/session-audio")
+def session_audio_preview(file: str):
+    """A small MP3 of a session's recording for the in-app player. The WAV itself is never changed; the MP3 is a
+    cached copy in the sessions folder's 'preview' subfolder (made on first play)."""
+    path = session_path(file)
+    wav = session_audio(path) if path else None
+    if wav is None:
+        raise HTTPException(status_code=404, detail="No recording for this session")
+    preview = ensure_dir(sessions_dir / "preview") / (wav.stem + ".mp3")
+    if not preview.exists() or preview.stat().st_mtime < wav.stat().st_mtime:
+        import soundfile as sf
+
+        audio, sr = sf.read(wav, dtype="float32")
+        tmp = preview.with_suffix(".tmp.mp3")
+        sf.write(tmp, audio, sr, format="MP3", bitrate_mode="VARIABLE", compression_level=0.7)
+        tmp.replace(preview)
+    return FileResponse(preview, media_type="audio/mpeg")
+
+
 @app.post("/api/sessions-zip")
 def download_sessions_zip(req: ZipRequest):
     """Zip several session JSONs (only files inside the sessions folder; missing ones are skipped)."""
@@ -311,7 +330,10 @@ def save_session(state: dict, session: StreamingTranscriber, summary: dict, scor
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     participant, task = clean_label(state.get("participant")), clean_label(state.get("task"))
     parts = [stamp, participant, task, state["model"]["model"], state.get("source", "live")]
-    path = sessions_dir / ("_".join(p for p in parts if p) + ".json")
+    stem = "_".join(p for p in parts if p)
+    path, n = sessions_dir / (stem + ".json"), 2
+    while path.exists() or path.with_suffix(".wav").exists():   # two sessions in the same second
+        path, n = sessions_dir / f"{stem}_{n}.json", n + 1
     record = {"created": datetime.now().isoformat(timespec="seconds"), "source": state.get("source", "live"),
               "participant": participant, "task": task, "filename": state.get("filename"),
               "model": state["model"], "stream_config": session.cfg.__dict__, "summary": summary,

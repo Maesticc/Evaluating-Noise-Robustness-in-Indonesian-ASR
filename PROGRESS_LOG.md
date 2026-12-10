@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 19:46
+- **Branch:** `rafif-dev`
+- **File:** `app/server.py`, `app/static/app.js`, `app/static/style.css`, `tests/test_app_server.py`
+- **Deskripsi:** Pemutar audio di tab Riwayat untuk sesi yang disimpan dengan "Simpan audio". Endpoint `GET /api/session-audio` membuat salinan MP3 terkompresi (cache di `output/realtime_sessions/preview/`) agar ringan diputar; WAV asli tidak diubah. Perbaikan bug: dua sesi yang selesai di detik yang sama kini mendapat nama file berbeda (sebelumnya file kedua menimpa yang pertama). 1 tes baru, total 52 lulus.
+
 ### 2026-12-10 19:41
 - **Branch:** `rafif-dev`
 - **File:** `app/server.py`, `app/static/index.html`, `app/static/app.js`, `app/static/style.css`, `tests/test_app_server.py`

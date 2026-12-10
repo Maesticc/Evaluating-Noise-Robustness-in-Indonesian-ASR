@@ -354,9 +354,24 @@ function showHistory(s) {
     ['Latency awal (p50)', p(sm.first_partial_latency_ms)], ['Update (p50)', p(sm.partial_update_proc_ms)],
     ['Latency final (p50)', p(sm.final_latency_ms)], ['RTF rata-rata', sm.rtf_mean ?? '–'],
   ].map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('')
-    + `<div class="stat" style="grid-column:1/-1"><small>File sesi</small><code>${esc(s.file)}</code></div>`;
+    + `<div class="stat" style="grid-column:1/-1"><small>File sesi</small><code>${esc(s.file)}</code></div>`
+    + `<div class="stat hist-audio" id="history-audio" hidden style="grid-column:1/-1"><small>Rekaman</small></div>`;
+  showSessionAudio(s.file);
   state.lastTranscript = s.transcript;
   state.lastSessionFile = s.file;
+}
+// In-app player for sessions recorded with "Simpan audio" (a compressed MP3 copy; the WAV stays untouched)
+async function showSessionAudio(file) {
+  const box = $('history-audio');
+  if (!box || !file) return;
+  const src = `/api/session-audio?file=${encodeURIComponent(file)}`;
+  try {
+    const res = await fetch(src, { method: 'HEAD' });
+    if (!res.ok || $('history-audio') !== box) return;   // no recording, or another session was opened
+  } catch { return; }
+  const audio = document.createElement('audio');
+  audio.controls = true; audio.preload = 'none'; audio.src = src;
+  box.appendChild(audio); box.hidden = false;
 }
 $('history-list').addEventListener('click', (e) => {
   const item = e.target.closest('.hist-item'); if (!item) return;

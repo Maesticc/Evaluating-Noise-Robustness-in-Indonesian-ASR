@@ -125,3 +125,16 @@ def test_live_session_saves_audio_only_when_asked(client, tmp_path):
     import zipfile
     res = client.post("/api/sessions-zip", json={"files": [ev["session_file"]]})
     assert sorted(zipfile.ZipFile(io.BytesIO(res.content)).namelist()) == sorted([wav.name, wav.stem + ".json"])
+
+
+def test_session_audio_preview_is_a_compressed_copy(client, tmp_path):
+    ev, n = live_session(client, save_audio=True)
+    wav = (tmp_path.parent / ev["session_file"]).with_suffix(".wav")
+    before = wav.read_bytes()
+    res = client.get("/api/session-audio", params={"file": ev["session_file"]})
+    assert res.status_code == 200 and res.headers["content-type"] == "audio/mpeg"
+    assert 0 < len(res.content) < len(before) / 3          # much smaller than the WAV
+    assert wav.read_bytes() == before                       # original untouched
+    ev2, _ = live_session(client, save_audio=False)
+    assert client.get("/api/session-audio", params={"file": ev2["session_file"]}).status_code == 404
+    assert client.get("/api/session-audio", params={"file": "../x.json"}).status_code == 404
