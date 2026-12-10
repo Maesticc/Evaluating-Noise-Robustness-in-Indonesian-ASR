@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 15:44
+- **Branch:** `rafif-dev`
+- **File:** `report/shared/user_testing/gform_banner.svg`, `gform_banner.png`
+- **Deskripsi:** Banner header Google Form 1600x400 bergaya aplikasi (latar galaksi, ikon mikrofon lime, gelombang suara).
+
 ### 2026-12-10 15:07
 - **Branch:** `rafif-dev`
 - **File:** `report/shared/user_testing/create_google_form.gs`
