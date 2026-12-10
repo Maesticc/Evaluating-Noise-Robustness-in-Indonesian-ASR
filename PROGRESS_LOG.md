@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 14:33
+- **Branch:** `rafif-dev`
+- **File:** `PROGRESS_LOG.md`
+- **Deskripsi:** Fork pribadi dibuat (atas izin pemilik repo): https://github.com/Rafifdiya/Evaluating-Noise-Robustness-in-Indonesian-ASR. Remote lokal: `origin` = repo tim (Maesticc), `mine` = fork. Repo tim tetap repo utama; perubahan yang sudah final tetap masuk lewat PR ke `dev_darren`. Maesticc diundang sebagai kolaborator fork.
+
 ### 2026-12-10 12:29
 - **Branch:** `rafif-dev`
 - **File:** `app/server.py`, `app/static/index.html`, `app/static/app.js`, `app/static/style.css`, `tests/test_app_server.py`
