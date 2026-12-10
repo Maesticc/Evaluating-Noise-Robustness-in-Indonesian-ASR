@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 19:11
+- **Branch:** `rafif-dev`
+- **File:** `app/models.py`
+- **Deskripsi:** Urutan pilihan model di aplikasi: Whisper, Wav2Vec2, CNN-BiLSTM-CTC, CTC + noise aug, CTC + SpecAugment.
+
 ### 2026-12-10 18:49
 - **Branch:** `rafif-dev`
 - **File:** `config/config.yaml`, `app/models.py`, `app/server.py`, `app/static/app.js`, `app/static/style.css`

@@ -22,10 +22,10 @@ from src.model_loader import CustomModel, Wav2Vec2Model, WhisperModel
 
 APP_MODELS = {
     "whisper": "Whisper",
+    "wav2vec2": "Wav2Vec2",
     "ctc": "CNN-BiLSTM-CTC",
     "ctc_aug": "CTC + noise aug",
     "ctc_specaug": "CTC + SpecAugment",
-    "wav2vec2": "Wav2Vec2",
 }
 
 
