@@ -1,7 +1,10 @@
-"""Compare the noise-augmented CNN-BiLSTM-CTC with the baseline on the same test mixtures.
+"""Compare an extension CNN-BiLSTM-CTC (noise augmentation or SpecAugment) with the baseline on the same test mixtures.
 
-Reads the final baseline predictions (tag `test`, read only) and the predictions of the augmented model
-(tag `test_aug`, written by `src.inference --models custom_cnn_bilstm_ctc_aug --split test --tag-suffix aug`).
+Reads the final baseline predictions (tag `test`, read only) and the predictions of the extension model:
+by default the noise-augmented model (tag `test_aug`, written by
+`src.inference --models custom_cnn_bilstm_ctc_aug --split test --tag-suffix aug`); with
+`--model custom_cnn_bilstm_ctc_specaug --tag test_specaug` the SpecAugment model.
+In the output tables, the `_aug` columns always hold the extension model given by --model.
 Before scoring it checks that both files hold the same (utt_id, condition, realization) rows with identical
 references. Scoring uses the functions of src.evaluate (same normalization, same error counts).
 
@@ -9,13 +12,14 @@ The difference (aug - baseline, in percentage points) has a paired bootstrap con
 resample draws the utterance rows again with replacement and uses the same draw for both models.
 Settings (resamples, level, seed) come from the `evaluation` and `project` config blocks.
 
-Writes:
-    output/results/test_aug/comparison_by_condition.csv
-    output/results/test_aug/comparison_by_noise_category.csv
-    output/plots/test_aug/wer_vs_snr_aug.png, cer_vs_snr_aug.png, wer_delta_by_noise_category.png
+Writes (<tag> = test_aug by default, <name> = the tag without "test_"):
+    output/results/<tag>/comparison_by_condition.csv
+    output/results/<tag>/comparison_by_noise_category.csv
+    output/plots/<tag>/wer_vs_snr_<name>.png, cer_vs_snr_<name>.png, wer_delta_by_noise_category.png
 
 Usage:
     python -m src.compare_aug [--config PATH]
+    python -m src.compare_aug --model custom_cnn_bilstm_ctc_specaug --tag test_specaug
 """
 
 from __future__ import annotations
@@ -40,10 +44,10 @@ KEY = ["utt_id", "condition", "realization"]
 ALL_NOISY = "all_noisy"
 
 
-def load_predictions(cfg: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
+def load_predictions(cfg: dict, model: str = AUG_MODEL, tag: str = AUG_TAG) -> tuple[pd.DataFrame, pd.DataFrame]:
     pred_dir = project_path(cfg["paths"]["predictions_dir"])
     base = pd.read_csv(pred_dir / f"predictions_{BASE_TAG}_{BASE_MODEL}.csv", keep_default_na=False)
-    aug = pd.read_csv(pred_dir / f"predictions_{AUG_TAG}_{AUG_MODEL}.csv", keep_default_na=False)
+    aug = pd.read_csv(pred_dir / f"predictions_{tag}_{model}.csv", keep_default_na=False)
     return base, aug
 
 
@@ -150,16 +154,16 @@ def by_noise_category(merged: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def long_format(by_cond: pd.DataFrame) -> pd.DataFrame:
+def long_format(by_cond: pd.DataFrame, model: str = AUG_MODEL) -> pd.DataFrame:
     """Per model and condition, in the layout plot_metric_vs_snr expects (no per-model CI band)."""
     rows = []
     for _, r in by_cond[by_cond["condition"] != ALL_NOISY].iterrows():
-        for model, sfx in ((BASE_MODEL, "base"), (AUG_MODEL, "aug")):
-            rows.append({"model": model, "condition": r["condition"], "wer": r[f"wer_{sfx}"], "cer": r[f"cer_{sfx}"]})
+        for name, sfx in ((BASE_MODEL, "base"), (model, "aug")):
+            rows.append({"model": name, "condition": r["condition"], "wer": r[f"wer_{sfx}"], "cer": r[f"cer_{sfx}"]})
     return pd.DataFrame(rows)
 
 
-def plot_category_deltas(by_cat: pd.DataFrame):
+def plot_category_deltas(by_cat: pd.DataFrame, title: str = "WER change with noise augmentation"):
     """WER change (aug - baseline) per noise category and SNR, with the paired 95 % CI."""
     data = by_cat[by_cat["condition"] != ALL_NOISY]
     cats = sorted(data["noise_category"].unique())
@@ -175,44 +179,52 @@ def plot_category_deltas(by_cat: pd.DataFrame):
     ax.axhline(0, color=TEXT, linewidth=0.8)
     ax.set_xticks(x, [noise_label(c) for c in cats])
     ax.set_ylabel("WER change (percentage points)")
-    ax.set_title("WER change with noise augmentation per noise category (below 0 = better)")
+    ax.set_title(f"{title} per noise category (below 0 = better)")
     ax.grid(axis="y", color=GRID)
     ax.legend(title="SNR", loc="best")
     return fig
 
 
-def compare(cfg: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
-    base, aug = load_predictions(cfg)
+def compare(cfg: dict, model: str = AUG_MODEL, tag: str = AUG_TAG) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Compare `model` (predictions with tag `tag`) with the baseline; outputs go to the folders of `tag`."""
+    name = tag.removeprefix("test_")  # plot file suffix: "aug" for test_aug, "specaug" for test_specaug
+    base, aug = load_predictions(cfg, model, tag)
     merged = paired_rows(base, aug, cfg)
     log.info("Paired rows: %d (%d utterances)", len(merged), merged["utt_id"].nunique())
     cond, cat = by_condition(merged, cfg), by_noise_category(merged, cfg)
-    res_dir = ensure_dir(results_path(cfg, AUG_TAG))
+    res_dir = ensure_dir(results_path(cfg, tag))
     cond.to_csv(res_dir / "comparison_by_condition.csv", index=False)
     cat.to_csv(res_dir / "comparison_by_noise_category.csv", index=False)
-    save_json({"baseline": f"predictions_{BASE_TAG}_{BASE_MODEL}.csv", "aug": f"predictions_{AUG_TAG}_{AUG_MODEL}.csv",
+    save_json({"baseline": f"predictions_{BASE_TAG}_{BASE_MODEL}.csv", "aug": f"predictions_{tag}_{model}.csv",
                "n_rows": len(merged), "n_utterances": int(merged["utt_id"].nunique()),
                "bootstrap": {"resamples": cfg["evaluation"]["bootstrap_resamples"],
                              "level": cfg["evaluation"]["confidence_level"], "seed": cfg["project"]["seed"],
                              "unit": "utterance rows, paired (same draw for both models)"},
                "delta": "aug - baseline, percentage points"}, res_dir / "comparison_info.json")
 
-    plots_dir = ensure_dir(project_path(cfg["paths"]["plots_dir"]) / AUG_TAG)
+    plots_dir = ensure_dir(project_path(cfg["paths"]["plots_dir"]) / tag)
     plt.rcParams.update(PLOT_STYLE)
-    long = long_format(cond)
+    long = long_format(cond, model)
     order = [c for c in CONDITION_ORDER if c in set(long["condition"])]
     for metric in ("wer", "cer"):
-        save_figure(plot_metric_vs_snr(long, order, metric), plots_dir / f"{metric}_vs_snr_aug.png")
+        save_figure(plot_metric_vs_snr(long, order, metric), plots_dir / f"{metric}_vs_snr_{name}.png")
     if len(cat):
-        save_figure(plot_category_deltas(cat), plots_dir / "wer_delta_by_noise_category.png")
-    log.info("Wrote %s and plots in %s (%s vs %s)", res_dir, plots_dir, model_label(AUG_MODEL), model_label(BASE_MODEL))
+        title = "WER change with noise augmentation" if model == AUG_MODEL else f"WER change of {model_label(model)}"
+        save_figure(plot_category_deltas(cat, title), plots_dir / "wer_delta_by_noise_category.png")
+    log.info("Wrote %s and plots in %s (%s vs %s)", res_dir, plots_dir, model_label(model), model_label(BASE_MODEL))
     return cond, cat
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", default=None)
+    parser.add_argument("--model", default=AUG_MODEL, choices=[AUG_MODEL, "custom_cnn_bilstm_ctc_specaug"],
+                        help="Extension model compared with the baseline")
+    parser.add_argument("--tag", default=AUG_TAG, help="Prediction tag of that model, e.g. test_specaug")
     args = parser.parse_args()
-    cond, _ = compare(load_config(args.config))
+    if args.tag in (BASE_TAG, "test_pilot"):
+        parser.error(f"--tag {args.tag} is a main-study tag; use the extension tag (e.g. test_aug, test_specaug)")
+    cond, _ = compare(load_config(args.config), args.model, args.tag)
     print(cond.round(3).to_string(index=False))
 
 

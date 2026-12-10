@@ -87,3 +87,17 @@ def test_failed_rows_are_dropped_for_both_models(cfg):
     aug.loc[aug["condition"] == "snr_0dB", "failed"] = True
     merged = ca.paired_rows(_preds(ca.BASE_MODEL, 0), aug, cfg)
     assert "snr_0dB" not in set(merged["condition"])
+
+
+def test_compare_specaug_model_with_its_own_tag(cfg, tmp_path):
+    spec = "custom_cnn_bilstm_ctc_specaug"
+    (tmp_path / "pred").mkdir()
+    _preds(ca.BASE_MODEL, 0).to_csv(tmp_path / "pred" / "predictions_test_custom_cnn_bilstm_ctc.csv", index=False)
+    _preds(spec, 6).to_csv(tmp_path / "pred" / f"predictions_test_specaug_{spec}.csv", index=False)
+    cond, _ = ca.compare(cfg, model=spec, tag="test_specaug")
+    assert (tmp_path / "res" / "test_specaug" / "comparison_by_condition.csv").exists()
+    for name in ("wer_vs_snr_specaug.png", "cer_vs_snr_specaug.png", "wer_delta_by_noise_category.png"):
+        assert (tmp_path / "plots" / "test_specaug" / name).exists()
+    assert not (tmp_path / "res" / "test_aug").exists()
+    assert cond.set_index("condition").loc["snr_0dB", "wer_delta"] == pytest.approx(-12.5)
+    assert set(ca.long_format(cond, spec)["model"]) == {ca.BASE_MODEL, spec}

@@ -17,8 +17,15 @@ comes from the noise_train pool restricted to the evaluation categories (categor
 then a random offset). The draw depends only on (seed, epoch, index), so --resume reproduces it. Validation
 and train-eval subsets stay clean. Everything else is identical to the baseline run.
 
+--specaugment trains the extension model `custom_cnn_bilstm_ctc_specaug` with the pre-registered SpecAugment of
+the `specaugment` config block, on training batches only: after the per-utterance normalization and before the
+CNN, every utterance gets frequency masks and time masks (masked values set to 0, the normalized mean; padding
+frames are never masked). The masks come from a generator seeded with (seed, epoch), so --resume reproduces
+them. No noise is added: --augment and --specaugment cannot be combined.
+
 Usage:
-    python -m src.train_custom_model [--max-epochs N] [--resume] [--max-hours H] [--out-dir DIR] [--augment]
+    python -m src.train_custom_model [--max-epochs N] [--resume] [--max-hours H] [--out-dir DIR]
+                                     [--augment | --specaugment]
 """
 
 from __future__ import annotations
@@ -43,6 +50,7 @@ from src.utils import (ensure_dir, environment_info, get_logger, load_config, pr
 TRAIN_EVAL_UTTERANCES = 2000  # fixed-seed subset of the training split scored every epoch
 BASELINE_MODEL = "custom_cnn_bilstm_ctc"
 AUG_MODEL = "custom_cnn_bilstm_ctc_aug"
+SPECAUG_MODEL = "custom_cnn_bilstm_ctc_specaug"
 MAX_OFFSET_DRAWS = 100  # tries to find a noise crop that is not digital silence
 
 
@@ -120,6 +128,40 @@ class AugmentedSpeechDataset(SpeechDataset):
     def __getitem__(self, i):
         wave, labels, text = super().__getitem__(i)
         return self.augment(wave, i)[0], labels, text
+
+
+def specaugment_settings(cfg: dict) -> dict:
+    """The pre-registered SpecAugment settings (stored with the run)."""
+    scfg = cfg["specaugment"]
+    return {"freq_masks": int(scfg["freq_masks"]), "freq_width": int(scfg["freq_width"]),
+            "time_masks": int(scfg["time_masks"]), "time_width": int(scfg["time_width"]),
+            "max_time_fraction": float(scfg["max_time_fraction"])}
+
+
+def _uniform_int(low: int, high: int, generator: torch.Generator) -> int:
+    """Integer drawn uniformly from [low, high] (both included)."""
+    return int(torch.randint(low, high + 1, (1,), generator=generator))
+
+
+def spec_augment(feats: torch.Tensor, frame_lengths: torch.Tensor, settings: dict,
+                 generator: torch.Generator) -> torch.Tensor:
+    """Return a copy of `feats` (B, n_mels, frames) with SpecAugment masks set to 0.
+    Per utterance: `freq_masks` masks of width U[0, freq_width] Mel bins and `time_masks` masks of width
+    U[0, min(time_width, max_time_fraction * real frames)] frames, placed inside the real frames only."""
+    feats = feats.clone()
+    n_mels = feats.size(1)
+    for i in range(feats.size(0)):
+        n_frames = int(frame_lengths[i])
+        for _ in range(settings["freq_masks"]):
+            width = _uniform_int(0, settings["freq_width"], generator)
+            start = _uniform_int(0, n_mels - width, generator)
+            feats[i, start:start + width, :n_frames] = 0
+        max_width = min(settings["time_width"], int(settings["max_time_fraction"] * n_frames))
+        for _ in range(settings["time_masks"]):
+            width = _uniform_int(0, max_width, generator)
+            start = _uniform_int(0, n_frames - width, generator)
+            feats[i, :, start:start + width] = 0
+    return feats
 
 
 def collate(batch):
@@ -208,19 +250,22 @@ def load_training_state(path, settings: dict, model, optim, sched, scaler, devic
 
 def train(cfg: dict, max_epochs: int | None = None, max_train_utt: int | None = None, resume: bool = False,
           max_hours: float | None = None, out_dir=None,
-          train_eval_utt: int = TRAIN_EVAL_UTTERANCES, augment: bool = False) -> None:
+          train_eval_utt: int = TRAIN_EVAL_UTTERANCES, augment: bool = False, specaugment: bool = False) -> None:
     """`max_hours`: stop after the last epoch that fits in this time (e.g. a Kaggle session).
     `out_dir`: checkpoint folder (default: folder of the configured checkpoint).
-    `augment`: train the noise-augmented model (training hyperparameters stay those of the baseline)."""
+    `augment`: train the noise-augmented model (training hyperparameters stay those of the baseline).
+    `specaugment`: train the SpecAugment model (training hyperparameters stay those of the baseline)."""
+    if augment and specaugment:
+        raise ValueError("--augment and --specaugment cannot be combined: each experiment changes one thing")
     session_start = time.time()
-    model_name = AUG_MODEL if augment else BASELINE_MODEL
+    model_name = AUG_MODEL if augment else SPECAUG_MODEL if specaugment else BASELINE_MODEL
     tcfg = cfg["models"][BASELINE_MODEL]["training"]
     mcfg = cfg["models"][BASELINE_MODEL]
-    if augment:  # features/architecture from the aug entry (YAML aliases of the baseline blocks)
-        mcfg = {**cfg["models"][AUG_MODEL], "training": tcfg}
+    if model_name != BASELINE_MODEL:  # features/architecture from the extension entry (YAML aliases of the baseline)
+        mcfg = {**cfg["models"][model_name], "training": tcfg}
         for key in ("features", "architecture"):
             if mcfg[key] != cfg["models"][BASELINE_MODEL][key]:
-                raise ValueError(f"{AUG_MODEL}.{key} differs from the baseline; it must be identical")
+                raise ValueError(f"{model_name}.{key} differs from the baseline; it must be identical")
     seed = cfg["project"]["seed"]
     out_dir = project_path(out_dir) if out_dir else default_out_dir(cfg, model_name)
     check_out_dir(out_dir, resume)  # before any data loading
@@ -245,6 +290,10 @@ def train(cfg: dict, max_epochs: int | None = None, max_train_utt: int | None = 
     if augment:
         log.info("Noise augmentation: p=%.2f, SNR U[%.1f, %.1f] dB, %d noise files in %s",
                  aug["p_noise"], aug["snr_min_db"], aug["snr_max_db"], len(aug["noise_ids"]), aug["categories"])
+    specaug = specaugment_settings(cfg) if specaugment else None
+    if specaugment:
+        aug_extra = {"model_name": SPECAUG_MODEL, "specaugment": specaug}  # saved with the run
+        log.info("SpecAugment on training batches: %s", specaug)
     train_set = AugmentedSpeechDataset(cfg, train_df, vocab) if augment else SpeechDataset(cfg, train_df, vocab)
     steps_per_epoch = math.ceil(len(train_set) / tcfg["batch_size"])
     val_loader = DataLoader(SpeechDataset(cfg, val_df, vocab), batch_size=tcfg["batch_size"], shuffle=False,
@@ -269,6 +318,8 @@ def train(cfg: dict, max_epochs: int | None = None, max_train_utt: int | None = 
     settings = {"epochs": epochs, "n_train": len(train_df), "vocab": vocab.itos}
     if augment:
         settings["augmentation"] = aug
+    if specaugment:
+        settings["specaugment"] = specaug
     start_epoch, best, patience, history = 1, math.inf, 0, []
     if resume:
         start_epoch, best, patience, history = load_training_state(last_path, settings, model, optim, sched,
@@ -296,6 +347,8 @@ def train(cfg: dict, max_epochs: int | None = None, max_train_utt: int | None = 
         train_loader = DataLoader(train_set, batch_size=tcfg["batch_size"], shuffle=True, collate_fn=collate,
                                   num_workers=tcfg["num_workers"],
                                   generator=torch.Generator().manual_seed(seed + epoch))
+        if specaugment:  # masks depend only on the epoch, so a resumed run draws the same ones
+            mask_generator = torch.Generator().manual_seed(stable_seed(seed, "specaug", epoch))
         model.train()
         t0, losses = time.time(), []
         for step, (waves, labels, _) in enumerate(train_loader, 1):
@@ -303,7 +356,12 @@ def train(cfg: dict, max_epochs: int | None = None, max_train_utt: int | None = 
             targets = torch.cat(labels).to(device)
             target_lengths = torch.tensor([len(l) for l in labels], device=device)
             with torch.autocast(device_type=device, enabled=use_amp):
-                log_probs, out_lengths = model(wave, lengths)
+                if specaugment:  # same as model(wave, lengths), with the masks between features and CNN
+                    feats, frame_lengths = model.features(wave, lengths)
+                    feats = spec_augment(feats, frame_lengths, specaug, mask_generator)
+                    log_probs, out_lengths = model.model(feats, frame_lengths)
+                else:
+                    log_probs, out_lengths = model(wave, lengths)
             loss = ctc(log_probs.float().transpose(0, 1), targets, out_lengths, target_lengths)
             optim.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()
@@ -364,9 +422,13 @@ def main() -> None:
                         help="Size of the fixed training subset scored every epoch")
     parser.add_argument("--augment", action="store_true",
                         help="Train custom_cnn_bilstm_ctc_aug with the pre-registered noise augmentation")
+    parser.add_argument("--specaugment", action="store_true",
+                        help="Train custom_cnn_bilstm_ctc_specaug with the pre-registered SpecAugment")
     args = parser.parse_args()
+    if args.augment and args.specaugment:
+        parser.error("--augment and --specaugment cannot be combined")
     train(load_config(args.config), args.max_epochs, args.max_train_utterances, args.resume, args.max_hours,
-          args.out_dir, args.train_eval_utterances, args.augment)
+          args.out_dir, args.train_eval_utterances, args.augment, args.specaugment)
 
 
 if __name__ == "__main__":

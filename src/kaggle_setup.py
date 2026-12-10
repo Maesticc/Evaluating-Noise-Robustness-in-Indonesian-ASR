@@ -1,4 +1,4 @@
-"""Prepare a Kaggle session for the noise-augmentation experiment: config, data, audit.
+"""Prepare a Kaggle session for an extension experiment (noise augmentation or SpecAugment): config, data, audit.
 
 Does what the baseline training notebook did inline, so the new notebooks stay short:
 1. write a Kaggle config (data in /tmp, outputs in /kaggle/working, pinned dataset version, 4 workers);
@@ -11,6 +11,7 @@ Does what the baseline training notebook did inline, so the new notebooks stay s
 Usage (from the repository root on Kaggle):
     python -m src.kaggle_setup --checkpoint /kaggle/working/models/custom_cnn_bilstm_ctc_aug/best.pt
     python -m src.kaggle_setup --checkpoint <best.pt from the training notebook> --test-pairs
+    (add --model custom_cnn_bilstm_ctc_specaug for the SpecAugment experiment)
 Writes <work>/config_kaggle.yaml and <work>/DATA_INFO.json.
 """
 
@@ -51,8 +52,8 @@ def run(*cmd) -> None:
     subprocess.run([str(c) for c in cmd], cwd=PROJECT_ROOT, check=True)
 
 
-def write_config(data: Path, work: Path, checkpoint: str) -> Path:
-    """Repository config with Kaggle paths. Experiment settings are not changed."""
+def write_config(data: Path, work: Path, checkpoint: str, model: str = AUG_MODEL) -> Path:
+    """Repository config with Kaggle paths and the checkpoint of `model`. Experiment settings are not changed."""
     cfg = yaml.safe_load(open(PROJECT_ROOT / "config" / "config.yaml", encoding="utf-8"))
     cfg["paths"].update({
         "speech_root": str(data / "indonesia_asr"),
@@ -64,7 +65,7 @@ def write_config(data: Path, work: Path, checkpoint: str) -> Path:
         "predictions_dir": str(work / "predictions"),
     })
     cfg["datasets"]["speech"]["revision"] = SPEECH_COMMIT
-    cfg["models"][AUG_MODEL]["checkpoint"] = checkpoint
+    cfg["models"][model]["checkpoint"] = checkpoint
     cfg["models"]["custom_cnn_bilstm_ctc"]["training"]["num_workers"] = 4  # as in the baseline Kaggle run
     path = work / "config_kaggle.yaml"
     yaml.safe_dump(cfg, open(path, "w", encoding="utf-8"), sort_keys=False, allow_unicode=True)
@@ -129,13 +130,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--work", default="/kaggle/working")
     parser.add_argument("--data", default="/tmp/aol_dl_data")
-    parser.add_argument("--checkpoint", required=True, help="Path of the augmented model's best.pt")
+    parser.add_argument("--checkpoint", required=True, help="Path of the extension model's best.pt")
+    parser.add_argument("--model", default=AUG_MODEL, choices=[AUG_MODEL, "custom_cnn_bilstm_ctc_specaug"],
+                        help="Extension model whose checkpoint path is set in the Kaggle config")
     parser.add_argument("--test-pairs", action="store_true", help="Also build and check conditions_test.csv")
     args = parser.parse_args()
     t0 = time.time()
     work, data = Path(args.work), Path(args.data)
     work.mkdir(parents=True, exist_ok=True)
-    config_path = write_config(data, work, args.checkpoint)
+    config_path = write_config(data, work, args.checkpoint, args.model)
     info = prepare_data(config_path, data)
     if args.test_pairs:
         info["conditions_test_sha256"] = build_test_pairs(config_path, data)

@@ -154,9 +154,10 @@ def runtime_table(rtfx: pd.DataFrame, pred_dir, tag: str) -> pd.DataFrame:
 
 # Plots: every model keeps the same colour and position in every plot.
 MODEL_LABELS = {"custom_cnn_bilstm_ctc": "CNN-BiLSTM-CTC", "wav2vec2": "Wav2Vec2 XLSR",
-                "whisper": "Whisper Large-v3", "custom_cnn_bilstm_ctc_aug": "CNN-BiLSTM-CTC + noise aug"}
+                "whisper": "Whisper Large-v3", "custom_cnn_bilstm_ctc_aug": "CNN-BiLSTM-CTC + noise aug",
+                "custom_cnn_bilstm_ctc_specaug": "CNN-BiLSTM-CTC + SpecAugment"}
 MODEL_COLORS = {"custom_cnn_bilstm_ctc": "#2a78d6", "wav2vec2": "#eb6834", "whisper": "#1baf7a",
-                "custom_cnn_bilstm_ctc_aug": "#8e44ad"}
+                "custom_cnn_bilstm_ctc_aug": "#8e44ad", "custom_cnn_bilstm_ctc_specaug": "#c0392b"}
 CONDITION_LABELS = {"clean": "Clean", "snr_20dB": "20 dB", "snr_10dB": "10 dB", "snr_5dB": "5 dB",
                     "snr_0dB": "0 dB"}
 TEXT, TEXT_SOFT, GRID = "#0b0b0b", "#52514e", "#e4e3df"

@@ -11,7 +11,7 @@ from src.utils import project_path
 
 MODEL_NAMES = ("custom_cnn_bilstm_ctc", "wav2vec2", "whisper")  # the three models of the main study
 # Extension models: loadable by name, but not part of the default model lists of the main study.
-EXTENSION_MODEL_NAMES = ("custom_cnn_bilstm_ctc_aug",)
+EXTENSION_MODEL_NAMES = ("custom_cnn_bilstm_ctc_aug", "custom_cnn_bilstm_ctc_specaug")
 ALL_MODEL_NAMES = MODEL_NAMES + EXTENSION_MODEL_NAMES
 WHISPER_MAX_SEC = 30.0
 
@@ -53,6 +53,11 @@ class CustomModel(ASRModel):
 class CustomAugModel(CustomModel):
     """Same architecture, trained from scratch with noise augmentation (train_custom_model --augment)."""
     name = "custom_cnn_bilstm_ctc_aug"
+
+
+class CustomSpecAugModel(CustomModel):
+    """Same architecture, trained from scratch with SpecAugment (train_custom_model --specaugment)."""
+    name = "custom_cnn_bilstm_ctc_specaug"
 
 
 class PretrainedModel(ASRModel):
@@ -132,6 +137,7 @@ class WhisperModel(PretrainedModel):
 
 def load_model(name: str, cfg: dict, device: str) -> ASRModel:
     classes = {"custom_cnn_bilstm_ctc": CustomModel, "custom_cnn_bilstm_ctc_aug": CustomAugModel,
+               "custom_cnn_bilstm_ctc_specaug": CustomSpecAugModel,
                "wav2vec2": Wav2Vec2Model, "whisper": WhisperModel}
     if name not in classes:
         raise ValueError(f"Unknown model '{name}'. Choose from {ALL_MODEL_NAMES}")

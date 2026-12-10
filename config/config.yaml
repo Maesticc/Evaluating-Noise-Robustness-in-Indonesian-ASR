@@ -95,6 +95,15 @@ augmentation:
   snr_max_db: 20.0
   noise_pool: noise_train   # restricted to the evaluation categories
 
+# Pre-registered settings of the SpecAugment extension run (train_custom_model --specaugment):
+# masks on the normalized log-Mel features of training batches only (masked values set to 0).
+specaugment:
+  freq_masks: 2              # frequency masks per utterance
+  freq_width: 15             # mask width uniform in [0, 15] Mel bins
+  time_masks: 2              # time masks per utterance
+  time_width: 40             # mask width uniform in [0, 40] frames ...
+  max_time_fraction: 0.2     # ... and at most 20 % of the utterance's real frames
+
 models:
   custom_cnn_bilstm_ctc:
     features: &ctc_features      # log-Mel filterbank, frozen for all runs
@@ -133,6 +142,14 @@ models:
     features: *ctc_features
     architecture: *ctc_architecture
     checkpoint: output/models/custom_cnn_bilstm_ctc_aug/best.pt
+    batch_size: 16               # inference batch size
+
+  # Extension experiment: the same model trained from scratch with SpecAugment (--specaugment).
+  # Same aliases and baseline training hyperparameters as the noise-augmented entry above.
+  custom_cnn_bilstm_ctc_specaug:
+    features: *ctc_features
+    architecture: *ctc_architecture
+    checkpoint: output/models/custom_cnn_bilstm_ctc_specaug/best.pt
     batch_size: 16               # inference batch size
 
   # revision = exact Hugging Face commit, so every run uses the same model version
