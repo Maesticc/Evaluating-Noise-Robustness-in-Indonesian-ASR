@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 19:53
+- **Branch:** `rafif-dev`
+- **File:** `app/models.py`, `tests/test_app_models.py`
+- **Deskripsi:** Filter halusinasi Whisper: frasa penutup video ("Terima kasih sudah/telah menonton", "jangan lupa subscribe", "sampai jumpa di video", "subtitle oleh") selalu dihapus; "Terima kasih" yang berdiri sendiri dihapus hanya jika segmennya < 0,6 detik atau puncaknya < -35 dBFS (diam/napas). Dicek pada sesi nyata: 2 halusinasi terhapus, segmen ucapan asli tidak berubah. 1 tes baru, total 53 lulus.
+
 ### 2026-12-10 19:50
 - **Branch:** `rafif-dev`
 - **File:** `app/server.py`, `tests/test_app_server.py`

@@ -67,8 +67,35 @@ def collapse_repeats(text: str, max_repeats: int = MAX_REPEATS, max_n: int = 4) 
     return " ".join(words)
 
 
+# Whisper was trained on subtitled videos: on silence, breath or the tail of a long segment it often writes a video
+# outro. These phrases are removed wherever they appear; a bare "terima kasih" is removed only when the segment is
+# too short or too quiet to hold the words (a spoken "terima kasih" takes ~0.6 s and is clearly above -35 dBFS).
+OUTRO_PHRASES = re.compile(
+    r"\b(terima kasih (sudah|telah|karena|atas) (menonton|menyaksikan|mendengarkan)[^.!?]*"
+    r"|jangan lupa (like|subscribe|share)[^.!?]*|sampai jumpa (di|pada) (video|episode)[^.!?]*"
+    r"|(subtitle|subtitles|teks|terjemahan) (oleh|by)[^.!?]*|thanks? (for|you for) watching[^.!?]*)[.!?]*",
+    re.IGNORECASE)
+BARE_THANKS = re.compile(r"^\W*(terima kasih|makasih|thank you)( banyak)?\W*$", re.IGNORECASE)
+
+
+def peak_dbfs(wave: np.ndarray, sample_rate: int = 16000, frame_ms: float = 30.0) -> float:
+    n = max(int(sample_rate * frame_ms / 1000), 1)
+    frames = len(wave) // n
+    if frames == 0:
+        return -120.0
+    rms = np.sqrt((np.asarray(wave[:frames * n], dtype=np.float64).reshape(frames, n) ** 2).mean(axis=1))
+    return float(20 * np.log10(rms.max() + 1e-9))
+
+
+def drop_hallucinations(text: str, wave: np.ndarray, sample_rate: int = 16000) -> str:
+    text = re.sub(r"\s{2,}", " ", OUTRO_PHRASES.sub("", text)).strip()
+    if BARE_THANKS.match(text) and (len(wave) < 0.6 * sample_rate or peak_dbfs(wave, sample_rate) < -35.0):
+        return ""
+    return text
+
+
 class GuardedWhisper:
-    """Wraps WhisperModel: per-call token budget and repeat collapsing."""
+    """Wraps WhisperModel: per-call token budget, repeat collapsing and removal of subtitle-outro hallucinations."""
 
     def __init__(self, model):
         self.model = model
@@ -78,12 +105,12 @@ class GuardedWhisper:
         out = []
         for w in waves:
             self.model.gen_kwargs["max_new_tokens"] = whisper_token_budget(len(w), self.sample_rate)
-            out.append(collapse_repeats(self.model.transcribe([w])[0]))
+            out.append(drop_hallucinations(collapse_repeats(self.model.transcribe([w])[0]), w, self.sample_rate))
         return out
 
     def describe(self):
         return {**self.model.describe(), "guards": f"token budget {WHISPER_TOKENS_PER_SEC}/s, "
-                                                    f"repeats capped at {MAX_REPEATS}"}
+                                                    f"repeats capped at {MAX_REPEATS}, outro phrases removed"}
 
 
 # the three CNN-BiLSTM-CTC checkpoints trained by the team (best epoch of each run), highlighted in the UI
