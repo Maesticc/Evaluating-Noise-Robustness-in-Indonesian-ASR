@@ -142,7 +142,7 @@ def save_checkpoint(path, model: CustomASR, cfg_section: dict, extra: dict) -> N
 
 
 def load_checkpoint(path, device: str = "cpu") -> CustomASR:
-    ckpt = torch.load(path, map_location=device, weights_only=False)
+    ckpt = torch.load(path, map_location=device, weights_only=True)
     cfg = ckpt["config"]
     model = CustomASR(CharVocab(ckpt["vocab"]), cfg["features"], cfg["architecture"])
     model.load_state_dict(ckpt["state_dict"])
