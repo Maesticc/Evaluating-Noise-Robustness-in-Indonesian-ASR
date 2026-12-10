@@ -86,11 +86,11 @@ computer, which turns it into text. Nothing is sent to the internet.
 
 **2. Install**
 
-The app is on the `dev_darren` branch. First install PyTorch for your graphics card (choose your version at
+First install PyTorch for your graphics card (choose your version at
 <https://pytorch.org/get-started/locally/>), then the other packages:
 
 ```bash
-git clone -b dev_darren https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR.git
+git clone https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR.git
 cd Evaluating-Noise-Robustness-in-Indonesian-ASR
 python -m venv .venv
 .venv\Scripts\activate                 # Windows; on Linux: source .venv/bin/activate
