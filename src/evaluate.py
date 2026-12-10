@@ -187,24 +187,59 @@ def noise_label(category: str) -> str:
     return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", category).capitalize()
 
 
-def plot_metric_vs_snr(by_cond: pd.DataFrame, order: list[str], metric: str):
-    """One line per model from clean to 0 dB; the shaded band is the 95 % CI."""
+def spread_labels(values: list[float], min_gap: float) -> list[float]:
+    """Label positions at least min_gap apart (input order kept). Labels that are too close form a group that is
+    spaced min_gap apart and centred on the mean of its values; labels far from the others do not move."""
+    def positions(group):
+        centre = sum(values[i] for i in group) / len(group)
+        return [centre + (k - (len(group) - 1) / 2) * min_gap for k in range(len(group))]
+
+    groups = []
+    for i in sorted(range(len(values)), key=lambda i: values[i]):
+        groups.append([i])
+        while len(groups) > 1 and positions(groups[-2])[-1] + min_gap > positions(groups[-1])[0]:
+            groups[-2:] = [groups[-2] + groups[-1]]
+    out = [0.0] * len(values)
+    for group in groups:
+        for i, p in zip(group, positions(group)):
+            out[i] = float(p)
+    return out
+
+
+def plot_metric_vs_snr(by_cond: pd.DataFrame, order: list[str], metric: str, labels: dict | None = None,
+                       title: str | None = None, label_gap: float = 0.0, models: list[str] | None = None):
+    """One line per model from clean to 0 dB; the shaded band is the 95 % CI.
+
+    labels overrides the model names, models the line and legend order; label_gap (fraction of the y range)
+    moves the end-of-line labels apart.
+    """
     x = np.arange(len(order))
     fig, ax = plt.subplots(figsize=(8, 4.8))
-    for m in model_order(by_cond["model"].unique()):
+    models = models or model_order(by_cond["model"].unique())
+    name = {m: (labels or {}).get(m, model_label(m)) for m in models}
+    ends = {}
+    for m in models:
         g = by_cond[by_cond["model"] == m].set_index("condition").loc[order]
         if f"{metric}_ci_low" in g:
             ax.fill_between(x, g[f"{metric}_ci_low"], g[f"{metric}_ci_high"], color=model_color(m), alpha=0.2,
                             linewidth=0)
         ax.plot(x, g[metric], color=model_color(m), linewidth=2, marker="o", markersize=7,
-                markeredgecolor="white", markeredgewidth=1.5, label=model_label(m))
-        ax.annotate(f"{model_label(m)}  {g[metric].iloc[-1]:.1f}", (x[-1], g[metric].iloc[-1]), xytext=(10, 0),
-                    textcoords="offset points", va="center", color=TEXT)
-    ax.set_xticks(x, [CONDITION_LABELS.get(c, c) for c in order])
+                markeredgecolor="white", markeredgewidth=1.5, label=name[m])
+        ends[m] = float(g[metric].iloc[-1])
     ax.set_ylim(bottom=0)
+    ymin, ymax = ax.get_ylim()
+    label_y = spread_labels(list(ends.values()), label_gap * (ymax - ymin)) if label_gap else list(ends.values())
+    for (m, end), y in zip(ends.items(), label_y):
+        text = f"{name[m]}  {end:.1f}"
+        if y == end:
+            ax.annotate(text, (x[-1], end), xytext=(10, 0), textcoords="offset points", va="center", color=TEXT)
+        else:  # moved label: a thin line connects it to its point
+            ax.annotate(text, (x[-1], end), xytext=(x[-1] + 0.12, y), textcoords="data", va="center", color=TEXT,
+                        arrowprops={"arrowstyle": "-", "color": TEXT_SOFT, "linewidth": 0.6})
+    ax.set_xticks(x, [CONDITION_LABELS.get(c, c) for c in order])
     ax.set_xlabel("Noise level (SNR, lower = louder noise)")
     ax.set_ylabel(f"{metric.upper()} (%)")
-    ax.set_title(f"{metric.upper()} per noise level (lower is better)")
+    ax.set_title(title or f"{metric.upper()} per noise level (lower is better)")
     ax.grid(axis="y", color=GRID)
     ax.legend(loc="upper left")
     return fig

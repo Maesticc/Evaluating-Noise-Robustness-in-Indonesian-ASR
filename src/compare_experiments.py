@@ -33,6 +33,9 @@ SPEC_MODEL, SPEC_TAG = "custom_cnn_bilstm_ctc_specaug", "test_specaug"
 OUT_NAME = "experiments"
 # (column prefix, model, tag); the order is the column order of the summary
 MODELS = [("baseline", BASE_MODEL, BASE_TAG), ("e1_noise_aug", AUG_MODEL, AUG_TAG), ("e2_specaug", SPEC_MODEL, SPEC_TAG)]
+LABELS = {BASE_MODEL: "CNN-BiLSTM-CTC (baseline)", AUG_MODEL: "CNN-BiLSTM-CTC + noise aug (E1)",
+          SPEC_MODEL: "CNN-BiLSTM-CTC + SpecAugment (E2)"}
+LABEL_GAP = 0.06  # minimum distance between end-of-line labels, as a fraction of the y range
 
 
 def load(cfg: dict) -> dict[str, pd.DataFrame]:
@@ -111,7 +114,8 @@ def compare(cfg: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
     plt.rcParams.update(PLOT_STYLE)
     long = long_format(summary)
     order = [c for c in CONDITION_ORDER if c in set(long["condition"])]
-    save_figure(plot_metric_vs_snr(long, order, "wer"), plots_dir / "wer_vs_snr_experiments.png")
+    save_figure(plot_metric_vs_snr(long, order, "wer", labels=LABELS, label_gap=LABEL_GAP),
+                plots_dir / "wer_vs_snr_experiments.png")
     log.info("Wrote %s and %s", res_dir, plots_dir)
     return summary, delta
 

@@ -187,7 +187,7 @@ still to come; their tables and figures come from `output/`. App: `<APP_LINK_TBD
 
 | Course | Focus | Code | Outputs |
 |---|---|---|---|
-| Deep Learning | Custom architecture, training from scratch, generalization, model size and cost, noise augmentation, SpecAugment | `src/custom_cnn_bilstm_ctc.py`, `src/train_custom_model.py`, `src/plot_training.py`, `src/generalization_gap.py`, `src/model_comparison.py`, `src/compare_aug.py`, `src/compare_experiments.py` | `output/training/`, `output/plots/training/`, `output/results/comparison/`, `output/results/experiments/`, `output/plots/test/accuracy_vs_speed.png` |
+| Deep Learning | Custom architecture, training from scratch, generalization, model size and cost, noise augmentation, SpecAugment | `src/custom_cnn_bilstm_ctc.py`, `src/train_custom_model.py`, `src/plot_training.py`, `src/generalization_gap.py`, `src/model_comparison.py`, `src/compare_aug.py`, `src/compare_experiments.py`, `src/plot_all_models.py` | `output/training/`, `output/plots/training/`, `output/results/comparison/`, `output/plots/comparison/`, `output/results/experiments/`, `output/plots/test/accuracy_vs_speed.png` |
 | Speech Recognition | WER/CER under noise, noise categories, error types, speed and latency | `src/noise_mixing.py`, `src/inference.py`, `src/evaluate.py`, `src/analysis.py`, `src/latency_benchmark.py` | `output/results/test/` (incl. `analysis/`), `output/plots/test/`, `output/results/latency/`, [`report/results_analysis.md`](report/results_analysis.md) |
 | Both | User testing of the app; shared figures (WER vs SNR, accuracy vs speed, training curves, model comparison) are linked from `output/`, not copied | | `report/shared/user_testing/` |
 
@@ -403,6 +403,11 @@ python -m src.compare_experiments                                               
 After inference, put `predictions_test_specaug_custom_cnn_bilstm_ctc_specaug.csv` and
 `run_test_specaug_custom_cnn_bilstm_ctc_specaug.json` in `output/predictions/`, then run the commands above.
 
+**All five models in one plot** (`python -m src.plot_all_models`, laptop): baseline, E1, E2, Wav2Vec2 and Whisper,
+WER and CER per noise level, copied from the existing `summary_by_model_condition.csv` tables of tags `test`,
+`test_aug` and `test_specaug` (no rescoring). Outputs: `output/results/comparison/all_models_by_condition.csv`,
+`output/plots/comparison/wer_vs_snr_all_models.png` and `cer_vs_snr_all_models.png`.
+
 ### User testing (draft)
 
 > **Draft, pending coordination with the app developer.** The protocol (app, participants, tasks, models compared,
@@ -512,6 +517,7 @@ src/
   kaggle_setup.py           # data download and audit for the extension notebooks on Kaggle
   compare_aug.py            # augmented or SpecAugment vs. baseline model on the same test mixtures
   compare_experiments.py    # noise augmentation vs. SpecAugment vs. baseline (E1 vs E2)
+  plot_all_models.py        # WER/CER vs SNR of all five models from the summary tables
 config/config.yaml          # all experiment settings
 output/
   predictions/              # predictions and run metadata per tag (test_pilot, test)
@@ -582,6 +588,7 @@ python -m src.generalization_gap
 python -m src.model_comparison
 python -m src.latency_benchmark
 python -m src.epoch_tables                                      # per-epoch tables of every training run
+python -m src.plot_all_models                                   # WER/CER vs SNR of all five models
 ```
 
 `src.inference` and `src.evaluate` refuse to write tag `test`, which holds the final results, unless
