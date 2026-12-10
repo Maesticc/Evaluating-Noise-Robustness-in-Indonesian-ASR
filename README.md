@@ -478,6 +478,27 @@ They are in `data/processed/manifests/`. The large ones are git-ignored and rege
 | `conditions_<split>[_pilot].csv` | One row per utterance and condition: noise file, offset, seed, target/achieved SNR, output gain, clipping flags. Every noisy waveform is regenerated from it |
 | `speech_audit_summary.json` | Duration/RMS distribution, status counts, auto-review counts, flags raised, exclusion reasons |
 
+## Real-time application
+
+A live transcription app for students and pupils: the teacher's or lecturer's speech appears as text while they talk. Speech recognition runs locally (no external ASR API).
+
+```
+python -m app.server                 # then open http://127.0.0.1:8000
+python -m app.server --preload ctc   # load a model before the first session
+```
+
+- The browser streams the microphone as 16 kHz chunks (100 ms) over a WebSocket to the local server.
+- An energy-based VAD splits the stream into speech segments. While a segment is open, it is re-decoded every `update_interval_sec` (partial transcript); after a pause of `silence_sec` it is decoded once more (final transcript).
+- Models: the CNN-BiLSTM-CTC trained here (needs `output/models/custom_cnn_bilstm_ctc/best.pt`) and a smaller Whisper (`realtime.whisper` in `config/config.yaml`).
+- Every session is saved to `output/realtime_sessions/` with per-update latency: first partial latency, update decode time, final latency and RTF.
+- The Evaluasi tab computes WER/CER against a reference text with the same normalization as the experiments, either for the last live session (the score is written into its session file) or for an uploaded recording (`.wav`, `.mp3`, `.flac`, `.ogg`; other formats need ffmpeg). Recordings go through the same streaming pipeline in 100 ms chunks, so segmentation and decoding match the live mode; for files only processing time and RTF are reported, not live latency.
+- For user testing, set the participant ID (`P01` ...) and task next to the model buttons; they are added to the session file name and content. Protocol and reading texts: `report/shared/user_testing/`.
+- Whisper needs a GPU for real-time use (CPU, whisper-small: RTF about 1.5). Install the CUDA build of PyTorch.
+
+**Share a public link (optional).** `.\app\share.ps1` (or double-click `app\share.bat`; `app\start_local.bat` runs the local app only) starts the app and opens a temporary HTTPS link through a Cloudflare quick tunnel (needs `cloudflared`: `winget install Cloudflare.cloudflared`), so users can open it on their own device while the laptop runs it. The link changes on every run and stops when the script is stopped; sessions are still saved on the laptop. Share it only with participants.
+
+**Recap for the report.** `python -m app.recap` turns the session files (or ZIPs from the History tab, `--input file.zip`) into tables and plots in `output/realtime_recap/`: per-session WER/CER and latency, corpus WER per model and task, the most frequent recognition errors and, with `--ratings form.csv`, the questionnaire joined by participant ID.
+
 ## Repository structure
 
 ```

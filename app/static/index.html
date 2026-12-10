@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live Transcribe</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h2l2-6 3 12 3-9 2 6 2-3h4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12l3 3 5-6"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2.5"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V4m-4 4 4-4 4 4M5 19h14"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 17h3M12 17h7"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
+</svg>
+
+<div class="device">
+  <div class="screen">
+    <header class="top">
+      <div class="brand">
+        <span class="round-btn"><svg><use href="#i-mic"/></svg></span>
+        <h1>Live Transcribe</h1>
+      </div>
+      <nav class="tabs" id="tabs">
+        <button class="tab active" data-view="live"><svg><use href="#i-wave"/></svg>Live</button>
+        <button class="tab" data-view="history"><svg><use href="#i-clock"/></svg>Riwayat</button>
+        <button class="tab" data-view="eval"><svg><use href="#i-check"/></svg>Evaluasi</button>
+      </nav>
+    </header>
+
+    <!-- LIVE -->
+    <section class="view active" id="view-live">
+      <div class="overview">
+        <div class="profile">
+          <div class="avatar"><svg><use href="#i-mic"/></svg><span class="pulse"></span></div>
+          <div>
+            <small id="ctx-label">Sesi kuliah · Bahasa Indonesia</small>
+            <strong id="session-name">Siap merekam</strong>
+          </div>
+        </div>
+        <div class="vitals">
+          <div class="vital"><small>Status</small><b id="v-status">Idle</b></div>
+          <div class="vital"><small>Latency awal</small><b><span id="v-first">–</span><em>ms</em></b></div>
+          <div class="vital"><small>Update</small><b><span id="v-proc">–</span><em>ms</em></b></div>
+          <div class="vital"><small>RTF</small><b id="v-rtf">–</b></div>
+          <div class="vital"><small>Durasi</small><b id="v-dur">00:00</b></div>
+          <div class="vital"><small>Kata</small><b id="v-words">0</b></div>
+        </div>
+      </div>
+
+      <div class="chips-row">
+        <span class="chip-icon"><svg><use href="#i-chip"/></svg></span>
+        <div class="chips" id="model-chips"></div>
+        <div class="test-fields">
+          <input id="participant" maxlength="10" placeholder="ID peserta (P01)" title="ID peserta untuk user testing, tanpa nama">
+          <select id="task" title="Task user testing">
+            <option value="">Tanpa task</option>
+            <option value="T1">T1 · ruang tenang</option>
+            <option value="T2">T2 · ruang bising</option>
+            <option value="T3">T3 · bebas</option>
+          </select>
+          <label class="save-audio" title="Simpan rekaman suara (.wav) di laptop ini, di samping file sesi. Hanya dengan izin peserta; tidak diunggah ke mana pun.">
+            <input type="checkbox" id="save-audio"> Simpan audio
+          </label>
+        </div>
+        <span class="device-tag" id="device-tag">device: –</span>
+        <div class="chips right">
+          <button class="chip dark" id="btn-upload-live" title="Transkripsi file rekaman (.wav, .mp3, .flac, .ogg)"><svg><use href="#i-up"/></svg>Upload audio</button>
+          <input type="file" id="live-file" accept=".wav,.mp3,.flac,.ogg,.m4a,.aac,.webm,.opus,audio/*" hidden>
+          <button class="chip ghost" id="btn-copy"><svg><use href="#i-copy"/></svg>Salin</button>
+          <button class="chip ghost" id="btn-download"><svg><use href="#i-down"/></svg>Unduh .txt</button>
+          <button class="chip ghost" id="btn-clear"><svg><use href="#i-trash"/></svg>Bersihkan</button>
+        </div>
+      </div>
+
+      <div class="board">
+        <div class="timeline" id="timeline">
+          <div class="rail"></div>
+          <div class="track" id="track">
+            <div class="empty" id="empty">Tekan tombol <b>●</b> lalu mulai bicara. Teks muncul selagi Anda berbicara.</div>
+          </div>
+        </div>
+        <button class="rec-btn" id="rec-btn" title="Mulai / berhenti"><span></span></button>
+
+        <div class="lower">
+          <div class="card live-card">
+            <div class="card-head">
+              <span>Audio langsung</span>
+              <span class="icon-btn"><svg><use href="#i-sliders"/></svg></span>
+            </div>
+            <canvas id="wave" height="90"></canvas>
+            <div class="live-foot">
+              <span>Level <b id="level">–</b></span>
+              <span class="pill-dark" id="live-pill">Mic off</span>
+              <span>Segmen <b id="seg-count">0</b></span>
+            </div>
+          </div>
+          <div class="card transcript-card">
+            <div class="card-head">
+              <span>Transkrip lengkap</span>
+              <span class="icon-btn"><svg><use href="#i-doc"/></svg></span>
+            </div>
+            <div class="transcript" id="transcript"><span class="muted">Belum ada transkrip.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="view" id="view-history">
+      <div class="split">
+        <div class="card list-card"><div class="card-head"><span>Sesi tersimpan</span><span class="hist-head-actions"><button class="chip ghost small" id="btn-hist-zip" title="Download semua file sesi di riwayat (.zip)"><svg><use href="#i-down"/></svg>Download semua</button><button class="chip ghost small" id="btn-hist-clear" title="Hapus semua riwayat di browser ini"><svg><use href="#i-trash"/></svg>Hapus semua</button></span></div><div id="history-list"></div></div>
+        <div class="card"><div class="card-head"><span id="history-title">Pilih sesi</span></div><div class="transcript" id="history-text"></div><div class="stats-grid" id="history-stats"></div></div>
+      </div>
+    </section>
+
+    <!-- EVAL -->
+    <section class="view" id="view-eval">
+      <div class="split">
+        <div class="card">
+          <div class="card-head">
+            <span>Uji akurasi (WER / CER)</span>
+            <div class="seg-switch" id="eval-mode">
+              <button class="active" data-mode="live">Sesi live</button>
+              <button data-mode="file">Upload rekaman</button>
+            </div>
+          </div>
+          <p class="hint">Teks dinormalisasi sama seperti eksperimen: huruf kecil, tanda baca dihapus, angka ditulis kata.</p>
+
+          <label>Naskah asli (referensi)</label>
+          <textarea id="ref" rows="5" placeholder="Teks yang dibacakan..."></textarea>
+
+          <div id="mode-live">
+            <label>Hasil transkripsi</label>
+            <textarea id="hyp" rows="5" placeholder="Otomatis terisi dari sesi terakhir"></textarea>
+            <div class="chips"><button class="chip dark" id="btn-score">Hitung WER / CER</button><button class="chip" id="btn-fill">Pakai sesi terakhir</button></div>
+          </div>
+
+          <div id="mode-file" hidden>
+            <label>File rekaman (.wav, .mp3, .flac, .ogg)</label>
+            <label class="drop" id="drop">
+              <input type="file" id="audio-file" accept=".wav,.mp3,.flac,.ogg,.m4a,.aac,.webm,.opus,audio/*">
+              <svg><use href="#i-down"/></svg>
+              <span id="drop-text">Pilih atau seret file ke sini</span>
+            </label>
+            <label>Model</label>
+            <div class="chips" id="file-model-chips"></div>
+            <div class="chips" style="margin-top:14px"><button class="chip dark" id="btn-file">Transkripsi &amp; hitung</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span>Hasil</span><span class="device-tag" id="score-saved"></span></div>
+          <div class="stats-grid" id="score-stats"></div>
+          <div class="align" id="score-align"></div>
+          <div id="file-result"></div>
+        </div>
+      </div>
+    </section>
+
+
+    <footer class="dock">
+      <span class="dock-icon"><svg><use href="#i-clock"/></svg></span>
+      <div class="dock-track" id="dock"></div>
+      <span class="dock-time" id="dock-time">00:00</span>
+    </footer>
+  </div>
+</div>
+<button class="motion-toggle" id="motion-toggle" title="Animasi latar"><span class="dot"></span><span id="motion-label">Animasi latar: on</span></button>
+<div class="toast" id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

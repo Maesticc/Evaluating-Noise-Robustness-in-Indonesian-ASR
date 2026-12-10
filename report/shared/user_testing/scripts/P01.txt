@@ -1,0 +1,10 @@
+P01 - Otomotif: mesin empat tak
+
+[T1 - ruang tenang]
+Selamat pagi semuanya. Hari ini kita akan membahas cara kerja mesin empat tak. Mesin ini bekerja dalam empat langkah, yaitu hisap, kompresi, usaha, dan buang, yang terjadi dalam dua putaran poros engkol.
+
+[T2 - ruang bising]
+Pada langkah hisap, campuran bahan bakar dan udara masuk ke dalam silinder. Setelah itu piston bergerak naik untuk memampatkan campuran tersebut, lalu busi memercikkan api sehingga terjadi pembakaran yang mendorong piston ke bawah.
+
+[T3 - bebas]
+Agar mesin tetap awet, oli harus diganti secara rutin setiap dua ribu kilometer. Filter udara juga perlu dibersihkan. Untuk minggu depan, tolong baca bab empat halaman tiga puluh dua sampai empat puluh.
