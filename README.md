@@ -193,6 +193,8 @@ python -m app.server --preload ctc   # load a model before the first session
 
 **Share a public link (optional).** `.\app\share.ps1` (or double-click `app\share.bat`; `app\start_local.bat` runs the local app only) starts the app and opens a temporary HTTPS link through a Cloudflare quick tunnel (needs `cloudflared`: `winget install Cloudflare.cloudflared`), so users can open it on their own device while the laptop runs it. The link changes on every run and stops when the script is stopped; sessions are still saved on the laptop. Share it only with participants.
 
+**Recap for the report.** `python -m app.recap` turns the session files (or ZIPs from the History tab, `--input file.zip`) into tables and plots in `output/realtime_recap/`: per-session WER/CER and latency, corpus WER per model and task, the most frequent recognition errors and, with `--ratings form.csv`, the questionnaire joined by participant ID.
+
 ## Repository structure
 
 ```

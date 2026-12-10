@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 19:23
+- **Branch:** `rafif-dev`
+- **File:** `app/recap.py`, `tests/test_recap.py`, `README.md`, `.gitignore`
+- **Deskripsi:** Script rekap hasil (`python -m app.recap`): membaca file sesi (folder atau ZIP dari tab Riwayat) dan menghasilkan sessions.csv, by_task.csv, by_model.csv, errors.csv, summary.md, serta grafik WER per peserta/task dan latency per peserta; opsional menggabungkan ekspor Google Form (`--ratings`) per ID peserta. WER/CER dihitung corpus-level. Output di `output/realtime_recap/` (tidak di-commit). 2 tes baru, total 50 lulus.
+
 ### 2026-12-10 19:16
 - **Branch:** `rafif-dev`
 - **File:** `app/models.py`, `app/static/app.js`
