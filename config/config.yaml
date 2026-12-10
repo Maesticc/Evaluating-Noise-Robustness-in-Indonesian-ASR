@@ -85,9 +85,28 @@ mixing:
 pilot:
   n_utterances: 30
 
+# Noise augmentation for the extension run (python -m src.train_custom_model --augment), fixed in advance.
+# Per training utterance and epoch: noise with probability p_noise, SNR uniform in [snr_min_db, snr_max_db],
+# category uniform over the evaluation categories, then a file uniform within it, then a random offset.
+# Validation and train-eval subsets stay clean.
+augmentation:
+  p_noise: 0.5
+  snr_min_db: 0.0
+  snr_max_db: 20.0
+  noise_pool: noise_train   # restricted to the evaluation categories
+
+# Pre-registered settings of the SpecAugment extension run (train_custom_model --specaugment):
+# masks on the normalized log-Mel features of training batches only (masked values set to 0).
+specaugment:
+  freq_masks: 2              # frequency masks per utterance
+  freq_width: 15             # mask width uniform in [0, 15] Mel bins
+  time_masks: 2              # time masks per utterance
+  time_width: 40             # mask width uniform in [0, 40] frames ...
+  max_time_fraction: 0.2     # ... and at most 20 % of the utterance's real frames
+
 models:
   custom_cnn_bilstm_ctc:
-    features:                    # log-Mel filterbank, frozen for all runs
+    features: &ctc_features      # log-Mel filterbank, frozen for all runs
       sample_rate: 16000
       n_fft: 400                 # 25 ms window
       win_length: 400
@@ -95,7 +114,7 @@ models:
       n_mels: 80
       log_offset: 1.0e-6
       per_utterance_norm: true
-    architecture:
+    architecture: &ctc_architecture
       cnn_channels: [32, 32]
       lstm_hidden: 256
       lstm_layers: 3
@@ -114,6 +133,23 @@ models:
       num_workers: 2
       amp: true
     checkpoint: output/models/custom_cnn_bilstm_ctc/best.pt
+    batch_size: 16               # inference batch size
+
+  # Extension experiment: the same model trained from scratch with noise augmentation (--augment).
+  # Features and architecture are aliases of the baseline blocks, so they cannot drift; training
+  # hyperparameters are read from the baseline `training` block.
+  custom_cnn_bilstm_ctc_aug:
+    features: *ctc_features
+    architecture: *ctc_architecture
+    checkpoint: output/models/custom_cnn_bilstm_ctc_aug/best.pt
+    batch_size: 16               # inference batch size
+
+  # Extension experiment: the same model trained from scratch with SpecAugment (--specaugment).
+  # Same aliases and baseline training hyperparameters as the noise-augmented entry above.
+  custom_cnn_bilstm_ctc_specaug:
+    features: *ctc_features
+    architecture: *ctc_architecture
+    checkpoint: output/models/custom_cnn_bilstm_ctc_specaug/best.pt
     batch_size: 16               # inference batch size
 
   # revision = exact Hugging Face commit, so every run uses the same model version
@@ -136,6 +172,28 @@ models:
 inference:
   warmup_batches: 1              # excluded from timing
   device: auto                   # auto | cuda | cpu
+
+realtime:                        # real-time app (python -m app.server)
+  device: auto                   # auto | cuda | cpu
+  sessions_dir: output/realtime_sessions
+  ctc_aug_checkpoint: output/models/custom_cnn_bilstm_ctc_aug/best.pt   # same CNN-BiLSTM-CTC, trained with noise augmentation
+  ctc_specaug_checkpoint: output/models/custom_cnn_bilstm_ctc_specaug/best.pt   # same CNN-BiLSTM-CTC, trained with SpecAugment
+  whisper:                       # overrides models.whisper for the app; Large-v3 is too slow to re-decode live
+    checkpoint: openai/whisper-small   # Large-v3 is too slow to re-decode live on a laptop GPU
+    revision: 973afd24965f72e36ca33b3055d56a652f456b4d
+    fp16: true                   # only applied on CUDA
+  stream:
+    sample_rate: 16000
+    update_interval_sec: 0.6     # partial transcript every 0.6 s of new audio
+    silence_sec: 0.7             # pause that closes a segment
+    max_segment_sec: 15.0
+    min_segment_sec: 0.3
+    pre_roll_sec: 0.3
+    vad_margin_db: 10.0
+    vad_min_dbfs: -65.0           # quiet laptop mics: -50 split or dropped speech at low input level
+  stream_overrides:
+    whisper:
+      update_interval_sec: 1.0   # each Whisper decode is slower, so fewer updates
 
 evaluation:
   bootstrap_resamples: 1000

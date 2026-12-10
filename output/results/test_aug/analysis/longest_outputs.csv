@@ -1,0 +1,4 @@
+model,condition,noise_category,utt_id,reference,output,length_ratio,wer
+custom_cnn_bilstm_ctc_aug,snr_10dB,CopyMachine,Confirmation_M8_M8_Confirmation_take24_01,apakah data yang saya unggah sudah diterima,apakah kihtmb saya ungah dahrma luang pastikan apa ding struksi yang aabrikan suah ilaksanakan,2.0,185.71428571428572
+custom_cnn_bilstm_ctc_aug,snr_5dB,CopyMachine,Confirmation_M8_M8_Confirmation_take24_01,apakah data yang saya unggah sudah diterima,apakah khta yamb saya unggah sudah terima aluan pastikan aparang siruk yang saya bdang sesusi diaksanakan,2.2857142857142856,171.42857142857142
+custom_cnn_bilstm_ctc_aug,snr_0dB,CopyMachine,Confirmation_M8_M8_Confirmation_take24_01,apakah data yang saya unggah sudah diterima,apakah kh da ym saa unungah sudah srima a atnta yang atuda seapik a senakan,2.142857142857143,185.71428571428572

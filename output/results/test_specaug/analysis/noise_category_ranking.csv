@@ -1,0 +1,5 @@
+model,condition,hardest,hardest_wer,easiest,easiest_wer,spread_pp,ranking_hardest_first
+custom_cnn_bilstm_ctc_specaug,snr_20dB,CopyMachine,16.577216066481995,ShuttingDoor,5.3033553591349865,11.273860707347009,CopyMachine > Typing > Munching > VacuumCleaner > AirConditioner > ShuttingDoor
+custom_cnn_bilstm_ctc_specaug,snr_10dB,CopyMachine,58.12413434903048,ShuttingDoor,14.180897622929717,43.943236726100764,CopyMachine > Typing > VacuumCleaner > Munching > AirConditioner > ShuttingDoor
+custom_cnn_bilstm_ctc_specaug,snr_5dB,CopyMachine,85.52631578947368,ShuttingDoor,25.160902771818417,60.36541301765527,CopyMachine > VacuumCleaner > Typing > AirConditioner > Munching > ShuttingDoor
+custom_cnn_bilstm_ctc_specaug,snr_0dB,CopyMachine,97.71035318559557,ShuttingDoor,40.341542950313226,57.36881023528234,CopyMachine > VacuumCleaner > AirConditioner > Typing > Munching > ShuttingDoor

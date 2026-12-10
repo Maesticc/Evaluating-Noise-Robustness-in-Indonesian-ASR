@@ -1,0 +1,10 @@
+P05 - Pemrograman: dasar algoritma
+
+[T1 - ruang tenang]
+Hari ini kita akan mempelajari dasar pemrograman. Sebuah algoritma adalah urutan langkah yang logis dan jelas untuk menyelesaikan suatu masalah, mirip seperti resep yang diikuti saat memasak.
+
+[T2 - ruang bising]
+Dalam sebuah program, kita menyimpan data di dalam variabel. Lalu kita menggunakan percabangan untuk memilih perintah berdasarkan kondisi tertentu, dan perulangan agar perintah yang sama bisa dijalankan berkali kali.
+
+[T3 - bebas]
+Kesalahan dalam program disebut bug, dan proses mencarinya disebut debugging. Untuk praktikum besok, pastikan laptop kalian sudah terpasang Python versi tiga dan editor kode yang sudah dicoba sebelumnya.

@@ -11,6 +11,10 @@ hypotheses of every model. Confidence intervals: utterance-level bootstrap.
 
 Usage:
     python -m src.evaluate [--pilot] [--split test] [--models custom_cnn_bilstm_ctc wav2vec2 whisper]
+                           [--allow-final-overwrite]
+    python -m src.evaluate --tag test_aug      # an extension model alone (its predictions_<tag>_<model>.csv)
+
+Tag `test` holds the final results: writing it is refused unless --allow-final-overwrite is given.
 """
 
 from __future__ import annotations
@@ -30,10 +34,10 @@ from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.lines import Line2D
 from matplotlib.ticker import FuncFormatter
 
-from src.model_loader import MODEL_NAMES
+from src.model_loader import ALL_MODEL_NAMES
 from src.preprocessing import normalize_text
-from src.utils import (ensure_dir, get_logger, load_config, load_json, manifest_path, project_path,
-                       relative_to_project, results_path, save_json)
+from src.utils import (ensure_dir, get_logger, guard_final_tag, load_config, load_json, manifest_path,
+                       project_path, relative_to_project, results_path, save_json)
 
 log = get_logger("evaluate")
 CONDITION_ORDER = ["clean", "snr_20dB", "snr_10dB", "snr_5dB", "snr_0dB"]
@@ -151,8 +155,10 @@ def runtime_table(rtfx: pd.DataFrame, pred_dir, tag: str) -> pd.DataFrame:
 
 # Plots: every model keeps the same colour and position in every plot.
 MODEL_LABELS = {"custom_cnn_bilstm_ctc": "CNN-BiLSTM-CTC", "wav2vec2": "Wav2Vec2 XLSR",
-                "whisper": "Whisper Large-v3"}
-MODEL_COLORS = {"custom_cnn_bilstm_ctc": "#2a78d6", "wav2vec2": "#eb6834", "whisper": "#1baf7a"}
+                "whisper": "Whisper Large-v3", "custom_cnn_bilstm_ctc_aug": "CNN-BiLSTM-CTC + noise aug",
+                "custom_cnn_bilstm_ctc_specaug": "CNN-BiLSTM-CTC + SpecAugment"}
+MODEL_COLORS = {"custom_cnn_bilstm_ctc": "#2a78d6", "wav2vec2": "#eb6834", "whisper": "#1baf7a",
+                "custom_cnn_bilstm_ctc_aug": "#8e44ad", "custom_cnn_bilstm_ctc_specaug": "#c0392b"}
 CONDITION_LABELS = {"clean": "Clean", "snr_20dB": "20 dB", "snr_10dB": "10 dB", "snr_5dB": "5 dB",
                     "snr_0dB": "0 dB"}
 TEXT, TEXT_SOFT, GRID = "#0b0b0b", "#52514e", "#e4e3df"
@@ -181,24 +187,59 @@ def noise_label(category: str) -> str:
     return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", category).capitalize()
 
 
-def plot_metric_vs_snr(by_cond: pd.DataFrame, order: list[str], metric: str):
-    """One line per model from clean to 0 dB; the shaded band is the 95 % CI."""
+def spread_labels(values: list[float], min_gap: float) -> list[float]:
+    """Label positions at least min_gap apart (input order kept). Labels that are too close form a group that is
+    spaced min_gap apart and centred on the mean of its values; labels far from the others do not move."""
+    def positions(group):
+        centre = sum(values[i] for i in group) / len(group)
+        return [centre + (k - (len(group) - 1) / 2) * min_gap for k in range(len(group))]
+
+    groups = []
+    for i in sorted(range(len(values)), key=lambda i: values[i]):
+        groups.append([i])
+        while len(groups) > 1 and positions(groups[-2])[-1] + min_gap > positions(groups[-1])[0]:
+            groups[-2:] = [groups[-2] + groups[-1]]
+    out = [0.0] * len(values)
+    for group in groups:
+        for i, p in zip(group, positions(group)):
+            out[i] = float(p)
+    return out
+
+
+def plot_metric_vs_snr(by_cond: pd.DataFrame, order: list[str], metric: str, labels: dict | None = None,
+                       title: str | None = None, label_gap: float = 0.0, models: list[str] | None = None):
+    """One line per model from clean to 0 dB; the shaded band is the 95 % CI.
+
+    labels overrides the model names, models the line and legend order; label_gap (fraction of the y range)
+    moves the end-of-line labels apart.
+    """
     x = np.arange(len(order))
     fig, ax = plt.subplots(figsize=(8, 4.8))
-    for m in model_order(by_cond["model"].unique()):
+    models = models or model_order(by_cond["model"].unique())
+    name = {m: (labels or {}).get(m, model_label(m)) for m in models}
+    ends = {}
+    for m in models:
         g = by_cond[by_cond["model"] == m].set_index("condition").loc[order]
         if f"{metric}_ci_low" in g:
             ax.fill_between(x, g[f"{metric}_ci_low"], g[f"{metric}_ci_high"], color=model_color(m), alpha=0.2,
                             linewidth=0)
         ax.plot(x, g[metric], color=model_color(m), linewidth=2, marker="o", markersize=7,
-                markeredgecolor="white", markeredgewidth=1.5, label=model_label(m))
-        ax.annotate(f"{model_label(m)}  {g[metric].iloc[-1]:.1f}", (x[-1], g[metric].iloc[-1]), xytext=(10, 0),
-                    textcoords="offset points", va="center", color=TEXT)
-    ax.set_xticks(x, [CONDITION_LABELS.get(c, c) for c in order])
+                markeredgecolor="white", markeredgewidth=1.5, label=name[m])
+        ends[m] = float(g[metric].iloc[-1])
     ax.set_ylim(bottom=0)
+    ymin, ymax = ax.get_ylim()
+    label_y = spread_labels(list(ends.values()), label_gap * (ymax - ymin)) if label_gap else list(ends.values())
+    for (m, end), y in zip(ends.items(), label_y):
+        text = f"{name[m]}  {end:.1f}"
+        if y == end:
+            ax.annotate(text, (x[-1], end), xytext=(10, 0), textcoords="offset points", va="center", color=TEXT)
+        else:  # moved label: a thin line connects it to its point
+            ax.annotate(text, (x[-1], end), xytext=(x[-1] + 0.12, y), textcoords="data", va="center", color=TEXT,
+                        arrowprops={"arrowstyle": "-", "color": TEXT_SOFT, "linewidth": 0.6})
+    ax.set_xticks(x, [CONDITION_LABELS.get(c, c) for c in order])
     ax.set_xlabel("Noise level (SNR, lower = louder noise)")
     ax.set_ylabel(f"{metric.upper()} (%)")
-    ax.set_title(f"{metric.upper()} per noise level (lower is better)")
+    ax.set_title(title or f"{metric.upper()} per noise level (lower is better)")
     ax.grid(axis="y", color=GRID)
     ax.legend(loc="upper left")
     return fig
@@ -339,7 +380,7 @@ def check_references(pred: pd.DataFrame, conditions: pd.DataFrame | None) -> Non
 def evaluate(cfg: dict, tag: str, models: list[str] | None = None) -> None:
     pred_dir = project_path(cfg["paths"]["predictions_dir"])
     frames = [pd.read_csv(pred_dir / f"predictions_{tag}_{m}.csv", keep_default_na=False)
-              for m in (models or MODEL_NAMES) if (pred_dir / f"predictions_{tag}_{m}.csv").exists()]
+              for m in (models or ALL_MODEL_NAMES) if (pred_dir / f"predictions_{tag}_{m}.csv").exists()]
     if not frames:
         raise FileNotFoundError(f"No predictions_{tag}_*.csv in {pred_dir}. Run src.inference first.")
     pred = pd.concat(frames, ignore_index=True)
@@ -414,11 +455,15 @@ def main() -> None:
     parser.add_argument("--split", default="test")
     parser.add_argument("--pilot", action="store_true")
     parser.add_argument("--tag", default=None, help="Override the predictions tag, e.g. test_pilot_limit5")
-    parser.add_argument("--models", nargs="+", default=None, choices=MODEL_NAMES,
+    parser.add_argument("--models", nargs="+", default=None, choices=ALL_MODEL_NAMES,
                         help="Models to compare (default: every model with predictions). The primary "
                              "comparison uses exactly one Whisper checkpoint.")
+    parser.add_argument("--allow-final-overwrite", action="store_true",
+                        help="Allow rewriting the final results of tag 'test' (refused by default)")
     args = parser.parse_args()
-    evaluate(load_config(args.config), args.tag or f"{args.split}{'_pilot' if args.pilot else ''}", args.models)
+    tag = args.tag or f"{args.split}{'_pilot' if args.pilot else ''}"
+    guard_final_tag(tag, args.allow_final_overwrite)  # before any computation
+    evaluate(load_config(args.config), tag, args.models)
 
 
 if __name__ == "__main__":

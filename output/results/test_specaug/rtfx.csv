@@ -1,0 +1,2 @@
+model,audio_sec,inference_sec,rtfx,checkpoint,revision,dtype,device,gpu,batch_size,peak_gpu_memory_gb,torch,transformers
+custom_cnn_bilstm_ctc_specaug,340783.3859375,204.35435287696984,1667.6101151741373,/kaggle/input/notebooks/darrenvincent/aol-dl-train-cnn-bilstm-ctc-specaug/output_specaug/best.pt,,,cuda,Tesla T4,16,0.23,2.11.0+cu130,5.20.2

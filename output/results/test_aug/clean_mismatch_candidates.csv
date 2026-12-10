@@ -1,0 +1,30 @@
+utt_id,clean_cer_custom_cnn_bilstm_ctc_aug,reference
+Clarification_M12_M12_Clarification_take12_20,45.90163934426229,Apakah sistem sudah mencatat kehadiran saya di pertemuan tadi?
+Clarification_M8_M8_Clarification_take23_17,35.38461538461539,Bisa kamu pastikan apakah pintu garasi sudah tertutup dengan baik?
+Clarification_M8_M8_Clarification_take25_04,60.0,"Jika saya memberikan perintah ini, apa yang akan terjadi?"
+Conditional_M8_M8_Conditional_take20_13,30.64516129032258,"Jika kita menjaga kebersihan lingkungan, udara akan lebih segar."
+Confirmation_M4_M4_Confirmation_take21_12,32.83582089552239,Apakah kamu sudah mengirimkan email pengumuman ke seluruh mahasiswa?
+Confirmation_M8_M8_Confirmation_take01_16,46.875,Bisakah kamu memastikan bahwa CCTV kantor berjalan dengan normal?
+Confirmation_M8_M8_Confirmation_take02_02,63.76811594202898,Tolong pastikan apakah instruksi yang saya berikan sudah dilaksanakan
+Confirmation_M8_M8_Confirmation_take04_07,35.16483516483517,Tolong konfirmasi apakah saya sudah menerima umpan balik dari dosen mengenai tugas terakhir?
+Confirmation_M8_M8_Confirmation_take14_06,42.64705882352941,Apakah kamu sudah mengupdate sistem e-Government dengan data terbaru?
+Confirmation_M8_M8_Confirmation_take24_01,134.88372093023256,Apakah data yang saya unggah sudah diterima?
+Confirmation_M8_M8_Confirmation_take24_08,45.23809523809524,"Apakah kamu sudah memeriksa apakah semua dokumen yang diperlukan sudah saya serahkan?"""
+Declarative_M8_M8_Declarative_take02_03,82.45614035087719,Dosen pembimbing memberikan banyak masukan yang membangun.
+Declarative_M8_M8_Declarative_take19_11,33.33333333333333,Ujian akhir semester akan dilaksanakan minggu depan
+Exclamatory_M8_M8_Exclamatory_take17_07,36.734693877551024,"Ayo, tingkatkan kualitas pendidikan di daerah kita!"
+Imperative_M8_M8_Imperative_take24_09,33.33333333333333,Jelaskan cara kerja remote ini secara singkat.
+Interrogative_M8_M8_Interrogative_take04_06,33.33333333333333,Kapan jadwal ujian akhir semester?
+Interrogative_M8_M8_Interrogative_take21_12,34.78260869565217,Apakah ada orang di dalam ruangan lab sekarang?
+Negation_M8_M8_Negation_take12_07,31.25,Dia tidak memahami materi tentang sistem kontrol.
+Persuasive_M8_M8_Persuasive_take21_02,31.958762886597935,"Coba deh, ikut program magang di perusahaan ini, banyak pengalaman berharga yang bisa kamu pelajari."
+Rhetorical_M8_M8_Rhetorical_take12_11,31.428571428571427,Siapa yang akan peduli pada masa depan bangsa jika bukan para pendidik?
+Rhetorical_M8_M8_Rhetorical_take13_16,39.0625,"Bukankah pemerintah hadir untuk melayani rakyat, bukan sebaliknya?"
+Rhetorical_M8_M8_Rhetorical_take18_11,48.57142857142857,Siapa yang akan peduli pada masa depan bangsa jika bukan para pendidik?
+Rhetorical_M8_M8_Rhetorical_take24_11,34.285714285714285,Siapa yang akan peduli pada masa depan bangsa jika bukan para pendidik?
+Scheduling_M8_M8_Scheduling_take12_05,41.30434782608695,Jadwalkan servis kendaraan keluarga minggu ini
+Scheduling_M8_M8_Scheduling_take20_05,36.95652173913043,Jadwalkan servis kendaraan keluarga minggu ini
+Scheduling_M8_M8_Scheduling_take21_09,30.76923076923077,Tolong buat jadwal belajar untuk mata kuliah Dasar Sistem Kendali.
+Scheduling_M8_M8_Scheduling_take23_09,36.92307692307693,Tolong buat jadwal belajar untuk mata kuliah Dasar Sistem Kendali.
+Scheduling_M8_M8_Scheduling_take24_09,43.07692307692308,Tolong buat jadwal belajar untuk mata kuliah Dasar Sistem Kendali.
+Scheduling_M8_M8_Scheduling_take25_05,32.608695652173914,Jadwalkan servis kendaraan keluarga minggu ini

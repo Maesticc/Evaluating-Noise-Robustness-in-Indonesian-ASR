@@ -1,0 +1,15 @@
+{
+  "tag": "test_aug",
+  "normalization": {
+    "lowercase": true,
+    "strip_accents": true,
+    "hyphen_to_space": true,
+    "remove_punctuation": true,
+    "numbers_to_words": true,
+    "percent_to_word": true
+  },
+  "run_metadata": {
+    "custom_cnn_bilstm_ctc_aug": "output/predictions/run_test_aug_custom_cnn_bilstm_ctc_aug.json"
+  },
+  "n_common_rows": 78365
+}

@@ -1,0 +1,16 @@
+utt_id,condition,noise_category,reference,output_custom_cnn_bilstm_ctc_specaug,wer_custom_cnn_bilstm_ctc_specaug
+Imperative_M4_M4_Imperative_take17_02,clean,,tunjukkan dimana penghapus papan tulis berada,tunjukkan dimana penghapus papan tulis berada,0.0
+Imperative_M4_M4_Imperative_take17_02,snr_20dB,VacuumCleaner,tunjukkan dimana penghapus papan tulis berada,tunjukkan dimana penghapus papan tulis berada,0.0
+Imperative_M4_M4_Imperative_take17_02,snr_10dB,VacuumCleaner,tunjukkan dimana penghapus papan tulis berada,tunjukkan dimana penghapus papan tulis berada,0.0
+Imperative_M4_M4_Imperative_take17_02,snr_5dB,VacuumCleaner,tunjukkan dimana penghapus papan tulis berada,tunjukkan dimana penghapus papan tuls berada,16.666666666666664
+Imperative_M4_M4_Imperative_take17_02,snr_0dB,VacuumCleaner,tunjukkan dimana penghapus papan tulis berada,jika ka dian en hatip a a,116.66666666666667
+Persuasive_M12_M12_Persuasive_take18_11,clean,,jangan ragu untuk bertanya pada guru jika ada yang tidak kamu mengerti itu adalah langkah menuju pemahaman yang lebih baik,jangan ragu untuk bertanya pada guru jika ada yang tidak kamu mengerti itu adalah langkah menuju pemahaman yang lebih baik,0.0
+Persuasive_M12_M12_Persuasive_take18_11,snr_20dB,AirConditioner,jangan ragu untuk bertanya pada guru jika ada yang tidak kamu mengerti itu adalah langkah menuju pemahaman yang lebih baik,jangan ragu untuk bertanya pada guru jika ada yang tidak kamu mengerti itu adalah langkah menuju pemahaman yang lebih baik,0.0
+Persuasive_M12_M12_Persuasive_take18_11,snr_10dB,AirConditioner,jangan ragu untuk bertanya pada guru jika ada yang tidak kamu mengerti itu adalah langkah menuju pemahaman yang lebih baik,jangan ragu untuk bertanya pada guru jika ada yang tidak kamu mengerti itu adalah langkah menuju pemahaman yang lebih baik,0.0
+Persuasive_M12_M12_Persuasive_take18_11,snr_5dB,AirConditioner,jangan ragu untuk bertanya pada guru jika ada yang tidak kamu mengerti itu adalah langkah menuju pemahaman yang lebih baik,janga ra untuk berya pada guru jika ada yang tidak kamu mengerti i uataya lakan membantu ma mesiabi,55.00000000000001
+Persuasive_M12_M12_Persuasive_take18_11,snr_0dB,AirConditioner,jangan ragu untuk bertanya pada guru jika ada yang tidak kamu mengerti itu adalah langkah menuju pemahaman yang lebih baik,jia e pu apa yangar eakaai,100.0
+Scheduling_M12_M12_Scheduling_take10_17,clean,,tolong jadwalkan penandatanganan mou dengan perguruan tinggi mitra,tolong jadwalkan penandatanganan mou dengan perguruan tinggi mitra,0.0
+Scheduling_M12_M12_Scheduling_take10_17,snr_20dB,Munching,tolong jadwalkan penandatanganan mou dengan perguruan tinggi mitra,tolong jadwalkan penandatanganan mou dengan perguruan tinggi mitra,0.0
+Scheduling_M12_M12_Scheduling_take10_17,snr_10dB,Munching,tolong jadwalkan penandatanganan mou dengan perguruan tinggi mitra,tolong jadwalkan penandatanganan mou dengan perguruan tinggi mitra,0.0
+Scheduling_M12_M12_Scheduling_take10_17,snr_5dB,Munching,tolong jadwalkan penandatanganan mou dengan perguruan tinggi mitra,jika jada meja peaa engguruan tinggu dira,100.0
+Scheduling_M12_M12_Scheduling_take10_17,snr_0dB,Munching,tolong jadwalkan penandatanganan mou dengan perguruan tinggi mitra,kaaa enjaar tin ei,100.0

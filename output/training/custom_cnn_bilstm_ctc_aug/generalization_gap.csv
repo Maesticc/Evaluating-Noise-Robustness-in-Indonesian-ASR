@@ -1,0 +1,4 @@
+checkpoint,set,n,wer,cer,ctc_loss,device
+output/models/custom_cnn_bilstm_ctc_aug/best.pt,train_eval,2000,0.3341640235613956,0.15175373469204598,0.003959822416069202,cuda
+output/models/custom_cnn_bilstm_ctc_aug/best.pt,val,2000,1.3720197930724245,0.42748190488527615,0.024365300223312944,cuda
+output/models/custom_cnn_bilstm_ctc_aug/best.pt,gap_val_minus_train,,1.0378557695110289,0.27572817019323015,0.020405477807243742,cuda

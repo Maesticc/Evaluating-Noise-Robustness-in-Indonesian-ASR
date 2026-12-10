@@ -15,6 +15,7 @@ Reads `output/results/<tag>/scored_utterances.csv` (written by src.evaluate) and
 Usage:
     python -m src.evaluate [--pilot]      # first: writes scored_utterances.csv
     python -m src.analysis [--pilot]
+    python -m src.analysis --tag test_aug   # results of an extension tag
 """
 
 from __future__ import annotations
@@ -109,7 +110,9 @@ def pairwise_differences(scored: pd.DataFrame, cfg: dict) -> pd.DataFrame:
             rows.append({"condition": condition, "model_a": a, "model_b": b,
                          "wer_a": errors[a].sum() / n.sum() * 100, "wer_b": errors[b].sum() / n.sum() * 100,
                          "wer_difference_a_minus_b": diff, "ci_low": low, "ci_high": high, "better_model": better})
-    return sort_rows(pd.DataFrame(rows))
+    columns = ["condition", "model_a", "model_b", "wer_a", "wer_b", "wer_difference_a_minus_b", "ci_low", "ci_high",
+               "better_model"]
+    return sort_rows(pd.DataFrame(rows, columns=columns))  # no rows when only one model was scored
 
 
 def wer_table(scored: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
@@ -218,8 +221,9 @@ def main() -> None:
     parser.add_argument("--config", default=None)
     parser.add_argument("--split", default="test")
     parser.add_argument("--pilot", action="store_true")
+    parser.add_argument("--tag", default=None, help="Override the results tag, e.g. test_aug")
     args = parser.parse_args()
-    analyse(load_config(args.config), f"{args.split}{'_pilot' if args.pilot else ''}")
+    analyse(load_config(args.config), args.tag or f"{args.split}{'_pilot' if args.pilot else ''}")
 
 
 if __name__ == "__main__":
