@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 19:34
+- **Branch:** `rafif-dev`
+- **File:** `config/config.yaml`, `app/static/app.js`
+- **Deskripsi:** Tiga perbaikan audio dari review tim: (1) `vad_min_dbfs` -50 -> -65 agar suara pelan dari mic laptop tidak terpotong (simulasi: desis ruangan -70/-60/-55 dBFS tidak memicu segmen; suara pelan -48 dBFS tetap terdeteksi selama 10 dB di atas noise); (2) mikrofon direkam sejak tombol ditekan dan audio selama model dimuat disimpan lalu dikirim saat model siap, sehingga awal ucapan tidak hilang (maks. 60 detik); (3) AudioContext 16 kHz agar browser me-resample dengan filter anti-aliasing, dengan cadangan ke sample rate perangkat. Perbaikan 2-3 belum dites di browser.
+
 ### 2026-12-10 19:23
 - **Branch:** `rafif-dev`
 - **File:** `app/recap.py`, `tests/test_recap.py`, `README.md`, `.gitignore`

@@ -154,7 +154,7 @@ realtime:                        # real-time app (python -m app.server)
     min_segment_sec: 0.3
     pre_roll_sec: 0.3
     vad_margin_db: 10.0
-    vad_min_dbfs: -50.0
+    vad_min_dbfs: -65.0           # quiet laptop mics: -50 split or dropped speech at low input level
   stream_overrides:
     whisper:
       update_interval_sec: 1.0   # each Whisper decode is slower, so fewer updates

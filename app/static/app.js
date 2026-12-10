@@ -73,6 +73,13 @@ async function start() {
   } catch (err) {
     setBusy(false, 'Idle'); toast('Izin mikrofon ditolak.'); return;
   }
+  state.ready = false; state.backlog = [];
+  try {
+    await startAudio();                   // capture now: speech said while the model loads is kept
+  } catch (err) {
+    teardownAudio(); setBusy(false, 'Error'); toast('Mikrofon tidak dapat dibuka.'); return;
+  }
+  setBusy(true, 'Memuat model… boleh mulai bicara');
   const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
   ws.binaryType = 'arraybuffer';
   state.ws = ws;
@@ -87,19 +94,30 @@ async function start() {
 }
 
 async function startAudio() {
-  state.ctx = new AudioContext();
+  // a 16 kHz context lets the browser resample with an anti-aliasing filter (the worklet ratio becomes 1);
+  // browsers that cannot connect a microphone to a 16 kHz context fall back to the device rate
+  let src;
+  try {
+    state.ctx = new AudioContext({ sampleRate: 16000 });
+    src = state.ctx.createMediaStreamSource(state.stream);
+  } catch (err) {
+    state.ctx?.close();
+    state.ctx = new AudioContext();
+    src = state.ctx.createMediaStreamSource(state.stream);
+  }
   await state.ctx.audioWorklet.addModule('/static/capture-worklet.js');
-  const src = state.ctx.createMediaStreamSource(state.stream);
   state.node = new AudioWorkletNode(state.ctx, 'capture-processor');
   state.node.port.onmessage = (e) => {
     const chunk = e.data;
-    if (state.ws && state.ws.readyState === 1) state.ws.send(chunk.buffer);
+    if (state.ready && state.ws && state.ws.readyState === 1) state.ws.send(chunk.buffer);
+    else if (state.backlog && state.backlog.length < 600) state.backlog.push(chunk);   // up to 60 s
     pushLevel(chunk);
   };
   src.connect(state.node);
 }
 
 function teardownAudio() {
+  state.ready = false; state.backlog = [];
   state.node?.disconnect(); state.node = null;
   state.ctx?.close(); state.ctx = null;
   state.stream?.getTracks().forEach((t) => t.stop()); state.stream = null;
@@ -138,7 +156,9 @@ async function onEvent(ev) {
       resetBoard();
       $('session-name').textContent = ev.label;
       $('device-tag').textContent = `inference lokal · ${ev.device} · load ${ev.load_sec}s`;
-      await startAudio();
+      state.ready = true;
+      (state.backlog || []).forEach((c) => state.ws?.send(c.buffer));
+      state.backlog = [];
       setBusy(false);
       setRecording(true); setStatus('Listening');
       break;
