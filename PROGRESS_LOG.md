@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 11:24
+- **Branch:** `rafif-dev`
+- **File:** `deploy/huggingface/` (Dockerfile, requirements-space.txt, SPACE_README.md, build_space.ps1), `.gitignore`
+- **Deskripsi:** Persiapan deploy online ke Hugging Face Spaces (Docker, CPU gratis): script menyusun folder Space dari app/src/config, checkpoint CTC opsional (-IncludeCheckpoints, via Git LFS, perlu izin tim). Folder hasil build `deploy/huggingface/dist/` tidak di-commit. Belum diunggah; build Docker belum diuji lokal (Docker tidak terpasang).
+
 ### 2026-12-10 11:23
 - **Branch:** `rafif-dev`
 - **File:** `report/shared/user_testing/scripts/P01.txt`, `P03.txt`
