@@ -49,26 +49,41 @@ function renderChips() {
 }));
 
 /* ---------------------------------------------------------------- recording */
-$('rec-btn').addEventListener('click', () => (state.recording ? stop() : start()));
+$('rec-btn').addEventListener('click', () => {
+  if (state.busy) return;                 // model loading or session saving: ignore clicks
+  state.recording ? stop() : start();
+});
+
+// busy = the button cannot be pressed (model loading, or the last segment is being finished)
+function setBusy(on, label) {
+  state.busy = on;
+  const btn = $('rec-btn');
+  btn.classList.toggle('busy', on);
+  btn.disabled = on;
+  btn.title = on ? (label || 'Tunggu sebentar…') : (state.recording ? 'Berhenti' : 'Mulai merekam');
+  if (label) setStatus(label);
+}
 
 async function start() {
-  const btn = $('rec-btn');
-  btn.classList.add('busy');
+  setBusy(true, 'Memuat model…');
   try {
     state.stream = await navigator.mediaDevices.getUserMedia({
       audio: { channelCount: 1, echoCancellation: true, noiseSuppression: false, autoGainControl: true },
     });
   } catch (err) {
-    btn.classList.remove('busy'); toast('Izin mikrofon ditolak.'); return;
+    setBusy(false, 'Idle'); toast('Izin mikrofon ditolak.'); return;
   }
-  setStatus('Memuat model');
   const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
   ws.binaryType = 'arraybuffer';
   state.ws = ws;
   ws.onopen = () => ws.send(JSON.stringify({ type: 'start', model: state.model, participant: $('participant').value.trim(), task: $('task').value }));
   ws.onmessage = (e) => onEvent(JSON.parse(e.data));
-  ws.onclose = () => { if (state.recording) { teardownAudio(); setRecording(false); toast('Koneksi ke server terputus.'); } };
-  ws.onerror = () => { btn.classList.remove('busy'); toast('Server tidak dapat dihubungi.'); teardownAudio(); };
+  ws.onclose = () => {
+    if (state.ws !== ws) return;          // a newer session owns the button
+    if (state.recording || state.busy) { teardownAudio(); setRecording(false); setBusy(false, 'Idle'); toast('Koneksi ke server terputus.'); }
+    state.ws = null;
+  };
+  ws.onerror = () => { setBusy(false, 'Error'); toast('Server tidak dapat dihubungi.'); teardownAudio(); };
 }
 
 async function startAudio() {
@@ -91,16 +106,16 @@ function teardownAudio() {
 }
 
 function stop() {
-  $('rec-btn').classList.add('busy');
-  setStatus('Menyelesaikan');
+  // stop the mic and the UI at once; the server finishes the last segment in the background
   teardownAudio();
+  setRecording(false);
+  setBusy(true, 'Menyelesaikan…');
   state.ws?.send(JSON.stringify({ type: 'stop' }));
 }
 
 function setRecording(on) {
   state.recording = on;
   $('rec-btn').classList.toggle('on', on);
-  $('rec-btn').classList.remove('busy');
   document.body.classList.toggle('recording', on);
   $('live-pill').textContent = on ? 'Mendengarkan' : 'Mic off';
   renderChips();
@@ -124,6 +139,7 @@ async function onEvent(ev) {
       $('session-name').textContent = ev.label;
       $('device-tag').textContent = `inference lokal · ${ev.device} · load ${ev.load_sec}s`;
       await startAudio();
+      setBusy(false);
       setRecording(true); setStatus('Listening');
       break;
     case 'segment_start': upsertSegment(ev.segment_id, { start: ev.start_sec, text: '', final: false }); setStatus('Speech'); break;
@@ -135,7 +151,7 @@ async function onEvent(ev) {
       updateVitals(ev); setStatus(state.recording ? 'Listening' : 'Idle'); break;
     case 'segment_drop': removeSegment(ev.segment_id); setStatus('Listening'); break;
     case 'summary':
-      setRecording(false); setStatus('Selesai');
+      setRecording(false); setBusy(false, 'Selesai');
       state.lastTranscript = ev.transcript;
       state.lastSessionFile = ev.session_file;
       saveHistory(ev);
@@ -143,7 +159,7 @@ async function onEvent(ev) {
       toast(`Sesi tersimpan · ${ev.summary.words} kata`);
       break;
     case 'error':
-      setRecording(false); teardownAudio(); setStatus('Error');
+      setRecording(false); teardownAudio(); setBusy(false, 'Error');
       state.ws?.close(); state.ws = null;
       console.error(ev.message);
       toast(ev.message.length > 160 ? `…${ev.message.slice(-160)}` : ev.message);
@@ -410,7 +426,7 @@ $('live-file').addEventListener('change', async () => {
   $('live-file').value = '';
   if (!f) return;
   const btn = $('btn-upload-live');
-  btn.disabled = true; $('rec-btn').classList.add('busy');
+  btn.disabled = true; setBusy(true, 'Memproses');
   resetBoard();
   $('track').innerHTML = `<div class="empty" id="empty">Memproses <b>${esc(f.name)}</b>…</div>`;
   setStatus('Memproses');
@@ -443,7 +459,7 @@ $('live-file').addEventListener('change', async () => {
     setStatus('Error');
     toast(err.message || 'Gagal memproses file.');
   } finally {
-    btn.disabled = false; $('rec-btn').classList.remove('busy');
+    btn.disabled = false; if (state.busy) setBusy(false);
   }
 });
 

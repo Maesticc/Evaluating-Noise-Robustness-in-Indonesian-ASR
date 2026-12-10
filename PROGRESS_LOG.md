@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 11:46
+- **Branch:** `rafif-dev`
+- **File:** `app/static/app.js`, `app/static/style.css`
+- **Deskripsi:** Tombol rekam dikunci (disabled) selama model dimuat dan selama segmen terakhir diselesaikan, sehingga klik ganda tidak lagi memulai rekaman sendiri. Saat stop, mikrofon dan tampilan langsung berhenti; finalisasi berjalan di belakang dengan status 'Menyelesaikan…'.
+
 ### 2026-12-10 11:43
 - **Branch:** `rafif-dev`
 - **File:** `app/start_local.bat`, `app/share.ps1`
