@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from src.check_protected import read_manifest, verify, write_manifest
-from src.generalization_gap import gap_table
+from src.generalization_gap import default_out, gap_table
 from src.latency_benchmark import safe_label, summarize, time_calls
 
 
@@ -12,6 +12,11 @@ def test_gap_table_adds_difference_row():
     gap = gap_table(rows).set_index("set").loc["gap_val_minus_train"]
     assert gap["wer"] == pytest.approx(2.0) and gap["cer"] == pytest.approx(1.0)
     assert gap["ctc_loss"] == pytest.approx(0.04)
+
+
+def test_gap_default_out_per_model():
+    assert default_out() == "output/training/custom_cnn_bilstm_ctc/generalization_gap.csv"
+    assert default_out("custom_cnn_bilstm_ctc_aug") == "output/training/custom_cnn_bilstm_ctc_aug/generalization_gap.csv"
 
 
 def test_latency_helpers():

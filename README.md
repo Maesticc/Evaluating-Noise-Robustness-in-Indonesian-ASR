@@ -14,8 +14,7 @@ Conditions: **Clean, 20 dB, 10 dB, 5 dB, 0 dB**. Metrics: WER, CER, absolute/rel
 > **Status: main study complete and frozen; extension phase for the course deliverables.** The pilot (small
 > training batch: 30 test utterances x 5 conditions) was run on a laptop (RTX 3050, 4 GB). The training of the custom
 > model and the full test (15,673 utterances x 5 conditions) were run on Kaggle (Tesla T4, 16 GB): see
-> [Full runs on Kaggle](#full-runs-on-kaggle). Results are summarized [below](#results); the full analysis is in
-> [`report/results_analysis.md`](report/results_analysis.md). The extension adds material for the Deep Learning and
+> [Full runs on Kaggle](#full-runs-on-kaggle). Results are summarized [below](#results). The extension adds material for the Deep Learning and
 > Speech Recognition courses (training curves, a generalization-gap check, a model comparison, a latency benchmark
 > and two separate, pre-registered training experiments: noise augmentation and SpecAugment, both done): see [Using this repository for Deep Learning and Speech Recognition](#using-this-repository-for-deep-learning-and-speech-recognition).
 > The final results are protected by sha256 hashes (`python -m src.check_protected verify`).
@@ -90,7 +89,7 @@ In loud noise the custom model mostly drops words (deletions), Wav2Vec2 misspell
 ![Error types](output/plots/test/error_types.png)
 
 Paired model differences with confidence intervals, per-speaker results and example transcripts:
-[`report/results_analysis.md`](report/results_analysis.md).
+`output/results/test/analysis/` (`python -m src.analysis`).
 
 ## Full runs on Kaggle
 
@@ -132,16 +131,14 @@ and the downloaded results. The notebooks show the runs with their logs and outp
 
 ## Download the trained model
 
-The trained custom CNN-BiLSTM-CTC checkpoint (`best.pt`, epoch 43 of the Kaggle run) is published as a GitHub
-Release asset, because checkpoints are not committed to the repository.
+Checkpoints are not committed to the repository. The three CNN-BiLSTM-CTC checkpoints are available on request
+from the team. Each has 4,393,722 parameters (architecture, features and vocabulary stored in the checkpoint).
 
-| | |
-|---|---|
-| Download | `<GITHUB_RELEASE_URL_TBD>` |
-| File | `best.pt`, 17,651,795 bytes (17.7 MB) |
-| sha256 | `4222c1baf006a97a135013623accd7f37d5942f1b935c252d14d9b620415781b` |
-| Parameters | 4,393,722 (architecture and features stored in the checkpoint) |
-| Validation (fixed 2,000-utterance subset) | WER 2.32 %, CER 0.69 % (optimistic, see [Limitations](#limitations)) |
+| Model | Path | Size (bytes) | sha256 |
+|---|---|---|---|
+| Baseline (epoch 43 of the Kaggle run; val WER 2.32 %, CER 0.69 %, optimistic, see [Limitations](#limitations)) | `output/models/custom_cnn_bilstm_ctc/best.pt` | 17,651,795 | `4222c1baf006a97a135013623accd7f37d5942f1b935c252d14d9b620415781b` |
+| E1: noise augmentation (used by the app) | `output/models/custom_cnn_bilstm_ctc_aug/best.pt` | 17,654,163 | `ac150a69fdc822c1d26cf1069e1e95cedfc9ed5bfc13d9ac6e9a86455285a80a` |
+| E2: SpecAugment | `output/models/custom_cnn_bilstm_ctc_specaug/best.pt` | 17,651,987 | `7f28d650adcade869449491825cb36eb610ce92ec4c3e81188ff339055564557` |
 
 **Training data licence.** The model was trained on the
 [Indonesian-ASR-11-Class-Dataset](https://huggingface.co/datasets/Atika88/Indonesian-ASR-11-Class-Dataset)
@@ -183,13 +180,13 @@ and `vocab` entries.
 ## Using this repository for Deep Learning and Speech Recognition
 
 The same study serves two courses. This section maps each course to its files. The written course reports are
-still to come; their tables and figures come from `output/`. App: `<APP_LINK_TBD>`.
+still to come; their tables and figures come from `output/`. App: runs locally, see [Real-time application](#real-time-application).
 
 | Course | Focus | Code | Outputs |
 |---|---|---|---|
 | Deep Learning | Custom architecture, training from scratch, generalization, model size and cost, noise augmentation, SpecAugment | `src/custom_cnn_bilstm_ctc.py`, `src/train_custom_model.py`, `src/plot_training.py`, `src/generalization_gap.py`, `src/model_comparison.py`, `src/compare_aug.py`, `src/compare_experiments.py`, `src/plot_all_models.py` | `output/training/`, `output/plots/training/`, `output/results/comparison/`, `output/plots/comparison/`, `output/results/experiments/`, `output/plots/test/accuracy_vs_speed.png` |
-| Speech Recognition | WER/CER under noise, noise categories, error types, speed and latency | `src/noise_mixing.py`, `src/inference.py`, `src/evaluate.py`, `src/analysis.py`, `src/latency_benchmark.py` | `output/results/test/` (incl. `analysis/`), `output/plots/test/`, `output/results/latency/`, [`report/results_analysis.md`](report/results_analysis.md) |
-| Both | User testing of the app; shared figures (WER vs SNR, accuracy vs speed, training curves, model comparison) are linked from `output/`, not copied | | `report/shared/user_testing/` |
+| Speech Recognition | WER/CER under noise, noise categories, error types, speed and latency | `src/noise_mixing.py`, `src/inference.py`, `src/evaluate.py`, `src/analysis.py`, `src/latency_benchmark.py` | `output/results/test/` (incl. `analysis/`), `output/plots/test/`, `output/results/latency/` |
+| Both | User testing of the app; shared figures (WER vs SNR, accuracy vs speed, training curves, model comparison) are linked from `output/`, not copied | `app/` | `report/shared/user_testing/` (ratings template, participant scripts, form generator) |
 
 The extension outputs below use no test data for any decision, and only the noise-augmentation and SpecAugment runs
 train a model.
@@ -217,6 +214,10 @@ folder `output/models/custom_cnn_bilstm_ctc/` is git-ignored with the checkpoint
 - **Generalization gap** (`python -m src.generalization_gap`, `generalization_gap.csv`): `best.pt` scored clean on a
   fixed 2,000-utterance training subset and on the val subset: train-eval 0.18 % WER / 0.07 % CER, val 2.32 % WER /
   0.69 % CER.
+- **Baseline losses at the best epoch** (same script, mean CTC loss per utterance, CTC / target length):
+  train-eval 0.0014, val 0.0596. Per-epoch val loss and train metrics exist only for E1 and E2; their
+  `generalization_gap.csv` (`--model custom_cnn_bilstm_ctc_aug` / `custom_cnn_bilstm_ctc_specaug`) gives train-eval
+  0.0040 / 0.0055 and val 0.0244 / 0.0191, matching their `history.csv` at the best epoch.
 
 ### Model comparison
 
@@ -413,8 +414,9 @@ WER and CER per noise level, copied from the existing `summary_by_model_conditio
 > **Draft, pending coordination with the app developer.** The protocol (app, participants, tasks, models compared,
 > date) is still to be decided.
 
-- Templates: `report/shared/user_testing/questionnaire_template.md` and `ratings_template.csv` (rating 1-5 per task,
-  optional comment). The app uses the custom CNN-BiLSTM-CTC `best.pt`.
+- In the repo: `report/shared/user_testing/ratings_template.csv` (rating 1-5 per task, optional comment), the
+  participant scripts `scripts/P01.txt` ... and the Google Form generator `create_google_form.gs`. The protocol,
+  reading texts and questionnaire are kept outside the repo, with the organizers.
 - Consent: every participant is told what is recorded and how it is stored, agrees before starting and can stop at
   any time. Signed consent forms stay offline with the organizers.
 - **Anonymization:** participants appear only as `P01`, `P02`, ... in every file. No names, e-mail addresses, phone
@@ -484,15 +486,17 @@ A live transcription app for students and pupils: the teacher's or lecturer's sp
 
 ```
 python -m app.server                 # then open http://127.0.0.1:8000
-python -m app.server --preload ctc   # load a model before the first session
+python -m app.server --preload ctc_aug   # load a model before the first session
 ```
 
 - The browser streams the microphone as 16 kHz chunks (100 ms) over a WebSocket to the local server.
 - An energy-based VAD splits the stream into speech segments. While a segment is open, it is re-decoded every `update_interval_sec` (partial transcript); after a pause of `silence_sec` it is decoded once more (final transcript).
-- Models: the CNN-BiLSTM-CTC trained here (needs `output/models/custom_cnn_bilstm_ctc/best.pt`) and a smaller Whisper (`realtime.whisper` in `config/config.yaml`).
+- Models: the CNN-BiLSTM-CTC with noise augmentation (E1, needs `output/models/custom_cnn_bilstm_ctc_aug/best.pt`), Whisper-small (`realtime.whisper` in `config/config.yaml`) and Wav2Vec2 XLSR Indonesian; the last two are downloaded from Hugging Face on first use. The baseline and SpecAugment checkpoints still load but are hidden (`APP_MODELS` in `app/models.py`).
+- **Limitation:** the CNN-BiLSTM-CTC models know only the 213 corpus sentences (732 words) and fail on new sentences (live WER above 90 %). On corpus audio, the app pipeline reproduces the official test predictions exactly (20/20). Use Whisper-small for free speech.
+- VAD: `vad_min_dbfs` = -65 dBFS keeps quiet laptop-mic speech. Audio said while a model loads is buffered and sent when the model is ready.
 - Every session is saved to `output/realtime_sessions/` with per-update latency: first partial latency, update decode time, final latency and RTF.
 - The Evaluasi tab computes WER/CER against a reference text with the same normalization as the experiments, either for the last live session (the score is written into its session file) or for an uploaded recording (`.wav`, `.mp3`, `.flac`, `.ogg`; other formats need ffmpeg). Recordings go through the same streaming pipeline in 100 ms chunks, so segmentation and decoding match the live mode; for files only processing time and RTF are reported, not live latency.
-- For user testing, set the participant ID (`P01` ...) and task next to the model buttons; they are added to the session file name and content. Protocol and reading texts: `report/shared/user_testing/`.
+- For user testing, set the participant ID (`P01` ...) and task next to the model buttons; they are added to the session file name and content. Participant scripts: `report/shared/user_testing/scripts/`.
 - Whisper needs a GPU for real-time use (CPU, whisper-small: RTF about 1.5). Install the CUDA build of PyTorch.
 
 **Share a public link (optional).** `.\app\share.ps1` (or double-click `app\share.bat`; `app\start_local.bat` runs the local app only) starts the app and opens a temporary HTTPS link through a Cloudflare quick tunnel (needs `cloudflared`: `winget install Cloudflare.cloudflared`), so users can open it on their own device while the laptop runs it. The link changes on every run and stops when the script is stopped; sessions are still saved on the laptop. Share it only with participants.
@@ -523,7 +527,7 @@ src/
   audio_validation.py       # integrity, duration, silence/RMS, clipping, valid/review/invalid
   preprocessing.py          # deterministic text normalization
   noise_mixing.py           # noise selection, SNR mixing, achieved-SNR verification
-  model_loader.py           # the three models behind one transcribe() interface
+  model_loader.py           # all models behind one transcribe() interface
   custom_cnn_bilstm_ctc.py  # custom model architecture
   train_custom_model.py     # training on the official train split (val for selection)
   inference.py              # predictions, runtime and configuration per model
@@ -533,15 +537,23 @@ src/
   check_protected.py        # sha256 check of the final results (write / verify)
   plot_training.py          # training curves from history.csv
   generalization_gap.py     # best.pt on a train subset vs. the val subset
-  model_comparison.py       # size, cost, accuracy and speed of the three models
+  model_comparison.py       # size, cost, accuracy and speed of all models
   latency_benchmark.py      # batch-1 chunk latency on val audio (laptop)
   kaggle_setup.py           # data download and audit for the extension notebooks on Kaggle
   compare_aug.py            # augmented or SpecAugment vs. baseline model on the same test mixtures
   compare_experiments.py    # noise augmentation vs. SpecAugment vs. baseline (E1 vs E2)
   plot_all_models.py        # WER/CER vs SNR of all five models from the summary tables
+app/                        # real-time application (python -m app.server)
+  server.py                 # FastAPI server, WebSocket streaming, evaluation and history endpoints
+  streaming.py              # VAD segmentation, partial and final decoding
+  models.py                 # app model registry (APP_MODELS)
+  recap.py                  # session files to tables and plots for the report
+  static/                   # browser UI
+  start_local.bat           # run the app locally
+  share.bat, share.ps1      # run the app with a temporary public link (Cloudflare quick tunnel)
 config/config.yaml          # all experiment settings
 output/
-  predictions/              # predictions and run metadata per tag (test_pilot, test)
+  predictions/              # predictions and run metadata per tag (test_pilot, test, test_aug, test_specaug)
   results/                  # result tables per tag
   results/comparison/       # model comparison table
   results/experiments/      # E1 vs E2 head-to-head
@@ -554,9 +566,8 @@ output/
   models/, logs/            # checkpoints and logs (not committed)
 tests/                      # unit tests: normalization, SNR mixing, metrics, resume, analysis, config, guards
 report/
-  results_analysis.md       # answers to the research questions
-  whisper_model_selection.md
-  shared/user_testing/      # questionnaire and ratings templates (draft)
+  figures/                  # report figures (system architecture)
+  shared/user_testing/      # ratings template, participant scripts, Google Form generator
 ```
 
 The final reports and presentation also go in `report/`; their tables and figures come from `output/`.
@@ -605,7 +616,7 @@ python -m src.analysis
 # 7. Extension (course deliverables, no training; run on the laptop)
 python -m src.check_protected verify                            # before and after: final results unchanged
 python -m src.plot_training
-python -m src.generalization_gap
+python -m src.generalization_gap                              # --model custom_cnn_bilstm_ctc_aug / _specaug for E1 / E2
 python -m src.model_comparison
 python -m src.latency_benchmark
 python -m src.epoch_tables                                      # per-epoch tables of every training run
@@ -632,7 +643,7 @@ baseline folder `output/models/custom_cnn_bilstm_ctc/`); a new run refuses to st
 - All models use the same test utterances, noise segments, SNR targets and normalization. `evaluate.py` scores only rows present for every model.
 - The pretrained models are not fine-tuned in the primary experiment. The custom model uses only the training split. The validation split is used for checkpoint selection, and the test set is not used for tuning.
 - Every noisy variant stays in its utterance's official split.
-- Whisper is Large-v3 as planned; the smaller fallback of plan 7.3 was not needed ([`report/whisper_model_selection.md`](report/whisper_model_selection.md)).
+- Whisper is Large-v3 as planned; the smaller fallback of plan 7.3 was not needed.
 
 **Custom CNN-BiLSTM-CTC decisions** (frozen before training; `config.yaml` → `models.custom_cnn_bilstm_ctc`, `src/custom_cnn_bilstm_ctc.py`)
 - Input: 80-bin log-Mel filterbank, 16 kHz, 25 ms window (`n_fft` 400), 10 ms hop, per-utterance normalization.
