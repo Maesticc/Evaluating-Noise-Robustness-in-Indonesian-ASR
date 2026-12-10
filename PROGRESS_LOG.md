@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 20:08
+- **Branch:** `rafif-dev`
+- **File:** -
+- **Deskripsi:** Membuka PR #6 `rafif-dev` -> `dev_darren` (aplikasi real-time, script rekap, materi user testing). Review dan merge oleh tim.
+
 ### 2026-12-10 20:02
 - **Branch:** `rafif-dev`
 - **File:** (merge `origin/dev_darren`)
