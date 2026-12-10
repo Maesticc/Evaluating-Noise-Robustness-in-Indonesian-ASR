@@ -20,7 +20,7 @@ from pathlib import Path
 import jiwer
 import numpy as np
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -99,6 +99,29 @@ def download_session(file: str):
     if path is None:
         raise HTTPException(status_code=404, detail="Session file not found")
     return FileResponse(path, media_type="application/json", filename=path.name)
+
+
+class ZipRequest(BaseModel):
+    files: list[str]
+
+
+@app.post("/api/sessions-zip")
+def download_sessions_zip(req: ZipRequest):
+    """Zip several session JSONs (only files inside the sessions folder; missing ones are skipped)."""
+    import io
+    import zipfile
+
+    paths = [p for p in dict.fromkeys(session_path(f) for f in req.files) if p is not None]
+    if not paths:
+        raise HTTPException(status_code=404, detail="No session files found")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        for p in paths:
+            zf.write(p, arcname=p.name)
+    name = f"sessions_{datetime.now():%Y%m%d_%H%M%S}.zip"
+    return Response(buf.getvalue(), media_type="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="{name}"',
+                             "X-Session-Count": str(len(paths))})
 
 @app.post("/api/score")
 def score(req: ScoreRequest):

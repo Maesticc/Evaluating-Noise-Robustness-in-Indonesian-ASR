@@ -80,3 +80,16 @@ def test_download_session_only_inside_sessions_folder(client, tmp_path):
     assert "attachment" in res.headers["content-disposition"]
     assert client.get("/api/session", params={"file": f"{tmp_path.name}/missing.json"}).status_code == 404
     assert client.get("/api/session", params={"file": "../secret.json"}).status_code == 404
+
+
+def test_sessions_zip(client, tmp_path):
+    import io
+    import zipfile
+
+    for n in ("a", "b"):
+        (tmp_path / f"{n}.json").write_text("{}", encoding="utf-8")
+    files = [f"{tmp_path.name}/a.json", f"{tmp_path.name}/b.json", f"{tmp_path.name}/gone.json", "../x.json"]
+    res = client.post("/api/sessions-zip", json={"files": files})
+    assert res.status_code == 200 and res.headers["x-session-count"] == "2"
+    assert sorted(zipfile.ZipFile(io.BytesIO(res.content)).namelist()) == ["a.json", "b.json"]
+    assert client.post("/api/sessions-zip", json={"files": ["../x.json"]}).status_code == 404

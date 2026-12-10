@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 12:29
+- **Branch:** `rafif-dev`
+- **File:** `app/server.py`, `app/static/index.html`, `app/static/app.js`, `app/static/style.css`, `tests/test_app_server.py`
+- **Deskripsi:** Tombol 'Download semua' di Riwayat: semua file sesi di riwayat dikemas jadi satu ZIP (endpoint `POST /api/sessions-zip`, hanya file di folder sesi, file yang tidak ada dilewati). Diuji dengan file sesi nyata (download satuan dan ZIP berhasil); 48 tes lulus. Download yang gagal sebelumnya karena server masih versi lama (perlu restart).
+
 ### 2026-12-10 12:10
 - **Branch:** `rafif-dev`
 - **File:** `app/static/app.js`

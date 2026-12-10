@@ -307,6 +307,7 @@ const histName = (s) => s.name || s.model;
 function renderHistory() {
   const h = loadHistory();
   $('btn-hist-clear').hidden = !h.length;
+  $('btn-hist-zip').hidden = !h.some((s) => s.file);
   $('history-list').innerHTML = h.length ? h.map((s) =>
     `<div class="hist-item" data-id="${s.id}">
        <div class="hist-main"><b>${esc(histName(s))}</b><small>${esc(s.at)} · ${s.summary.words} kata</small></div>
@@ -365,25 +366,42 @@ $('history-list').addEventListener('click', (e) => {
   showHistory(h[idx]);
 });
 // Save a session JSON: with a folder picker where the browser supports it (Chrome/Edge), else a normal download
+async function saveBlob(blob, suggested, type) {
+  if (window.showSaveFilePicker) {
+    try {
+      const handle = await window.showSaveFilePicker({ suggestedName: suggested, types: [type] });
+      const w = await handle.createWritable(); await w.write(blob); await w.close();
+      return true;
+    } catch (err) { if (err.name === 'AbortError') return false; }
+  }
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: suggested });
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  return true;
+}
+
 async function downloadSession(s) {
   if (!s.file) return toast('Sesi ini tidak punya file sesi.');
   const res = await fetch(`/api/session?file=${encodeURIComponent(s.file)}`);
   if (!res.ok) return toast('File sesi tidak ditemukan di laptop server.');
-  const blob = await res.blob();
   const base = s.file.split('/').pop();
   const label = (s.name || '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_');
   const suggested = label ? `${base.replace(/\.json$/, '')}_${label}.json` : base;
-  if (window.showSaveFilePicker) {
-    try {
-      const handle = await window.showSaveFilePicker({ suggestedName: suggested,
-        types: [{ description: 'Session JSON', accept: { 'application/json': ['.json'] } }] });
-      const w = await handle.createWritable(); await w.write(blob); await w.close();
-      return toast('File sesi disimpan.');
-    } catch (err) { if (err.name === 'AbortError') return; }
-  }
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: suggested });
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  if (await saveBlob(await res.blob(), suggested,
+                     { description: 'Session JSON', accept: { 'application/json': ['.json'] } })) toast('File sesi disimpan.');
 }
+
+$('btn-hist-zip').onclick = async () => {
+  const files = loadHistory().map((s) => s.file).filter(Boolean);
+  if (!files.length) return toast('Tidak ada file sesi.');
+  const res = await fetch('/api/sessions-zip', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                                  body: JSON.stringify({ files }) });
+  if (!res.ok) return toast('File sesi tidak ditemukan di laptop server.');
+  const n = Number(res.headers.get('X-Session-Count') || files.length);
+  const name = (res.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/)?.[1] || 'sessions.zip';
+  if (await saveBlob(await res.blob(), name, { description: 'ZIP', accept: { 'application/zip': ['.zip'] } })) {
+    toast(n < files.length ? `${n} dari ${files.length} sesi disimpan (sisanya tidak ada di laptop).` : `${n} sesi disimpan dalam ZIP.`);
+  }
+};
 
 $('btn-hist-clear').onclick = () => {
   if (!confirm('Hapus semua riwayat di browser ini?\n\nFile sesi di laptop (output/realtime_sessions) tidak ikut terhapus.')) return;
