@@ -3,7 +3,7 @@
 Speech recognition turns spoken words into text. This project checks how well it works for Indonesian when the room
 is noisy, and it includes an app that writes down what you say while you are speaking.
 
-**Contents:** [About the project](#about-the-project) · [Repository structure](#repository-structure) ·
+**Contents:** [About the project](#about-the-project) · [Project structure](#project-structure) ·
 [Running the app](#running-the-app) · [Results](#results) · [Dataset](#dataset) ·
 [Things to know before using it](#things-to-know-before-using-it) · [Limitations](#limitations)
 
@@ -23,18 +23,53 @@ conditioner, typing, a copy machine or a door closing. This happens a lot in cla
 
 This project was made for two university courses: Deep Learning (COMP6826001) and Speech Recognition (COMP6822001).
 
-## Repository structure
+## Project structure
 
 ```
-├── app/                 # the live transcription app (server, web page, start scripts)
-├── src/                 # code for preparing data, training, testing and making charts
-├── config/config.yaml   # all settings in one file
-├── tests/               # automatic checks for the code
-├── notebooks/           # notebooks, including the ones that ran on Kaggle
-├── data/processed/      # lists of the audio files and how they were split and mixed with noise
-├── output/              # results: predictions, tables, charts and training history
-├── report/figures/      # system diagram and app screenshots
-└── requirements.txt     # the Python packages you need
+Evaluating-Noise-Robustness-in-Indonesian-ASR/
+│
+├── README.md
+├── requirements.txt              # the Python packages you need
+│
+├── app/                          # the live transcription app
+│   ├── server.py                 # starts the app
+│   ├── models.py                 # loads Whisper, Wav2Vec2 and our model
+│   ├── streaming.py              # cuts live audio into pieces and transcribes them
+│   ├── recap.py                  # summarises saved sessions
+│   ├── start_local.bat           # double-click to start (Windows)
+│   ├── share.bat / share.ps1     # start with a temporary public link
+│   └── static/                   # the web page (HTML, CSS, JavaScript)
+│
+├── src/                          # research code
+│   ├── data_loader.py            # reads the dataset
+│   ├── noise_mixing.py           # mixes noise into the speech
+│   ├── custom_cnn_bilstm_ctc.py  # our model
+│   ├── train_custom_model.py     # trains our model
+│   ├── inference.py              # runs every model on the test audio
+│   ├── evaluate.py               # computes error rates and charts
+│   └── ...                       # other helper and analysis scripts
+│
+├── config/
+│   └── config.yaml               # all settings in one file
+│
+├── data/processed/manifests/     # lists of audio files, splits and noise mixes
+│
+├── notebooks/
+│   ├── exploration.ipynb         # first look at the data
+│   ├── experiments.ipynb         # small test runs
+│   └── kaggle/                   # notebooks that trained and tested the models on Kaggle
+│
+├── output/
+│   ├── predictions/              # what each model wrote for every test recording
+│   ├── results/                  # error-rate tables
+│   ├── plots/                    # charts
+│   └── training/                 # training history of our models
+│
+├── report/
+│   ├── figures/                  # system diagram and app screenshots
+│   └── shared/user_testing/      # user-testing scripts, form and rating template
+│
+└── tests/                        # automatic checks for the code
 ```
 
 ## Running the app
