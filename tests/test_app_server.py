@@ -70,3 +70,13 @@ def test_transcribe_file_rejects_unknown_format(client):
     res = client.post("/api/transcribe-file", files={"file": ("notes.txt", b"hello", "text/plain")},
                       data={"model": "whisper"}).json()
     assert "error" in res
+
+
+def test_download_session_only_inside_sessions_folder(client, tmp_path):
+    (tmp_path / "s1.json").write_text('{"ok": true}', encoding="utf-8")
+    rel = f"{tmp_path.name}/s1.json"
+    res = client.get("/api/session", params={"file": rel})
+    assert res.status_code == 200 and res.json() == {"ok": True}
+    assert "attachment" in res.headers["content-disposition"]
+    assert client.get("/api/session", params={"file": f"{tmp_path.name}/missing.json"}).status_code == 404
+    assert client.get("/api/session", params={"file": "../secret.json"}).status_code == 404

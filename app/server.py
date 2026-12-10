@@ -19,7 +19,7 @@ from pathlib import Path
 
 import jiwer
 import numpy as np
-from fastapi import FastAPI, File, Form, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -90,6 +90,15 @@ def session_path(relative: str) -> Path | None:
     path = project_path(relative).resolve()
     return path if path.parent == sessions_dir.resolve() and path.suffix == ".json" and path.exists() else None
 
+
+
+@app.get("/api/session")
+def download_session(file: str):
+    """Download one session JSON (only files inside the sessions folder)."""
+    path = session_path(file)
+    if path is None:
+        raise HTTPException(status_code=404, detail="Session file not found")
+    return FileResponse(path, media_type="application/json", filename=path.name)
 
 @app.post("/api/score")
 def score(req: ScoreRequest):

@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 11:52
+- **Branch:** `rafif-dev`
+- **File:** `app/static/index.html`, `app/static/app.js`, `app/static/style.css`, `app/server.py`, `tests/test_app_server.py`
+- **Deskripsi:** Halaman Riwayat: tombol per sesi untuk download file sesi JSON (pilih folder lewat dialog Simpan di Chrome/Edge, atau download biasa), ganti nama, dan hapus, plus tombol Hapus semua. Hapus hanya dari riwayat browser; file sesi di laptop tetap. Endpoint baru `GET /api/session` hanya melayani file di folder sesi (diuji, termasuk penolakan path di luar folder). Tombol animasi latar dibuat ringkas di layar < 1600 px agar tidak menutupi dock.
+
 ### 2026-12-10 11:50
 - **Branch:** `rafif-dev`
 - **File:** `app/models.py`, `tests/test_app_models.py`

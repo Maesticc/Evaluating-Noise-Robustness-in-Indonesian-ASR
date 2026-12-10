@@ -19,6 +19,7 @@
   <symbol id="i-chip" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 17h3M12 17h7"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
 </svg>
 
 <div class="device">
@@ -113,7 +114,7 @@
     <!-- HISTORY -->
     <section class="view" id="view-history">
       <div class="split">
-        <div class="card list-card"><div class="card-head"><span>Sesi tersimpan</span></div><div id="history-list"></div></div>
+        <div class="card list-card"><div class="card-head"><span>Sesi tersimpan</span><button class="chip ghost small" id="btn-hist-clear" title="Hapus semua riwayat di browser ini"><svg><use href="#i-trash"/></svg>Hapus semua</button></div><div id="history-list"></div></div>
         <div class="card"><div class="card-head"><span id="history-title">Pilih sesi</span></div><div class="transcript" id="history-text"></div><div class="stats-grid" id="history-stats"></div></div>
       </div>
     </section>

@@ -294,17 +294,30 @@ function saveHistory(ev) {
               transcript: ev.transcript, summary: ev.summary, file: ev.session_file });
   localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0, 50)));
 }
+function writeHistory(h) { localStorage.setItem(HISTORY_KEY, JSON.stringify(h)); }
+const histName = (s) => s.name || s.model;
+
 function renderHistory() {
   const h = loadHistory();
-  $('history-list').innerHTML = h.length ? h.map((s, i) =>
-    `<div class="hist-item" data-i="${i}"><div><b>${esc(s.model)}</b><small>${esc(s.at)}</small></div><span class="tag">${s.summary.words} kata</span></div>`).join('')
+  $('btn-hist-clear').hidden = !h.length;
+  $('history-list').innerHTML = h.length ? h.map((s) =>
+    `<div class="hist-item" data-id="${s.id}">
+       <div class="hist-main"><b>${esc(histName(s))}</b><small>${esc(s.at)} · ${s.summary.words} kata</small></div>
+       <div class="hist-actions">
+         <button class="icon-btn" data-act="download" title="Download file sesi (.json)"><svg><use href="#i-down"/></svg></button>
+         <button class="icon-btn" data-act="rename" title="Ganti nama"><svg><use href="#i-edit"/></svg></button>
+         <button class="icon-btn danger" data-act="delete" title="Hapus dari riwayat"><svg><use href="#i-trash"/></svg></button>
+       </div>
+     </div>`).join('')
     : '<p class="muted">Belum ada sesi.</p>';
 }
-$('history-list').addEventListener('click', (e) => {
-  const item = e.target.closest('.hist-item'); if (!item) return;
-  document.querySelectorAll('.hist-item').forEach((x) => x.classList.toggle('active', x === item));
-  const s = loadHistory()[item.dataset.i];
-  $('history-title').textContent = `${s.model} · ${s.at}`;
+function clearHistoryDetail() {
+  $('history-title').textContent = 'Pilih sesi';
+  $('history-text').textContent = '';
+  $('history-stats').innerHTML = '';
+}
+function showHistory(s) {
+  $('history-title').textContent = `${histName(s)} · ${s.at}`;
   $('history-text').textContent = s.transcript || '(kosong)';
   const sm = s.summary;
   const p = (o) => (o ? `${Math.round(o.p50)} ms` : '–');
@@ -316,7 +329,60 @@ $('history-list').addEventListener('click', (e) => {
     + `<div class="stat" style="grid-column:1/-1"><small>File sesi</small><code>${esc(s.file)}</code></div>`;
   state.lastTranscript = s.transcript;
   state.lastSessionFile = s.file;
+}
+$('history-list').addEventListener('click', (e) => {
+  const item = e.target.closest('.hist-item'); if (!item) return;
+  const id = Number(item.dataset.id);
+  const h = loadHistory();
+  const idx = h.findIndex((x) => x.id === id); if (idx < 0) return;
+  const act = e.target.closest('[data-act]')?.dataset.act;
+  if (act === 'rename') {
+    const name = prompt('Nama baru untuk sesi ini:', histName(h[idx]));
+    if (name === null) return;
+    h[idx].name = name.trim() || undefined;
+    writeHistory(h); renderHistory();
+    const again = document.querySelector(`.hist-item[data-id="${id}"]`);
+    again?.classList.add('active'); showHistory(h[idx]);
+    return;
+  }
+  if (act === 'download') { downloadSession(h[idx]); return; }
+  if (act === 'delete') {
+    if (!confirm(`Hapus "${histName(h[idx])}" dari riwayat?\n\nFile sesi di laptop (output/realtime_sessions) tidak ikut terhapus.`)) return;
+    const wasActive = item.classList.contains('active');
+    h.splice(idx, 1); writeHistory(h); renderHistory();
+    if (wasActive) clearHistoryDetail();
+    toast('Sesi dihapus dari riwayat.');
+    return;
+  }
+  document.querySelectorAll('.hist-item').forEach((x) => x.classList.toggle('active', x === item));
+  showHistory(h[idx]);
 });
+// Save a session JSON: with a folder picker where the browser supports it (Chrome/Edge), else a normal download
+async function downloadSession(s) {
+  if (!s.file) return toast('Sesi ini tidak punya file sesi.');
+  const res = await fetch(`/api/session?file=${encodeURIComponent(s.file)}`);
+  if (!res.ok) return toast('File sesi tidak ditemukan di laptop server.');
+  const blob = await res.blob();
+  const base = s.file.split('/').pop();
+  const label = (s.name || '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_');
+  const suggested = label ? `${base.replace(/\.json$/, '')}_${label}.json` : base;
+  if (window.showSaveFilePicker) {
+    try {
+      const handle = await window.showSaveFilePicker({ suggestedName: suggested,
+        types: [{ description: 'Session JSON', accept: { 'application/json': ['.json'] } }] });
+      const w = await handle.createWritable(); await w.write(blob); await w.close();
+      return toast('File sesi disimpan.');
+    } catch (err) { if (err.name === 'AbortError') return; }
+  }
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: suggested });
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+$('btn-hist-clear').onclick = () => {
+  if (!confirm('Hapus semua riwayat di browser ini?\n\nFile sesi di laptop (output/realtime_sessions) tidak ikut terhapus.')) return;
+  writeHistory([]); renderHistory(); clearHistoryDetail();
+  toast('Riwayat dikosongkan.');
+};
 
 /* ---------------------------------------------------------------- user-testing fields */
 ['participant', 'task'].forEach((id) => {
