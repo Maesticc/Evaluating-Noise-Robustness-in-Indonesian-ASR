@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 15:07
+- **Branch:** `rafif-dev`
+- **File:** `report/shared/user_testing/create_google_form.gs`
+- **Deskripsi:** Script Google Apps Script yang membuat kuesioner user testing sebagai Google Form: ID peserta, 4 skala 1-5 (kemudahan, kecepatan, kualitas transkripsi, kepuasan), 1 pilihan (mau memakai?), 1 esai (saran). Tanpa pengumpulan email.
+
 ### 2026-12-10 14:33
 - **Branch:** `rafif-dev`
 - **File:** `PROGRESS_LOG.md`
