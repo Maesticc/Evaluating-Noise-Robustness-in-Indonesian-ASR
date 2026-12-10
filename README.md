@@ -1,5 +1,164 @@
 # Evaluating Noise Robustness in Indonesian ASR
 
+How well does Indonesian speech recognition hold up in a noisy room? This repository compares five ASR models
+from clean speech down to 0 dB SNR and includes a local app that turns live speech into text.
+
+**Contents:** [About the project](#about-the-project) · [Running the app](#running-the-app) ·
+[How the app works](#how-the-app-works) · [Things to know before using it](#things-to-know-before-using-it) ·
+[Research details](#research-details)
+
+## About the project
+
+**Problem.** Indonesian automatic speech recognition (ASR) gets worse when the room is noisy, as in classrooms and
+offices: air conditioners, typing, copy machines, doors.
+
+**Target users.** Students who follow a lecturer's or teacher's speech as live text.
+
+**What was built.**
+
+- Three CNN-BiLSTM-CTC models trained from scratch: the baseline, noise augmentation (E1) and SpecAugment (E2).
+- Two pretrained reference models, used without fine-tuning: Wav2Vec2 XLSR Indonesian and Whisper Large-v3.
+- A local real-time transcription app (`app/`).
+
+**Headline results** (full test set, 15,673 utterances per condition, WER %):
+
+- Whisper Large-v3 is the most robust of the three main-study models: 4.79 % clean, 21.94 % at 0 dB.
+- Noise augmentation (E1) cuts the custom model's 0 dB WER from 78.27 % to 12.37 % and its clean WER from 6.23 %
+  to 3.92 %. The training noise has the same 6 categories as the test noise (other recordings).
+- SpecAugment (E2) gives the best clean WER of the custom models (1.73 %) but stays close to the baseline under
+  noise (73.59 % at 0 dB).
+- The custom models have seen every test sentence in training (spoken by other speakers), so their numbers are
+  optimistic: see [Limitations](#limitations).
+
+![WER per noise level, all five models](output/plots/comparison/wer_vs_snr_all_models.png)
+
+The study serves two courses, Deep Learning (COMP6826001) and Speech Recognition (COMP6822001): see
+[Using this repository for Deep Learning and Speech Recognition](#using-this-repository-for-deep-learning-and-speech-recognition).
+
+## Running the app
+
+The app runs on your own machine. The browser sends the microphone audio to a local server, which transcribes it.
+
+1. **Requirements.**
+   - Windows or Linux with Python 3.12. The `.bat` and `.ps1` start scripts are for Windows; on Linux, use
+     `python -m app.server`.
+   - An NVIDIA GPU is recommended. Whisper needs a GPU for real-time use: on CPU, Whisper-small runs at RTF about
+     1.5 (slower than real time).
+   - A microphone and a current browser.
+   - Internet on first use, to download the pretrained models.
+2. **Install.** The app is on branch `dev_darren` (`main` does not have it yet). Install the CUDA build of PyTorch
+   first (pick your CUDA version on <https://pytorch.org/get-started/locally/>), then the rest:
+
+   ```bash
+   git clone -b dev_darren https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR.git
+   cd Evaluating-Noise-Robustness-in-Indonesian-ASR
+   python -m venv .venv
+   .venv\Scripts\activate                 # Windows; on Linux: source .venv/bin/activate
+   pip install torch==2.11.0 torchaudio==2.11.0 --index-url https://download.pytorch.org/whl/cu126   # example: CUDA 12.6
+   pip install -r requirements.txt        # includes the app packages: fastapi, uvicorn, python-multipart
+   ```
+
+   The start scripts use `.venv\Scripts\python.exe` when it exists, otherwise `python` from the PATH.
+3. **Checkpoint (optional).** The trained CNN-BiLSTM-CTC is not in the repository. To use it, place the
+   noise-augmentation checkpoint at `output/models/custom_cnn_bilstm_ctc_aug/best.pt`. It is available on request:
+   see [Download the trained model](#download-the-trained-model) for its sha256. Without it, the app marks this model
+   as unavailable; Whisper and Wav2Vec2 still work.
+4. **Start.** From the repository root:
+
+   ```bash
+   app\start_local.bat                     # Windows, double-click works too: loads Whisper, then opens the browser
+   python -m app.server                    # any system; then open http://127.0.0.1:8000
+   python -m app.server --preload ctc_aug  # load a model before the first session (whisper, wav2vec2, ctc_aug)
+   ```
+
+   Other options: `--port` (default 8000) and `--host` (default 127.0.0.1, this machine only).
+5. **Use.**
+   - Allow microphone access when the browser asks.
+   - Choose a model, press the record button and speak. The partial text updates while you speak; the final text
+     appears after a short pause. Press the button again to stop.
+   - **Live** tab: the transcript, with copy, download (`.txt`) and audio upload (`.wav`, `.mp3`, `.flac`, `.ogg`).
+   - **Riwayat** (History) tab: past sessions stored in this browser; download them all as a ZIP.
+   - **Evaluasi** (Evaluation) tab: WER/CER against a reference text, for the last live session or an uploaded
+     recording.
+6. **Public link (optional).** `.\app\share.ps1` (or double-click `app\share.bat`) starts the app and opens a
+   temporary HTTPS link through a Cloudflare quick tunnel, so users can open the app on their own device while
+   your machine runs it. It needs `cloudflared` (`winget install Cloudflare.cloudflared`, no account). The link
+   changes on every run and stops when the script stops. Share it only with participants.
+7. **Recap for user testing.** Turn the session files into tables and plots in `output/realtime_recap/`:
+
+   ```bash
+   python -m app.recap                                    # sessions in output/realtime_sessions/
+   python -m app.recap --input sessions.zip --ratings form.csv   # ZIP from the History tab + questionnaire CSV
+   ```
+
+   Output: WER/CER and latency per session, corpus WER per model and task, the most frequent recognition errors
+   and, with `--ratings`, the questionnaire joined by participant ID. Sessions without a participant ID or score
+   are left out unless `--all` is given.
+
+**Which model to use**
+
+| Model in the app | Use it for |
+|---|---|
+| Whisper (Whisper-small) | Free speech: the main choice for live lectures |
+| CNN-BiLSTM-CTC (noise aug) | Sentences from the corpus; a demo of the model trained in this project |
+| Wav2Vec2 | Comparison with a second pretrained model |
+
+**Screenshots**
+
+Live transcription (partial text updates while the speaker talks):
+
+![Live tab](report/figures/app_live.png)
+
+Riwayat tab (saved sessions with latency, RTF and the recording):
+
+![Riwayat tab](report/figures/app_history.png)
+
+Evaluasi tab (WER/CER against a reference text, with substitutions, deletions and insertions marked):
+
+![Evaluasi tab](report/figures/app_evaluation.png)
+
+### How the app works
+
+- The browser streams the microphone as 16 kHz chunks (100 ms) over a WebSocket to the local server.
+- An energy-based VAD splits the stream into speech segments. While a segment is open, it is re-decoded every
+  `update_interval_sec` (partial transcript); after a pause of `silence_sec` it is decoded once more (final
+  transcript). Settings: `realtime.stream` in `config/config.yaml`.
+- VAD: `vad_min_dbfs` = -65 dBFS keeps quiet laptop-mic speech. Audio said while a model loads is buffered and sent
+  when the model is ready.
+- Models: the CNN-BiLSTM-CTC with noise augmentation (E1), Whisper-small (`realtime.whisper` in
+  `config/config.yaml`; Large-v3 is too slow to re-decode live) and Wav2Vec2 XLSR Indonesian. The baseline and
+  SpecAugment checkpoints still load but are hidden (`APP_MODELS` in `app/models.py`).
+- On corpus audio, the app pipeline reproduces the official test predictions of the CNN-BiLSTM-CTC exactly (20/20).
+- Every session is saved to `output/realtime_sessions/` with per-update latency: first partial latency, update
+  decode time, final latency and RTF. With **Simpan audio** checked, the recording (`.wav`) is saved next to it.
+- The Evaluasi tab uses the same text normalization as the experiments. For the last live session, the score is
+  written into its session file. Uploaded recordings go through the same streaming pipeline in 100 ms chunks, so
+  segmentation and decoding match the live mode; for files only processing time and RTF are reported, not live
+  latency. Formats other than `.wav`, `.mp3`, `.flac` and `.ogg` need ffmpeg.
+- For user testing, set the participant ID (`P01` ...) and task next to the model buttons; they are added to the
+  session file name and content. Participant scripts: `report/shared/user_testing/scripts/`.
+
+## Things to know before using it
+
+- **The CNN-BiLSTM-CTC models know only the corpus.** They were trained on 213 corpus sentences (732 words) and
+  fail on new sentences (live WER above 90 %). Use Whisper-small for free speech.
+- **First use downloads models.** Whisper-small and Wav2Vec2 come from Hugging Face, about 1 GB each. Internet is
+  needed once; afterwards they load from the local cache.
+- **Whisper needs a GPU** for real-time use. Install the CUDA build of PyTorch.
+- **Microphone.** Use a quiet room and a normal speaking distance. The browser must be allowed to use the
+  microphone.
+- **Privacy.**
+  - All speech recognition runs locally; no external ASR API is used.
+  - Session files (and recordings, if **Simpan audio** is checked) are saved on the machine that runs the server, in
+    `output/realtime_sessions/`. Save audio only with the participant's consent.
+  - A share link exposes the app to anyone who has the link while it runs.
+- **Scope of the results.** The research numbers hold for this corpus (read speech, fixed sentences, three male test
+  speakers) and these six noise types only: see [Limitations](#limitations).
+- **Dataset licence.** The speech corpus is CC BY 4.0; attribution is required when you use or redistribute the
+  models or their outputs: see [Datasets](#datasets).
+
+## Research details
+
 Comparative study of Indonesian automatic speech recognition (ASR) under environmental noise:
 **clean vs. noisy speech** at controlled signal-to-noise ratios (SNR).
 
@@ -19,7 +178,7 @@ Conditions: **Clean, 20 dB, 10 dB, 5 dB, 0 dB**. Metrics: WER, CER, absolute/rel
 > and two separate, pre-registered training experiments: noise augmentation and SpecAugment, both done): see [Using this repository for Deep Learning and Speech Recognition](#using-this-repository-for-deep-learning-and-speech-recognition).
 > The final results are protected by sha256 hashes (`python -m src.check_protected verify`).
 
-## Research questions
+### Research questions
 
 **Primary:** How does environmental noise at different SNR levels affect Indonesian ASR performance, and which evaluated model is most robust?
 
@@ -27,7 +186,7 @@ Conditions: **Clean, 20 dB, 10 dB, 5 dB, 0 dB**. Metrics: WER, CER, absolute/rel
 2. Does the ranking of models change across SNR levels?
 3. Do different environmental noise categories affect the models differently?
 
-## Results
+### Results
 
 Full test set: 15,673 utterances per condition, the same noisy inputs for every model. WER % (CER % in brackets).
 The 95 % bootstrap confidence intervals are within ±0.8 pp (`summary_by_model_condition.csv`).
@@ -46,7 +205,7 @@ spoken by other speakers (see [Limitations](#limitations)).
 
 ![CER per noise level](output/plots/test/cer_vs_snr.png)
 
-### RQ1: How large is the increase from clean to noisy speech?
+#### RQ1: How large is the increase from clean to noisy speech?
 
 Noise raises the WER of every model. The pretrained models change little at 20 dB and degrade faster at low SNR.
 The custom model already loses 10.9 pp at 20 dB and about 20 pp more at each further step. From clean to 0 dB the
@@ -55,7 +214,7 @@ WER rises by 72.0 pp for the custom model, 30.7 pp for Wav2Vec2 and 17.1 pp for 
 
 ![WER increase compared with clean audio](output/plots/test/wer_degradation.png)
 
-### RQ2: Does the ranking change across SNR levels?
+#### RQ2: Does the ranking change across SNR levels?
 
 | Condition | 1st | 2nd | 3rd |
 |---|---|---|---|
@@ -66,7 +225,7 @@ WER rises by 72.0 pp for the custom model, 30.7 pp for Wav2Vec2 and 17.1 pp for 
 Partly: Whisper is first in every condition, while second and third place swap at about 10 dB (the two lines cross
 in the plot above).
 
-### RQ3: Do noise categories affect the models differently?
+#### RQ3: Do noise categories affect the models differently?
 
 Copy-machine noise is the hardest and a shutting door the easiest for every model (0 dB: 98.0 / 80.6 / 49.9 % vs
 53.0 / 44.6 / 9.8 % WER for CTC / Wav2Vec2 / Whisper). How much each noise type hurts, and the order of the other
@@ -74,14 +233,14 @@ categories, differs between the custom model and the pretrained ones. All panels
 
 ![WER per noise type](output/plots/test/wer_heatmap_noise_category.png)
 
-### Accuracy vs speed
+#### Accuracy vs speed
 
 No model is best at both. Whisper is the most accurate but about 96 times slower than the custom model and needs
 the most GPU memory (7.7 GB vs 0.23 GB). The line between the two points of a model shows how much it loses at 0 dB.
 
 ![Accuracy vs speed](output/plots/test/accuracy_vs_speed.png)
 
-### How the models fail
+#### How the models fail
 
 In loud noise the custom model mostly drops words (deletions), Wav2Vec2 misspells words even on clean audio
 (substitutions), and Whisper mostly substitutes, with rare repetition loops at 0 dB.
@@ -91,7 +250,7 @@ In loud noise the custom model mostly drops words (deletions), Wav2Vec2 misspell
 Paired model differences with confidence intervals, per-speaker results and example transcripts:
 `output/results/test/analysis/` (`python -m src.analysis`).
 
-## Full runs on Kaggle
+### Full runs on Kaggle
 
 On the 4 GB laptop GPU, Whisper Large-v3 fits only at batch size 1 and runs at about real time (~88 GPU-hours for
 the full test set). With the lecturer's approval, the training and the full test were therefore run on Kaggle, with
@@ -129,7 +288,7 @@ and the downloaded results. The notebooks show the runs with their logs and outp
 - **Running a notebook again** clones the latest code on `dev_darren`. Since the runs above, the code changed only
   in plot styling, comments and the added analysis script, and these changes were checked to give identical results.
 
-## Download the trained model
+### Download the trained model
 
 Checkpoints are not committed to the repository. The three CNN-BiLSTM-CTC checkpoints are available on request
 from the team. Each has 4,393,722 parameters (architecture, features and vocabulary stored in the checkpoint).
@@ -177,10 +336,10 @@ lists and dicts, so `torch.load(path, weights_only=True)` also loads it (tested 
 that only need the weights can use that safer mode and rebuild the model with `CustomASR` from the stored `config`
 and `vocab` entries.
 
-## Using this repository for Deep Learning and Speech Recognition
+### Using this repository for Deep Learning and Speech Recognition
 
 The same study serves two courses. This section maps each course to its files. The written course reports are
-still to come; their tables and figures come from `output/`. App: runs locally, see [Real-time application](#real-time-application).
+still to come; their tables and figures come from `output/`. App: runs locally, see [Running the app](#running-the-app).
 
 | Course | Focus | Code | Outputs |
 |---|---|---|---|
@@ -191,7 +350,7 @@ still to come; their tables and figures come from `output/`. App: runs locally, 
 The extension outputs below use no test data for any decision, and only the noise-augmentation and SpecAugment runs
 train a model.
 
-### Training record and generalization gap
+#### Training record and generalization gap
 
 `output/training/custom_cnn_bilstm_ctc/` holds unmodified copies of the baseline training record (the original
 folder `output/models/custom_cnn_bilstm_ctc/` is git-ignored with the checkpoints):
@@ -219,7 +378,7 @@ folder `output/models/custom_cnn_bilstm_ctc/` is git-ignored with the checkpoint
   `generalization_gap.csv` (`--model custom_cnn_bilstm_ctc_aug` / `custom_cnn_bilstm_ctc_specaug`) gives train-eval
   0.0040 / 0.0055 and val 0.0244 / 0.0191, matching their `history.csv` at the best epoch.
 
-### Model comparison
+#### Model comparison
 
 `python -m src.model_comparison` writes `output/results/comparison/model_comparison.csv`. It only reads existing
 files (`best.pt`, the local Hugging Face cache at the pinned revisions, the final tables in `output/results/test/`);
@@ -240,7 +399,7 @@ no number was measured again.
 - **Hardware labels:** every training and full-test number is from one Tesla T4 (Kaggle, 16 GB). The laptop was not
   used for any number in this table.
 
-### Latency (laptop)
+#### Latency (laptop)
 
 `python -m src.latency_benchmark` writes `output/results/latency/latency_nvidia-geforce-rtx-3050-laptop-gpu.csv`
 (columns `model, device, device_name, dtype, chunk_sec, status, n, mean_ms, median_ms, p95_ms, rtf`) and a `.json`
@@ -269,7 +428,7 @@ Mean latency in ms per chunk, RTF (latency / chunk duration) in brackets; below 
   median), probably because the driver moves memory to shared system RAM (not measured). Read these rows as "does not
   run in real time on a 4 GB laptop GPU". All numbers are indicative, measured once with other programs running.
 
-### Noise-augmentation experiment (done)
+#### Noise-augmentation experiment (done)
 
 A secondary experiment: the baseline CNN-BiLSTM-CTC trained again from scratch with on-the-fly noise
 (`custom_cnn_bilstm_ctc_aug`, `src.train_custom_model --augment`). The final results are not touched: it has its own
@@ -326,7 +485,7 @@ NvidiaTeslaT4` (inference only after training has finished). After inference, pu
 `predictions_test_aug_custom_cnn_bilstm_ctc_aug.csv` and `run_test_aug_custom_cnn_bilstm_ctc_aug.json` in
 `output/predictions/`, then run `src.compare_aug`.
 
-### SpecAugment experiment (done)
+#### SpecAugment experiment (done)
 
 A second training experiment: the baseline CNN-BiLSTM-CTC trained again from scratch with SpecAugment
 (`custom_cnn_bilstm_ctc_specaug`, `src.train_custom_model --specaugment`). It changes one thing compared with the
@@ -409,7 +568,7 @@ WER and CER per noise level, copied from the existing `summary_by_model_conditio
 `test_aug` and `test_specaug` (no rescoring). Outputs: `output/results/comparison/all_models_by_condition.csv`,
 `output/plots/comparison/wer_vs_snr_all_models.png` and `cer_vs_snr_all_models.png`.
 
-### User testing (draft)
+#### User testing (draft)
 
 > **Draft, pending coordination with the app developer.** The protocol (app, participants, tasks, models compared,
 > date) is still to be decided.
@@ -423,7 +582,7 @@ WER and CER per noise level, copied from the existing `summary_by_model_conditio
   numbers or other personal data, and no audio recordings of participants, are committed. Any link between IDs and
   people stays offline.
 
-## Datasets
+### Datasets
 
 | Dataset | Used for | Not used for |
 |---|---|---|
@@ -443,7 +602,7 @@ WER and CER per noise level, copied from the existing `summary_by_model_conditio
 - Evaluation uses the `noise_test` pool. `noise_train` is reserved for the optional noise-augmentation experiment and for the validation development subset (same six categories). No noise file appears in both pools, and test noise is never used for a protocol or checkpoint decision.
 - The corpus is prompted/read speech with a fixed sentence inventory (213 distinct sentences, and every test sentence also appears in the training split); conclusions are limited to this corpus and the selected noise conditions.
 
-### Audit results
+#### Audit results
 
 Audit run on all 104,500 speech files and 179 noise files (`speech_audit_summary.json`, `noise_manifest.csv`).
 
@@ -465,7 +624,7 @@ Audit run on all 104,500 speech files and 179 noise files (`speech_audit_summary
   `noise_train/SqueakyChair_3` are the same recording with different labels, so both are excluded. Two evaluation files
   flagged by the speech check (see Limitations) are excluded as a precaution.
 
-### Manifests
+#### Manifests
 
 Manifests are tables (CSV) that list every file with its details; the scripts read them instead of scanning folders.
 They are in `data/processed/manifests/`. The large ones are git-ignored and regenerated by the scripts.
@@ -480,30 +639,7 @@ They are in `data/processed/manifests/`. The large ones are git-ignored and rege
 | `conditions_<split>[_pilot].csv` | One row per utterance and condition: noise file, offset, seed, target/achieved SNR, output gain, clipping flags. Every noisy waveform is regenerated from it |
 | `speech_audit_summary.json` | Duration/RMS distribution, status counts, auto-review counts, flags raised, exclusion reasons |
 
-## Real-time application
-
-A live transcription app for students and pupils: the teacher's or lecturer's speech appears as text while they talk. Speech recognition runs locally (no external ASR API).
-
-```
-python -m app.server                 # then open http://127.0.0.1:8000
-python -m app.server --preload ctc_aug   # load a model before the first session
-```
-
-- The browser streams the microphone as 16 kHz chunks (100 ms) over a WebSocket to the local server.
-- An energy-based VAD splits the stream into speech segments. While a segment is open, it is re-decoded every `update_interval_sec` (partial transcript); after a pause of `silence_sec` it is decoded once more (final transcript).
-- Models: the CNN-BiLSTM-CTC with noise augmentation (E1, needs `output/models/custom_cnn_bilstm_ctc_aug/best.pt`), Whisper-small (`realtime.whisper` in `config/config.yaml`) and Wav2Vec2 XLSR Indonesian; the last two are downloaded from Hugging Face on first use. The baseline and SpecAugment checkpoints still load but are hidden (`APP_MODELS` in `app/models.py`).
-- **Limitation:** the CNN-BiLSTM-CTC models know only the 213 corpus sentences (732 words) and fail on new sentences (live WER above 90 %). On corpus audio, the app pipeline reproduces the official test predictions exactly (20/20). Use Whisper-small for free speech.
-- VAD: `vad_min_dbfs` = -65 dBFS keeps quiet laptop-mic speech. Audio said while a model loads is buffered and sent when the model is ready.
-- Every session is saved to `output/realtime_sessions/` with per-update latency: first partial latency, update decode time, final latency and RTF.
-- The Evaluasi tab computes WER/CER against a reference text with the same normalization as the experiments, either for the last live session (the score is written into its session file) or for an uploaded recording (`.wav`, `.mp3`, `.flac`, `.ogg`; other formats need ffmpeg). Recordings go through the same streaming pipeline in 100 ms chunks, so segmentation and decoding match the live mode; for files only processing time and RTF are reported, not live latency.
-- For user testing, set the participant ID (`P01` ...) and task next to the model buttons; they are added to the session file name and content. Participant scripts: `report/shared/user_testing/scripts/`.
-- Whisper needs a GPU for real-time use (CPU, whisper-small: RTF about 1.5). Install the CUDA build of PyTorch.
-
-**Share a public link (optional).** `.\app\share.ps1` (or double-click `app\share.bat`; `app\start_local.bat` runs the local app only) starts the app and opens a temporary HTTPS link through a Cloudflare quick tunnel (needs `cloudflared`: `winget install Cloudflare.cloudflared`), so users can open it on their own device while the laptop runs it. The link changes on every run and stops when the script is stopped; sessions are still saved on the laptop. Share it only with participants.
-
-**Recap for the report.** `python -m app.recap` turns the session files (or ZIPs from the History tab, `--input file.zip`) into tables and plots in `output/realtime_recap/`: per-session WER/CER and latency, corpus WER per model and task, the most frequent recognition errors and, with `--ratings form.csv`, the questionnaire joined by participant ID.
-
-## Repository structure
+### Repository structure
 
 ```
 data/
@@ -572,7 +708,7 @@ report/
 
 The final reports and presentation also go in `report/`; their tables and figures come from `output/`.
 
-## Pipeline
+### Pipeline
 
 Run all commands from the repository root. Steps 5 and 6 were run on Kaggle for the full study (see above).
 
@@ -629,7 +765,7 @@ baseline folder `output/models/custom_cnn_bilstm_ctc/`); a new run refuses to st
 `best.pt`. New training runs log `val_loss` and train WER/CER/loss on a fixed 2,000-utterance training subset
 (`train_eval_*` columns in `history.csv`).
 
-## Experimental protocol
+### Experimental protocol
 
 **Noise mixing** (`src/noise_mixing.py`)
 - `SNR(dB) = 10·log10(P_speech / P_noise)`. Speech power is measured over active-speech frames (25 ms / 10 ms frames within 40 dB of the loudest frame). Noise power is measured over the full added segment.
@@ -658,7 +794,7 @@ baseline folder `output/models/custom_cnn_bilstm_ctc/`); a new run refuses to st
 
 **Timing:** `time.perf_counter` around model inference with CUDA synchronization. Warm-up batches and waveform generation are excluded. The hardware, the software versions and the Git commit of the code (with `git_code_changed` if `src/` or `config/` had uncommitted changes) are written to `output/predictions/run_*.json`. Predictions are saved after every batch, so a run stopped by a time limit continues with `--resume`.
 
-## Outputs
+### Outputs
 
 `<tag>` is `test_pilot` (pilot) or `test` (full test).
 
@@ -673,7 +809,7 @@ baseline folder `output/models/custom_cnn_bilstm_ctc/`); a new run refuses to st
 - `output/kaggle/`: `TEST_STATUS.json`, `PILOT_CHECK.json` and the configuration of the Kaggle full test
 - `data/processed/manifests/noise_speech_check.csv`: valid noise files screened for speech (letters per second that Wav2Vec2 transcribes; flagged at 4 or more)
 
-## Limitations
+### Limitations
 
 - This is a practical comparison between a custom model trained on this corpus and two pretrained models used without fine-tuning, not an architecture-only comparison with identical training exposure. Fine-tuning or noise-augmented training, if done later, is reported as a separate secondary experiment.
 - The speech is prompted/read, and every test sentence also occurs in the training split. The custom model has therefore seen the test sentences (spoken by other speakers), while the pretrained models have not. These results do not measure open-vocabulary or spontaneous-speech performance.
@@ -687,7 +823,7 @@ baseline folder `output/models/custom_cnn_bilstm_ctc/`); a new run refuses to st
   - Speech inside the noise files: Wav2Vec2 transcribes every valid noise file (`--target noise-speech`). Wav2Vec2 also outputs letters for pure noise, so the threshold (4 letters per second) was calibrated on the 57 MS-SNSD files that certainly contain speech: it catches 91 % of them. The speech in those files is English, so counting Indonesian words does not work. Result: 11 of 112 valid noise files are flagged, 2 of them in the evaluation pool (`noise_test/AirConditioner_3` and `noise_test/Munching_6`). Rule: every flagged evaluation file is excluded as a precaution (recorded in `manual_review_decisions.csv`), leaving 29 evaluation noise files. Flagged `noise_train` files are only reported; that pool is not used in the primary experiment.
 - RTFx compares practical set-ups: each model ran at a batch size and precision that fit and are efficient on the T4 (CTC fp32 batch 16, Wav2Vec2 fp32 batch 8, Whisper fp16 batch 16). Wav2Vec2 transcripts are not bit-identical between GPUs (147 of 150 pilot rows identical, same WER).
 
-## References
+### References
 
 - Indonesian-ASR-11-Class-Dataset, DOI [10.57967/hf/10345](https://doi.org/10.57967/hf/10345)
 - C. K. A. Reddy et al., "A Scalable Noisy Speech Dataset and Online Subjective Test Framework," Interspeech 2019 (MS-SNSD)
