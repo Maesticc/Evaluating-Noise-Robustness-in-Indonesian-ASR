@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 20:02
+- **Branch:** `rafif-dev`
+- **File:** (merge `origin/dev_darren`)
+- **Deskripsi:** Sinkron dengan `dev_darren`: 9 commit tim (eksperimen noise aug E1, SpecAugment E2, hasil test, kurva training, tabel per-epoch, latency benchmark, dokumentasi di README) digabung ke `rafif-dev` tanpa konflik. Diverifikasi: 103 tes lulus, ketiga checkpoint CTC dimuat dan berjalan di app. Cadangan sebelum sinkron: branch lokal `backup/rafif-dev-before-sync`.
+
 ### 2026-12-10 19:53
 - **Branch:** `rafif-dev`
 - **File:** `app/models.py`, `tests/test_app_models.py`

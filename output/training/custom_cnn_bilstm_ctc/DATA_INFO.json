@@ -1,0 +1,23 @@
+{
+  "code_commit": "6f22cc7ea763270d2b00ddcb240685a0048745a3",
+  "verified_same_as_laptop": true,
+  "fingerprints": {
+    "train": {
+      "n": 72987,
+      "sha256": "a86b7c50df484cd1ff298c5e03ecd7e9ac693779ed640db1554cb6f578dc3bce"
+    },
+    "val": {
+      "n": 15665,
+      "sha256": "c0aea152ced0be282469cc4e29cbb3e803101cfb498712b6091576b7377e7866"
+    },
+    "test": {
+      "n": 15673,
+      "sha256": "a9f6f411bfc5818c5a366fbe0ce9697413fce3b5650b3035f7952c631a83de32"
+    },
+    "noise_valid": {
+      "n": 110,
+      "sha256": "1b7102828ea6e857836e1e9f14b568d6a4fcadad87a750f1c150eb2d9ed54623"
+    }
+  },
+  "data_setup_minutes": 7.9
+}

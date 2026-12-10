@@ -1,0 +1,19 @@
+{
+  "id": "darrenvincent/aol-dl-infer-cnn-bilstm-ctc-aug",
+  "title": "aol-dl-infer-cnn-bilstm-ctc-aug",
+  "code_file": "infer_cnn_bilstm_ctc_aug.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "keywords": [],
+  "dataset_sources": [],
+  "kernel_sources": [
+    "darrenvincent/aol-dl-train-cnn-bilstm-ctc-aug"
+  ],
+  "competition_sources": [],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+}
