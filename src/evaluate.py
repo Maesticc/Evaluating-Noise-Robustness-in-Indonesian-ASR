@@ -12,6 +12,7 @@ hypotheses of every model. Confidence intervals: utterance-level bootstrap.
 Usage:
     python -m src.evaluate [--pilot] [--split test] [--models custom_cnn_bilstm_ctc wav2vec2 whisper]
                            [--allow-final-overwrite]
+    python -m src.evaluate --tag test_aug      # an extension model alone (its predictions_<tag>_<model>.csv)
 
 Tag `test` holds the final results: writing it is refused unless --allow-final-overwrite is given.
 """
@@ -33,7 +34,7 @@ from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.lines import Line2D
 from matplotlib.ticker import FuncFormatter
 
-from src.model_loader import MODEL_NAMES
+from src.model_loader import ALL_MODEL_NAMES
 from src.preprocessing import normalize_text
 from src.utils import (ensure_dir, get_logger, guard_final_tag, load_config, load_json, manifest_path,
                        project_path, relative_to_project, results_path, save_json)
@@ -344,7 +345,7 @@ def check_references(pred: pd.DataFrame, conditions: pd.DataFrame | None) -> Non
 def evaluate(cfg: dict, tag: str, models: list[str] | None = None) -> None:
     pred_dir = project_path(cfg["paths"]["predictions_dir"])
     frames = [pd.read_csv(pred_dir / f"predictions_{tag}_{m}.csv", keep_default_na=False)
-              for m in (models or MODEL_NAMES) if (pred_dir / f"predictions_{tag}_{m}.csv").exists()]
+              for m in (models or ALL_MODEL_NAMES) if (pred_dir / f"predictions_{tag}_{m}.csv").exists()]
     if not frames:
         raise FileNotFoundError(f"No predictions_{tag}_*.csv in {pred_dir}. Run src.inference first.")
     pred = pd.concat(frames, ignore_index=True)
@@ -419,7 +420,7 @@ def main() -> None:
     parser.add_argument("--split", default="test")
     parser.add_argument("--pilot", action="store_true")
     parser.add_argument("--tag", default=None, help="Override the predictions tag, e.g. test_pilot_limit5")
-    parser.add_argument("--models", nargs="+", default=None, choices=MODEL_NAMES,
+    parser.add_argument("--models", nargs="+", default=None, choices=ALL_MODEL_NAMES,
                         help="Models to compare (default: every model with predictions). The primary "
                              "comparison uses exactly one Whisper checkpoint.")
     parser.add_argument("--allow-final-overwrite", action="store_true",

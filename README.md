@@ -17,7 +17,7 @@ Conditions: **Clean, 20 dB, 10 dB, 5 dB, 0 dB**. Metrics: WER, CER, absolute/rel
 > [Full runs on Kaggle](#full-runs-on-kaggle). Results are summarized [below](#results); the full analysis is in
 > [`report/results_analysis.md`](report/results_analysis.md). The extension adds material for the Deep Learning and
 > Speech Recognition courses (training curves, a generalization-gap check, a model comparison, a latency benchmark
-> and two separate, pre-registered training experiments still running: noise augmentation and SpecAugment): see [Using this repository for Deep Learning and Speech Recognition](#using-this-repository-for-deep-learning-and-speech-recognition).
+> and two separate, pre-registered training experiments: noise augmentation (done) and SpecAugment (running)): see [Using this repository for Deep Learning and Speech Recognition](#using-this-repository-for-deep-learning-and-speech-recognition).
 > The final results are protected by sha256 hashes (`python -m src.check_protected verify`).
 
 ## Research questions
@@ -104,8 +104,8 @@ and the downloaded results. The notebooks show the runs with their logs and outp
 | [dataset](https://www.kaggle.com/code/darrenvincent/dataset) | `data/` | Downloads both datasets, runs the audit and checks the result is identical to the laptop | [`e55a836`](https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR/tree/e55a836df4b1b2c1de0ae087a8ed6bceb9060e83) | CPU |
 | [train-cnn-bilstm-ctc](https://www.kaggle.com/code/darrenvincent/train-cnn-bilstm-ctc) | `train_cnn_bilstm_ctc/` | Downloads and checks the data again, then trains the custom model | [`6f22cc7`](https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR/tree/6f22cc7ea763270d2b00ddcb240685a0048745a3) | T4, 7.1 h (48 epochs) |
 | [evaluating-noise-robustness-in-indonesian-asr](https://www.kaggle.com/code/darrenvincent/evaluating-noise-robustness-in-indonesian-asr) | `full_test/` | Checks data and model, repeats the pilot and compares it with the laptop, then runs and evaluates the full test | [`ce13344`](https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR/tree/ce13344706adeb57410848e8e6c3661c10a80c1f) | T4, 7.3 h (one session) |
-| `aol-dl-train-cnn-bilstm-ctc-aug` | `train_cnn_bilstm_ctc_aug/` | Extension: gets and audits the data (`src/kaggle_setup.py`), trains with `--augment` ([Noise-augmentation experiment](#noise-augmentation-experiment-in-progress)) | [`ac23e65`](https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR/tree/ac23e6594bab503db7e7858e8f5b502da5d76a15) | T4, in progress |
-| `aol-dl-infer-cnn-bilstm-ctc-aug` | `infer_cnn_bilstm_ctc_aug/` | Extension: rebuilds the test mixtures (checked byte-identical to the laptop) and transcribes them with the augmented `best.pt` | | not run yet |
+| `aol-dl-train-cnn-bilstm-ctc-aug` | `train_cnn_bilstm_ctc_aug/` | Extension: gets and audits the data (`src/kaggle_setup.py`), trains with `--augment` ([Noise-augmentation experiment](#noise-augmentation-experiment-done)) | [`ac23e65`](https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR/tree/ac23e6594bab503db7e7858e8f5b502da5d76a15) | T4, 7.8 h (50 epochs) |
+| `aol-dl-infer-cnn-bilstm-ctc-aug` | `infer_cnn_bilstm_ctc_aug/` | Extension: rebuilds the test mixtures (checked byte-identical to the laptop) and transcribes them with the augmented `best.pt` | [`c255804`](https://github.com/Maesticc/Evaluating-Noise-Robustness-in-Indonesian-ASR/tree/c2558041613b8a1c5e18d0fe1a8d20fcb79b9616) | T4, 78,365 rows, 0 failed |
 | `aol-dl-train-cnn-bilstm-ctc-specaug` | `train_cnn_bilstm_ctc_specaug/` | Extension: gets and audits the data, trains with `--specaugment` ([SpecAugment experiment](#specaugment-experiment-in-progress)) | | not run yet |
 | `aol-dl-infer-cnn-bilstm-ctc-specaug` | `infer_cnn_bilstm_ctc_specaug/` | Extension: rebuilds the test mixtures (checked byte-identical to the laptop) and transcribes them with the SpecAugment `best.pt` | | not run yet |
 
@@ -211,6 +211,9 @@ folder `output/models/custom_cnn_bilstm_ctc/` is git-ignored with the checkpoint
   added to `src.train_custom_model` after this run and exist only for new runs.
 - **Training curves** (`python -m src.plot_training`): `output/plots/training/custom_cnn_bilstm_ctc/loss.png` and
   `metrics.png`, best epoch (lowest val CER) marked.
+- **Per-epoch tables** (`python -m src.epoch_tables`): `output/training/per_epoch_full.csv` (every epoch of every
+  run in `output/training/*/history.csv`; loss, val and train-eval WER/CER in %; empty where a run did not record a
+  value) and `output/training/per_epoch_summary.csv` (epochs 1, 5, 10, ..., the last and the best, with `is_best`).
 - **Generalization gap** (`python -m src.generalization_gap`, `generalization_gap.csv`): `best.pt` scored clean on a
   fixed 2,000-utterance training subset and on the val subset: train-eval 0.18 % WER / 0.07 % CER, val 2.32 % WER /
   0.69 % CER.
@@ -225,7 +228,8 @@ no number was measured again.
   device (tied weights counted once). `checkpoint_size_mb`: file size in MB (10^6 bytes) of `best.pt` or of the
   cached weight files (`size_note` says which).
 - `training_time_h`, `training_hardware`, `training_note`: only the custom model was trained (48 epochs, 7.1 h);
-  empty for the pretrained models.
+  empty for the pretrained models. The noise-augmented model gets its own row once `output/results/test_aug/` exists
+  (training time = sum of `epoch_sec` in its `history.csv`: 50 epochs, 7.8 h).
 - `wer_clean`, `wer_0dB`, `cer_clean`, `cer_0dB`: corpus-level % on the full test set, copied from
   `summary_by_model_condition.csv`. `rtfx`, `inference_sec_total` (78,365 utterance-conditions, warm-up excluded) and
   `peak_gpu_memory_gb` come from the full-test run.
@@ -263,7 +267,7 @@ Mean latency in ms per chunk, RTF (latency / chunk duration) in brackets; below 
   median), probably because the driver moves memory to shared system RAM (not measured). Read these rows as "does not
   run in real time on a 4 GB laptop GPU". All numbers are indicative, measured once with other programs running.
 
-### Noise-augmentation experiment (in progress)
+### Noise-augmentation experiment (done)
 
 A secondary experiment: the baseline CNN-BiLSTM-CTC trained again from scratch with on-the-fly noise
 (`custom_cnn_bilstm_ctc_aug`, `src.train_custom_model --augment`). The final results are not touched: it has its own
@@ -288,10 +292,31 @@ model name, checkpoint folder (`output/models/custom_cnn_bilstm_ctc_aug/`, git-i
   noise types, not to unseen noise. If the run stops at `--max-hours` before early stopping, `best.pt` is still valid
   and `training_summary.json` has `"finished": false`.
 
+**Results** (full test set, 15,673 utterances per condition; WER/CER in %; difference = aug - baseline in percentage
+points with the paired bootstrap 95 % CI; every difference is significant, no CI includes 0):
+
+| Condition | WER baseline | WER aug | WER difference [95 % CI] | CER baseline | CER aug | CER difference [95 % CI] |
+|---|---|---|---|---|---|---|
+| Clean | 6.23 | 3.92 | -2.31 [-2.47, -2.16] | 1.84 | 1.23 | -0.61 [-0.66, -0.56] |
+| 20 dB | 17.12 | 4.37 | -12.75 [-13.07, -12.46] | 6.07 | 1.36 | -4.71 [-4.85, -4.57] |
+| 10 dB | 39.97 | 5.53 | -34.44 [-34.92, -33.93] | 19.46 | 1.78 | -17.68 [-18.00, -17.35] |
+| 5 dB | 59.38 | 7.39 | -51.99 [-52.50, -51.49] | 35.16 | 2.50 | -32.67 [-33.09, -32.22] |
+| 0 dB | 78.27 | 12.37 | -65.90 [-66.41, -65.44] | 55.28 | 4.68 | -50.60 [-51.07, -50.17] |
+
+- Not an unseen-noise test: training and test noise come from the same 6 categories, but from different recordings.
+- Clean WER also improves (6.23 to 3.92 %), so part of the gain is a regularization effect, not only noise robustness.
+- The run hit the 50-epoch cap (best epoch 49, val CER 0.43 %); it did not stop early like the baseline (48 epochs).
+- Every noise category improves at every SNR (largest: CopyMachine, Typing; smallest: ShuttingDoor). Speed is
+  unchanged (RTFx 1701 vs 1703, peak GPU memory 0.23 GB, Tesla T4).
+- Tables: `output/results/test_aug/comparison_by_condition.csv`, `comparison_by_noise_category.csv`, plus its own
+  `src.evaluate` / `src.analysis` tables; plots in `output/plots/test_aug/`; a row in `model_comparison.csv`.
+
 ```bash
 python -m src.train_custom_model --augment --out-dir output/models/custom_cnn_bilstm_ctc_aug   # Kaggle T4
 python -m src.inference --models custom_cnn_bilstm_ctc_aug --split test --tag-suffix aug        # Kaggle T4
 python -m src.compare_aug                                                                       # laptop
+python -m src.evaluate --tag test_aug                                                           # laptop
+python -m src.analysis --tag test_aug                                                           # laptop
 ```
 
 On Kaggle, both notebooks are started with `kaggle kernels push -p notebooks/kaggle/<folder> --accelerator
@@ -503,6 +528,7 @@ python -m src.plot_training
 python -m src.generalization_gap
 python -m src.model_comparison
 python -m src.latency_benchmark
+python -m src.epoch_tables                                      # per-epoch tables of every training run
 ```
 
 `src.inference` and `src.evaluate` refuse to write tag `test`, which holds the final results, unless
