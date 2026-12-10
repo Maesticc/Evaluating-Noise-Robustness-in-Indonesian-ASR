@@ -24,7 +24,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from app.models import APP_MODELS, ModelRegistry
+from app.models import APP_MODELS, ModelRegistry, TRAINED_MODELS
 from app.streaming import StreamConfig, StreamingTranscriber
 from src.data_loader import load_audio
 from src.preprocessing import normalize_text
@@ -49,9 +49,11 @@ def index():
 @app.get("/api/models")
 def models():
     ckpts = {"ctc": cfg["models"]["custom_cnn_bilstm_ctc"]["checkpoint"],
-             "ctc_aug": rt_cfg.get("ctc_aug_checkpoint", "output/models/custom_cnn_bilstm_ctc_aug/best.pt")}
+             "ctc_aug": rt_cfg.get("ctc_aug_checkpoint", "output/models/custom_cnn_bilstm_ctc_aug/best.pt"),
+             "ctc_specaug": rt_cfg.get("ctc_specaug_checkpoint", "output/models/custom_cnn_bilstm_ctc_specaug/best.pt")}
     missing = {k: None if project_path(p).exists() else f"Checkpoint belum ada: {p}" for k, p in ckpts.items()}
-    return {"models": [{"key": k, "label": v, "unavailable": missing.get(k)} for k, v in APP_MODELS.items()],
+    return {"models": [{"key": k, "label": v, "unavailable": missing.get(k), "trained": k in TRAINED_MODELS}
+                       for k, v in APP_MODELS.items()],
             "device": registry.device,
             "stream": rt_cfg.get("stream", {})}
 

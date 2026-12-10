@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 18:49
+- **Branch:** `rafif-dev`
+- **File:** `config/config.yaml`, `app/models.py`, `app/server.py`, `app/static/app.js`, `app/static/style.css`
+- **Deskripsi:** Model ketiga hasil training tim dipasang: CTC + SpecAugment (sha256 7f28d650..., epoch 49, val CER 0,25 %) di `output/models/custom_cnn_bilstm_ctc_specaug/best.pt` (tidak di-commit), path di `realtime.ctc_specaug_checkpoint`. Tiga model CNN-BiLSTM-CTC hasil training tim (baseline, noise aug, SpecAugment) ditandai warna cyan di pilihan model.
+
 ### 2026-12-10 15:44
 - **Branch:** `rafif-dev`
 - **File:** `report/shared/user_testing/gform_banner.svg`, `gform_banner.png`

@@ -141,6 +141,7 @@ realtime:                        # real-time app (python -m app.server)
   device: auto                   # auto | cuda | cpu
   sessions_dir: output/realtime_sessions
   ctc_aug_checkpoint: output/models/custom_cnn_bilstm_ctc_aug/best.pt   # same CNN-BiLSTM-CTC, trained with noise augmentation
+  ctc_specaug_checkpoint: output/models/custom_cnn_bilstm_ctc_specaug/best.pt   # same CNN-BiLSTM-CTC, trained with SpecAugment
   whisper:                       # overrides models.whisper for the app; Large-v3 is too slow to re-decode live
     checkpoint: openai/whisper-small   # Large-v3 is too slow to re-decode live on a laptop GPU
     revision: 973afd24965f72e36ca33b3055d56a652f456b4d

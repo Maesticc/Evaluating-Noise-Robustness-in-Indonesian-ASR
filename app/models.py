@@ -2,6 +2,7 @@
 
 - ctc:     the CNN-BiLSTM-CTC trained in this project (checkpoint from config models.custom_cnn_bilstm_ctc)
 - ctc_aug: the same architecture trained with noise augmentation (config realtime.ctc_aug_checkpoint)
+- ctc_specaug: the same architecture trained with SpecAugment (config realtime.ctc_specaug_checkpoint)
 - whisper:  a smaller Whisper checkpoint (config realtime.whisper), because Large-v3 is too slow
             to re-decode every update on a laptop (main model)
 - wav2vec2: the pretrained Wav2Vec2 XLSR Indonesian from the experiments (comparison)
@@ -23,6 +24,7 @@ APP_MODELS = {
     "whisper": "Whisper",
     "ctc": "CNN-BiLSTM-CTC",
     "ctc_aug": "CTC + noise aug",
+    "ctc_specaug": "CTC + SpecAugment",
     "wav2vec2": "Wav2Vec2",
 }
 
@@ -83,6 +85,10 @@ class GuardedWhisper:
                                                     f"repeats capped at {MAX_REPEATS}"}
 
 
+# the three CNN-BiLSTM-CTC checkpoints trained by the team (best epoch of each run), highlighted in the UI
+TRAINED_MODELS = {"ctc", "ctc_aug", "ctc_specaug"}
+
+
 def pick_device(setting: str = "auto") -> str:
     if setting == "auto":
         return "cuda" if torch.cuda.is_available() else "cpu"
@@ -104,9 +110,9 @@ class ModelRegistry:
     def _build(self, key: str):
         if key == "ctc":
             return CustomModel(self.cfg, self.device)
-        if key == "ctc_aug":
+        if key in ("ctc_aug", "ctc_specaug"):
             cfg = copy.deepcopy(self.cfg)
-            cfg["models"]["custom_cnn_bilstm_ctc"]["checkpoint"] = self.rt["ctc_aug_checkpoint"]
+            cfg["models"]["custom_cnn_bilstm_ctc"]["checkpoint"] = self.rt[f"{key}_checkpoint"]
             return CustomModel(cfg, self.device)
         if key == "whisper":
             cfg = copy.deepcopy(self.cfg)

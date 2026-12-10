@@ -40,7 +40,7 @@ async function loadModels() {
 }
 function renderChips() {
   $('model-chips').innerHTML = $('file-model-chips').innerHTML = state.models.map((m) =>
-    `<button class="chip ${m.key === state.model ? 'active' : ''}" data-key="${m.key}" title="${esc(m.unavailable || '')}"
+    `<button class="chip ${m.key === state.model ? 'active' : ''} ${m.trained ? 'trained' : ''}" data-key="${m.key}" title="${esc(m.unavailable || (m.trained ? 'Model CNN-BiLSTM-CTC hasil training tim (checkpoint terbaik)' : ''))}"
       ${state.recording || m.unavailable ? 'disabled' : ''}>${esc(m.label)}${m.unavailable ? ' · belum tersedia' : ''}</button>`).join('');
 }
 ['model-chips', 'file-model-chips'].forEach((id) => $(id).addEventListener('click', (e) => {

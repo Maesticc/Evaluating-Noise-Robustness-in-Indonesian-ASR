@@ -143,6 +143,11 @@ body.still .motion-toggle .dot { background: #6b6f66; box-shadow: none; }
 .chip:hover { background: #fff; }
 .chip.active, .chip.dark { background: var(--dark); color: #fff; box-shadow: none; }
 .chip.ghost { background: transparent; }
+/* models trained by the team: cyan */
+.chip.trained { box-shadow: inset 0 0 0 1.5px #22c7e0; color: #0b6b7a; background: #e3f8fb; }
+.chip.trained::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #22c7e0; }
+.chip.trained.active { background: #0fb5d0; color: #fff; box-shadow: none; }
+.chip.trained.active::before { background: #fff; }
 .chip:disabled { opacity: .5; cursor: not-allowed; }
 .device-tag { font-size: calc(12px * var(--fs)); color: var(--muted); }
 
