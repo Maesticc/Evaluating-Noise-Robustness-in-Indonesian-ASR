@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 11:15
+- **Branch:** `rafif-dev`
+- **File:** `config/config.yaml`, `app/models.py`, `app/server.py`
+- **Deskripsi:** Checkpoint CNN-BiLSTM-CTC dari tim dipasang secara lokal (tidak di-commit): baseline (sha256 4222c1ba...) di `output/models/custom_cnn_bilstm_ctc/best.pt` dan noise-aug (ac150a69...) di `output/models/custom_cnn_bilstm_ctc_aug/best.pt`. Model `ctc_aug` (CTC + noise aug) ditambahkan ke aplikasi sebagai pilihan keempat; path diatur di `realtime.ctc_aug_checkpoint`.
+
 ### 2026-12-10 02:05
 - **Branch:** `rafif-dev`
 - **File:** `app/static/style.css`

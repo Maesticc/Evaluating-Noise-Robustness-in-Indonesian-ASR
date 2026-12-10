@@ -1,6 +1,7 @@
 """Local ASR models for the real-time app. Reuses the loaders from src/model_loader.py.
 
 - ctc:     the CNN-BiLSTM-CTC trained in this project (checkpoint from config models.custom_cnn_bilstm_ctc)
+- ctc_aug: the same architecture trained with noise augmentation (config realtime.ctc_aug_checkpoint)
 - whisper:  a smaller Whisper checkpoint (config realtime.whisper), because Large-v3 is too slow
             to re-decode every update on a laptop (main model)
 - wav2vec2: the pretrained Wav2Vec2 XLSR Indonesian from the experiments (comparison)
@@ -20,6 +21,7 @@ from src.model_loader import CustomModel, Wav2Vec2Model, WhisperModel
 APP_MODELS = {
     "whisper": "Whisper",
     "ctc": "CNN-BiLSTM-CTC",
+    "ctc_aug": "CTC + noise aug",
     "wav2vec2": "Wav2Vec2",
 }
 
@@ -45,6 +47,10 @@ class ModelRegistry:
     def _build(self, key: str):
         if key == "ctc":
             return CustomModel(self.cfg, self.device)
+        if key == "ctc_aug":
+            cfg = copy.deepcopy(self.cfg)
+            cfg["models"]["custom_cnn_bilstm_ctc"]["checkpoint"] = self.rt["ctc_aug_checkpoint"]
+            return CustomModel(cfg, self.device)
         if key == "whisper":
             cfg = copy.deepcopy(self.cfg)
             wcfg = cfg["models"]["whisper"]
