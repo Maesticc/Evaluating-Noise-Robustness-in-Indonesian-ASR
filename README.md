@@ -191,6 +191,8 @@ python -m app.server --preload ctc   # load a model before the first session
 - For user testing, set the participant ID (`P01` ...) and task next to the model buttons; they are added to the session file name and content. Protocol and reading texts: `report/shared/user_testing/`.
 - Whisper needs a GPU for real-time use (CPU, whisper-small: RTF about 1.5). Install the CUDA build of PyTorch.
 
+**Share a public link (optional).** `.\app\share.ps1` starts the app and opens a temporary HTTPS link through a Cloudflare quick tunnel (needs `cloudflared`: `winget install Cloudflare.cloudflared`), so users can open it on their own device while the laptop runs it. The link changes on every run and stops when the script is stopped; sessions are still saved on the laptop. Share it only with participants.
+
 ## Repository structure
 
 ```

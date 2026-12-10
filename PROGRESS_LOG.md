@@ -13,6 +13,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 
 ---
 
+### 2026-12-10 11:28
+- **Branch:** `rafif-dev`
+- **File:** `app/share.ps1`, `README.md`, `.gitignore`, `deploy/huggingface/` (dihapus)
+- **Deskripsi:** Link publik via Cloudflare quick tunnel: `.\app\share.ps1` menjalankan server dan membuka link HTTPS sementara (diuji: API dan WebSocket streaming lewat link publik berhasil). File deploy Hugging Face dihapus karena Docker Space kini berbayar dan CPU gratis tidak tersedia.
+
 ### 2026-12-10 11:24
 - **Branch:** `rafif-dev`
 - **File:** `deploy/huggingface/` (Dockerfile, requirements-space.txt, SPACE_README.md, build_space.ps1), `.gitignore`
