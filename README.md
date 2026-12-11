@@ -12,8 +12,6 @@ into text while you speak.
 - **For whom:** students who want to follow a lecture as live text.
 - **What we did:** built our own speech-to-text model, compared it with two ready-made models, and made a live app.
 
-Made for the Deep Learning (COMP6826001) and Speech Recognition (COMP6822001) courses.
-
 ## Features
 
 - Trains our own speech-to-text model in three versions.
