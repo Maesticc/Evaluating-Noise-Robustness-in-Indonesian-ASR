@@ -164,4 +164,3 @@ the noise is as loud as the voice.
 - Test with new sentences and more speakers, including women.
 - Record real noise in real classrooms.
 - Train the ready-made models further on Indonesian noisy speech.
-- Make the app work well without a graphics card.
