@@ -40,6 +40,11 @@ Dataset → Add noise → Train our model → Test all models → Compare result
 Our model is small (4.4 million settings). It reads a picture of the sound (a spectrogram), finds patterns in it and
 writes out the letters it hears.
 
+- **Noise augmentation:** the model trains on speech mixed with noise, so it copes better with noise.
+- **SpecAugment:** small parts of the sound picture are hidden during training. The model gets very accurate in
+  quiet rooms, but not better in noise.
+- **Inference:** using a finished model to turn speech into text, without learning anything new.
+
 Training and testing ran on [Kaggle](https://www.kaggle.com) with a free Tesla T4 graphics card. The notebooks are
 in `notebooks/kaggle/`.
 
