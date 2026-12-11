@@ -137,6 +137,7 @@ the noise is as loud as the voice.
 - **Speech:** [Indonesian-ASR-11-Class-Dataset](https://huggingface.co/datasets/Atika88/Indonesian-ASR-11-Class-Dataset)
   (CC BY 4.0: credit it when you reuse it, DOI [10.57967/hf/10345](https://doi.org/10.57967/hf/10345)). 104,500 recordings of 213 Indonesian
   sentences read aloud. Speakers are split into training (28), checking (6) and test (3), with no overlap.
+  Almost all recordings are real people; only 132 (0.1 %) come from computer-generated voices.
 - **Noise:** six everyday sounds from [MS-SNSD](https://github.com/microsoft/MS-SNSD): air conditioner, copy
   machine, eating, door closing, typing and vacuum cleaner.
 
@@ -147,7 +148,8 @@ the noise is as loud as the voice.
 - **Whisper needs a GPU** to keep up with live speech.
 - **Background noise is fine**, but very loud noise (as loud as your voice) causes more mistakes. Speak at a normal
   distance from the microphone.
-- **Privacy:** everything runs on your own computer; nothing is sent online. Sessions (and recordings, if
+- **Privacy:** speech is turned into text on your own computer, not by an online service. With a share link,
+  the audio travels through Cloudflare to your computer. Sessions (and recordings, if
   **Simpan audio** is ticked) are saved in `output/realtime_sessions/`. Record other people only with their
   permission. Anyone with the share link can use the app while it runs.
 
