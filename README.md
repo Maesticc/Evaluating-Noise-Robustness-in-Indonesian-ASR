@@ -145,7 +145,8 @@ the noise is as loud as the voice.
 - **Our model only knows 213 sentences.** It fails on new sentences. Use Whisper for normal speech.
 - **First start is slow:** Whisper and Wav2Vec2 download once (about 1 GB each, needs internet).
 - **Whisper needs a GPU** to keep up with live speech.
-- **Use a quiet room** and speak at a normal distance from the microphone.
+- **Background noise is fine**, but very loud noise (as loud as your voice) causes more mistakes. Speak at a normal
+  distance from the microphone.
 - **Privacy:** everything runs on your own computer; nothing is sent online. Sessions (and recordings, if
   **Simpan audio** is ticked) are saved in `output/realtime_sessions/`. Record other people only with their
   permission. Anyone with the share link can use the app while it runs.
