@@ -8,7 +8,9 @@ precision from the config (Whisper float16 on CUDA, the others float32).
 None of the models streams: every chunk is transcribed on its own. Whisper pads every input to 30 s.
 
 Usage:
-    python -m src.latency_benchmark [--devices cuda cpu] [--models ...] [--n-chunks 20]
+    python -m src.latency_benchmark [--devices cuda cpu] [--models ...] [--n-chunks 20] [--out DIR]
+    python -m src.latency_benchmark --devices cuda --models custom_cnn_bilstm_ctc custom_cnn_bilstm_ctc_aug \
+        custom_cnn_bilstm_ctc_specaug --out output/results/latency_extension
 """
 
 from __future__ import annotations
@@ -24,7 +26,7 @@ import pandas as pd
 import torch
 
 from src.data_loader import eligible_speech
-from src.model_loader import MODEL_NAMES, load_model
+from src.model_loader import ALL_MODEL_NAMES, MODEL_NAMES, load_model
 from src.noise_mixing import load_speech
 from src.utils import ensure_dir, environment_info, get_logger, load_config, project_path, save_json, stable_seed
 
@@ -135,7 +137,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", default=None)
     parser.add_argument("--devices", nargs="+", default=None, help="Default: cuda (if available) and cpu")
-    parser.add_argument("--models", nargs="+", default=list(MODEL_NAMES), choices=MODEL_NAMES)
+    parser.add_argument("--models", nargs="+", default=list(MODEL_NAMES), choices=ALL_MODEL_NAMES)
     parser.add_argument("--n-chunks", type=int, default=N_CHUNKS)
     parser.add_argument("--out", default=DEFAULT_OUT)
     args = parser.parse_args()
