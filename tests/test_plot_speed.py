@@ -1,7 +1,17 @@
 import pandas as pd
 import pytest
 
-from src.plot_speed import load_all_rtfx, load_latency, load_test_rtfx
+from src.plot_speed import load_all_rtfx, load_latency, load_test_rtfx, zoom_models
+
+
+def test_zoom_models_drops_the_far_larger_values():
+    models = ["base", "aug", "spec", "w2v", "whisper"]
+    assert zoom_models(models, [34.2, 37.3, 30.3, 74.8, 8025.3]) == ["base", "aug", "spec", "w2v"]
+    assert zoom_models(models, [1703.1, 1701.3, 1667.6, 86.5, 17.8]) == ["w2v", "whisper"]
+
+
+def test_zoom_models_empty_when_values_are_close():
+    assert zoom_models(["a", "b", "c"], [30.0, 37.0, 74.0]) == []
 
 
 def latency_csv(tmp_path, models, chunk=2, device="cuda"):
