@@ -135,15 +135,15 @@ the noise is as loud as the voice.
 ## Dataset
 
 - **Speech:** [Indonesian-ASR-11-Class-Dataset](https://huggingface.co/datasets/Atika88/Indonesian-ASR-11-Class-Dataset)
-  (CC BY 4.0: credit it when you reuse it, DOI [10.57967/hf/10345](https://doi.org/10.57967/hf/10345)). 104,500 recordings of 213 Indonesian
-  sentences read aloud. We use 104,325 recordings from 20 real speakers: 14 for training, 3 for checking and 3 for
+  (CC BY 4.0: credit it when you reuse it, DOI [10.57967/hf/10345](https://doi.org/10.57967/hf/10345)). 104,500 recordings: 20 speakers each read
+  209 Indonesian sentences 25 times (20 × 209 × 25). We use 104,325 recordings from 20 real speakers: 14 for training, 3 for checking and 3 for
   the test, with no overlap. Computer-generated voices (132 recordings) and 43 recordings with audio problems were left out.
 - **Noise:** six everyday sounds from [MS-SNSD](https://github.com/microsoft/MS-SNSD): air conditioner, copy
   machine, eating, door closing, typing and vacuum cleaner.
 
 ## Things to know before using it
 
-- **Our model only knows 213 sentences.** It fails on new sentences. Use Whisper for normal speech.
+- **Our model only knows 209 sentences.** It fails on new sentences. Use Whisper for normal speech.
 - **First start is slow:** Whisper and Wav2Vec2 download once (about 1 GB each, needs internet).
 - **Whisper needs a GPU** to keep up with live speech.
 - **Background noise is fine**, but very loud noise (as loud as your voice) causes more mistakes. Speak at a normal
@@ -155,7 +155,7 @@ the noise is as loud as the voice.
 
 ## Limitations
 
-- The test uses the same 213 sentences as training, only read by different people. So our model scores well in the
+- The test uses the same 209 sentences as training, only read by different people. So our model scores well in the
   test but fails on new sentences.
 - Only three test speakers, all men.
 - Noise was added by computer, not recorded in real rooms. Only six kinds of noise.
