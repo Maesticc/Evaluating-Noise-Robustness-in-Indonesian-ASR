@@ -93,9 +93,21 @@ def load_all_latency(sources: list[tuple[str, str]] = LATENCY_SOURCES) -> pd.Dat
     return out
 
 
-def linear_bars(models: list[str], values: list[float], fmt: str, ylabel: str, title: str):
-    """Bar chart on a linear axis (bar height is proportional to the value), value written above each bar."""
-    fig, ax = plt.subplots(figsize=(8, 4.8))
+ZOOM_RATIO = 5  # the zoom panel drops the values that are more than 5x the next smaller value
+
+
+def zoom_models(models: list[str], values: list[float], ratio: float = ZOOM_RATIO) -> list[str]:
+    """Models on the small side of the biggest jump between sorted values (empty if no jump exceeds `ratio`)."""
+    ordered = sorted(values)
+    jumps = [(b / a, a) for a, b in zip(ordered, ordered[1:]) if a > 0]
+    if not jumps or max(jumps)[0] <= ratio:
+        return []
+    limit = max(jumps)[1]
+    return [m for m, v in zip(models, values) if v <= limit]
+
+
+def bar_panel(ax, models: list[str], values: list[float], fmt: str, ylabel: str, title: str):
+    """Bars on a linear axis (bar height is proportional to the value), value written above each bar."""
     x = range(len(values))
     ax.bar(x, values, 0.7, color=[model_color(m) for m in models])
     for i, v in zip(x, values):
@@ -107,6 +119,21 @@ def linear_bars(models: list[str], values: list[float], fmt: str, ylabel: str, t
     ax.grid(axis="y", color=GRID)
     ax.set_axisbelow(True)
     ax.set_ylim(0, max(values) * 1.12)  # room for the value labels above the tallest bar
+
+
+def linear_bars(models: list[str], values: list[float], fmt: str, ylabel: str, title: str):
+    """Left: all models on one linear axis. Right: the same values without the far larger ones, so the small
+    bars are readable. Both panels are linear and start at 0; nothing is cut."""
+    zoom = zoom_models(models, values)
+    if not zoom:
+        fig, ax = plt.subplots(figsize=(8, 4.8))
+        bar_panel(ax, models, values, fmt, ylabel, title)
+    else:
+        fig, (left, right) = plt.subplots(1, 2, figsize=(13, 5), gridspec_kw={"width_ratios": [len(models),
+                                                                                          max(len(zoom), 2.5)]})
+        bar_panel(left, models, values, fmt, ylabel, "All models")
+        bar_panel(right, zoom, [v for m, v in zip(models, values) if m in zoom], fmt, ylabel, "")
+        fig.suptitle(title)
     fig.tight_layout()
     return fig
 
