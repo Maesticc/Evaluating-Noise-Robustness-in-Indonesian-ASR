@@ -23,6 +23,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 - **File:** `app/static/app.js`, `app/static/index.html`, `app/static/style.css`
 - **Deskripsi:** Iterasi dari masukan user testing. (1) Masukan P02: Riwayat punya kotak centang per sesi, tombol "Hapus terpilih (n)", dan "Download terpilih (n)" untuk ZIP sesi yang dicentang. (2) Masukan P04: hasil evaluasi WER/CER disimpan ke Riwayat (menempel ke sesinya, atau sebagai entri "Evaluasi" sendiri), dengan badge WER di daftar serta WER/CER, S/D/I dan naskah referensi di detail; upload rekaman di tab Evaluasi kini juga masuk Riwayat. Perbaikan: atribut `hidden` selalu menyembunyikan elemen (sebelumnya kalah oleh gaya tombol). Dicek di browser (Edge headless): centang 2 dari 3 sesi lalu hapus, simpan evaluasi lalu buka di Riwayat. 103 tes lulus.
 
+### 2026-12-14 13:01
+- **Branch:** `rafif-dev`
+- **File:** -
+- **Deskripsi:** Keputusan: kerja SR (PROGRESS_LOG, hasil user testing, fitur Riwayat terbaru, filter halusinasi) tetap di `rafif-dev`; belum digabung dengan `dev_darren` dan tidak ada PR baru, karena `dev_darren` (fokus DL) menghapus dokumen kuliah dari repo. Rencana berikutnya: draft laporan SR Bab 1-8, AI Usage Log dan Declaration, opsional uji teknis kalimat dataset vs kalimat baru, opsional PR khusus kode `app/` bila tim butuh.
+
 ### 2026-12-10 20:15
 - **Branch:** `rafif-dev`
 - **File:** -
