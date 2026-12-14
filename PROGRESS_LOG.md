@@ -18,6 +18,11 @@ Catatan perubahan pada branch `rafif-dev`. Entri terbaru di atas.
 - **File:** `report/shared/user_testing/results/` (`session_selection.csv`, `build_results.py`, `per_task.csv`, `summary_by_task.csv`, `summary_by_participant.csv`, `errors.csv`, `questionnaire.csv`, `results.md`), `app/models.py`
 - **Deskripsi:** Hasil user testing (5 peserta, Whisper, 13 Des) dan kuesioner (14 Des). Label task di app sering tidak diganti, jadi tiap take dicocokkan ke naskahnya berdasarkan isi; untuk task yang diulang dipakai take terakhir (daftar di `session_selection.csv`). Hasil: WER/CER T1 (tenang) 14,2/7,1 %, T2 (bising) 28,2/13,9 %, T3 (bebas) 29,5/15,3 %, total 24,2/12,3 %; latency awal 1531 ms, update 901 ms, final 2020 ms, RTF 0,19. Kuesioner (1-5): kemudahan 4,4, kecepatan 4,6, kualitas 4,2, kepuasan 4,6; mau memakai: Ya 1, Mungkin 3, Tidak 1. Hanya ID peserta (tanpa nama, tanpa timestamp, tanpa audio). Filter halusinasi Whisper juga menangkap varian "Terima kasih kerena menonton" (muncul di sesi P02).
 
+### 2026-12-14 12:22
+- **Branch:** `rafif-dev`
+- **File:** `app/static/app.js`, `app/static/index.html`, `app/static/style.css`
+- **Deskripsi:** Iterasi dari masukan user testing. (1) Masukan P02: Riwayat punya kotak centang per sesi, tombol "Hapus terpilih (n)", dan "Download terpilih (n)" untuk ZIP sesi yang dicentang. (2) Masukan P04: hasil evaluasi WER/CER disimpan ke Riwayat (menempel ke sesinya, atau sebagai entri "Evaluasi" sendiri), dengan badge WER di daftar serta WER/CER, S/D/I dan naskah referensi di detail; upload rekaman di tab Evaluasi kini juga masuk Riwayat. Perbaikan: atribut `hidden` selalu menyembunyikan elemen (sebelumnya kalah oleh gaya tombol). Dicek di browser (Edge headless): centang 2 dari 3 sesi lalu hapus, simpan evaluasi lalu buka di Riwayat. 103 tes lulus.
+
 ### 2026-12-10 20:15
 - **Branch:** `rafif-dev`
 - **File:** -
