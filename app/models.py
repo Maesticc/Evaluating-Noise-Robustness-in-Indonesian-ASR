@@ -71,7 +71,7 @@ def collapse_repeats(text: str, max_repeats: int = MAX_REPEATS, max_n: int = 4) 
 # outro. These phrases are removed wherever they appear; a bare "terima kasih" is removed only when the segment is
 # too short or too quiet to hold the words (a spoken "terima kasih" takes ~0.6 s and is clearly above -35 dBFS).
 OUTRO_PHRASES = re.compile(
-    r"\b(terima kasih (sudah|telah|karena|atas) (menonton|menyaksikan|mendengarkan)[^.!?]*"
+    r"\b(terima kasih (sudah|telah|karena|kerena|krn|atas) (menonton|menyaksikan|mendengarkan)[^.!?]*"
     r"|jangan lupa (like|subscribe|share)[^.!?]*|sampai jumpa (di|pada) (video|episode)[^.!?]*"
     r"|(subtitle|subtitles|teks|terjemahan) (oleh|by)[^.!?]*|thanks? (for|you for) watching[^.!?]*)[.!?]*",
     re.IGNORECASE)
