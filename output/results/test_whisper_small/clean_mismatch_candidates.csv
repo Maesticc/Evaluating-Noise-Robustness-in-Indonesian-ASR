@@ -1,0 +1,348 @@
+utt_id,clean_cer_whisper_small,reference
+Clarification_M4_M4_Clarification_take19_06,37.735849056603776,Bisakah kamu memperjelas apa yang dimaksud dengan itu?
+Clarification_M8_M8_Clarification_take07_06,37.735849056603776,Bisakah kamu memperjelas apa yang dimaksud dengan itu?
+Clarification_M8_M8_Clarification_take12_06,30.18867924528302,Bisakah kamu memperjelas apa yang dimaksud dengan itu?
+Clarification_M8_M8_Clarification_take13_16,37.254901960784316,Apakah kamu yakin ruangan ini sudah bebas dari debu?
+Clarification_M8_M8_Clarification_take14_16,66.66666666666666,Apakah kamu yakin ruangan ini sudah bebas dari debu?
+Clarification_M8_M8_Clarification_take21_16,39.21568627450981,Apakah kamu yakin ruangan ini sudah bebas dari debu?
+Clarification_M8_M8_Clarification_take25_03,51.470588235294116,Apakah kamu dapat menjelaskan hasil yang telah kamu capai sejauh ini?
+Conditional_M8_M8_Conditional_take16_12,64.1025641025641,"Jika masyarakat mengurangi penggunaan plastik, sampah di jalanan bisa berkurang."
+Conditional_M8_M8_Conditional_take17_13,32.25806451612903,"Jika kita menjaga kebersihan lingkungan, udara akan lebih segar."
+Conditional_M8_M8_Conditional_take21_05,31.03448275862069,"Jika mereka setuju, kita bisa mulai proyek ini minggu depan."
+Conditional_M8_M8_Conditional_take25_01,38.88888888888889,"Jika saya pergi ke kampus indralaya sore ini, apakah bis kampus masih ada?"
+Confirmation_M12_M12_Confirmation_take04_16,31.25,Bisakah kamu memastikan bahwa CCTV kantor berjalan dengan normal?
+Confirmation_M4_M4_Confirmation_take01_16,31.25,Bisakah kamu memastikan bahwa CCTV kantor berjalan dengan normal?
+Confirmation_M4_M4_Confirmation_take19_06,42.64705882352941,Apakah kamu sudah mengupdate sistem e-Government dengan data terbaru?
+Confirmation_M4_M4_Confirmation_take20_18,45.97701149425287,Apakah kamu sudah memproses data KTP elektronik warga Palembang yang mendaftar hari ini?
+Confirmation_M4_M4_Confirmation_take21_11,52.38095238095239,Apakah kamu sudah memeriksa apakah makanan sudah siap disajikan?
+Confirmation_M4_M4_Confirmation_take22_16,31.25,Bisakah kamu memastikan bahwa CCTV kantor berjalan dengan normal?
+Confirmation_M8_M8_Confirmation_take02_02,55.072463768115945,Tolong pastikan apakah instruksi yang saya berikan sudah dilaksanakan
+Confirmation_M8_M8_Confirmation_take07_16,50.0,Bisakah kamu memastikan bahwa CCTV kantor berjalan dengan normal?
+Confirmation_M8_M8_Confirmation_take12_16,37.5,Bisakah kamu memastikan bahwa CCTV kantor berjalan dengan normal?
+Confirmation_M8_M8_Confirmation_take13_04,30.0,Tolong pastikan apakah jadwal saya tidak bentrok dengan seminar yang akan datang.
+Confirmation_M8_M8_Confirmation_take13_15,37.5,Apakah kamu sudah mengunggah informasi pelayanan publik ke website resmi?
+Confirmation_M8_M8_Confirmation_take17_06,44.11764705882353,Apakah kamu sudah mengupdate sistem e-Government dengan data terbaru?
+Confirmation_M8_M8_Confirmation_take21_05,45.0,Apakah kamu sudah memperbarui jadwal kuliah saya sesuai dengan perubahan terbaru?
+Confirmation_M8_M8_Confirmation_take21_11,44.44444444444444,Apakah kamu sudah memeriksa apakah makanan sudah siap disajikan?
+Confirmation_M8_M8_Confirmation_take24_01,169.7674418604651,Apakah data yang saya unggah sudah diterima?
+Confirmation_M8_M8_Confirmation_take24_08,33.33333333333333,"Apakah kamu sudah memeriksa apakah semua dokumen yang diperlukan sudah saya serahkan?"""
+Declarative_M4_M4_Declarative_take05_09,34.78260869565217,Saya yakin usaha tidak akan mengkhianati hasil.
+Declarative_M8_M8_Declarative_take02_03,128.0701754385965,Dosen pembimbing memberikan banyak masukan yang membangun.
+Declarative_M8_M8_Declarative_take03_16,49.09090909090909,Saya aktif mengikuti organisasi kemahasiswaan di kampus
+Declarative_M8_M8_Declarative_take05_16,34.54545454545455,Saya aktif mengikuti organisasi kemahasiswaan di kampus
+Declarative_M8_M8_Declarative_take06_16,61.81818181818181,Saya aktif mengikuti organisasi kemahasiswaan di kampus
+Declarative_M8_M8_Declarative_take08_16,65.45454545454545,Saya aktif mengikuti organisasi kemahasiswaan di kampus
+Declarative_M8_M8_Declarative_take09_16,45.45454545454545,Saya aktif mengikuti organisasi kemahasiswaan di kampus
+Declarative_M8_M8_Declarative_take10_16,47.27272727272727,Saya aktif mengikuti organisasi kemahasiswaan di kampus
+Declarative_M8_M8_Declarative_take10_18,37.5,Transportasi LRT sangat membantu mobilitas warga
+Declarative_M8_M8_Declarative_take12_16,40.0,Saya aktif mengikuti organisasi kemahasiswaan di kampus
+Declarative_M8_M8_Declarative_take13_11,35.294117647058826,Ujian akhir semester akan dilaksanakan minggu depan
+Declarative_M8_M8_Declarative_take13_16,41.81818181818181,Saya aktif mengikuti organisasi kemahasiswaan di kampus
+Declarative_M8_M8_Declarative_take13_18,52.083333333333336,Transportasi LRT sangat membantu mobilitas warga
+Declarative_M8_M8_Declarative_take14_10,31.03448275862069,Saya percaya bahwa belajar adalah investasi jangka panjang
+Declarative_M8_M8_Declarative_take14_16,32.72727272727273,Saya aktif mengikuti organisasi kemahasiswaan di kampus
+Declarative_M8_M8_Declarative_take15_09,30.434782608695656,Saya yakin usaha tidak akan mengkhianati hasil.
+Declarative_M8_M8_Declarative_take16_09,32.608695652173914,Saya yakin usaha tidak akan mengkhianati hasil.
+Declarative_M8_M8_Declarative_take16_10,48.275862068965516,Saya percaya bahwa belajar adalah investasi jangka panjang
+Declarative_M8_M8_Declarative_take16_16,40.0,Saya aktif mengikuti organisasi kemahasiswaan di kampus
+Declarative_M8_M8_Declarative_take17_09,58.69565217391305,Saya yakin usaha tidak akan mengkhianati hasil.
+Declarative_M8_M8_Declarative_take17_11,41.17647058823529,Ujian akhir semester akan dilaksanakan minggu depan
+Declarative_M8_M8_Declarative_take17_16,41.81818181818181,Saya aktif mengikuti organisasi kemahasiswaan di kampus
+Declarative_M8_M8_Declarative_take19_11,35.294117647058826,Ujian akhir semester akan dilaksanakan minggu depan
+Declarative_M8_M8_Declarative_take19_19,31.506849315068493,Saya ingin berkontribusi untuk kemajuan kota Palembang melalui pendidikan
+Declarative_M8_M8_Declarative_take20_04,35.9375,Lingkungan akademik yang positif sangat mendukung proses belajar
+Declarative_M8_M8_Declarative_take20_18,37.5,Transportasi LRT sangat membantu mobilitas warga
+Declarative_M8_M8_Declarative_take21_10,43.103448275862064,Saya percaya bahwa belajar adalah investasi jangka panjang
+Declarative_M8_M8_Declarative_take21_11,35.294117647058826,Ujian akhir semester akan dilaksanakan minggu depan
+Declarative_M8_M8_Declarative_take21_16,74.54545454545455,Saya aktif mengikuti organisasi kemahasiswaan di kampus
+Declarative_M8_M8_Declarative_take22_16,52.72727272727272,Saya aktif mengikuti organisasi kemahasiswaan di kampus
+Declarative_M8_M8_Declarative_take23_09,41.30434782608695,Saya yakin usaha tidak akan mengkhianati hasil.
+Declarative_M8_M8_Declarative_take23_16,32.72727272727273,Saya aktif mengikuti organisasi kemahasiswaan di kampus
+Declarative_M8_M8_Declarative_take24_02,35.2112676056338,Kami sedang mengerjakan tugas kelompok untuk mata kuliah Sistem Kontrol.
+Declarative_M8_M8_Declarative_take24_07,46.42857142857143,Semua makhluk hidup membutuhkan air untuk bertahan hidup
+Declarative_M8_M8_Declarative_take24_12,32.467532467532465,Universitas Sriwijaya adalah salah satu perguruan tinggi ternama di Palembang.
+Declarative_M8_M8_Declarative_take24_15,36.36363636363637,Perpustakaan kampus menyediakan banyak referensi ilmiah
+Declarative_M8_M8_Declarative_take24_16,70.9090909090909,Saya aktif mengikuti organisasi kemahasiswaan di kampus
+Declarative_M8_M8_Declarative_take24_18,39.58333333333333,Transportasi LRT sangat membantu mobilitas warga
+Declarative_M8_M8_Declarative_take25_16,47.27272727272727,Saya aktif mengikuti organisasi kemahasiswaan di kampus
+Exclamatory_M12_M12_Exclamatory_take02_08,30.23255813953488,"Syukurlah, semua tugas akhirnya selesai juga!"
+Exclamatory_M4_M4_Exclamatory_take03_15,32.6530612244898,"Luar biasa, hasil penelitian ini sangat bermanfaat!"
+Exclamatory_M4_M4_Exclamatory_take04_19,33.84615384615385,"Ya ampun, masih banyak mahasiswa yang belum paham konsep dasar ini!"
+Exclamatory_M4_M4_Exclamatory_take07_16,30.76923076923077,"Wah, ternyata belajar bisa seseru ini ya!"
+Exclamatory_M4_M4_Exclamatory_take21_06,32.0,"Wahai generasi muda, tuntutlah ilmu setinggi langit!"
+Exclamatory_M4_M4_Exclamatory_take23_06,34.0,"Wahai generasi muda, tuntutlah ilmu setinggi langit!"
+Exclamatory_M4_M4_Exclamatory_take25_13,57.14285714285714,"Ih, lucunya kucing itu!"
+Exclamatory_M8_M8_Exclamatory_take01_13,52.38095238095239,"Ih, lucunya kucing itu!"
+Exclamatory_M8_M8_Exclamatory_take02_04,42.857142857142854,"Gawat, laptopku mati mendadak!"
+Exclamatory_M8_M8_Exclamatory_take03_08,32.55813953488372,"Syukurlah, semua tugas akhirnya selesai juga!"
+Exclamatory_M8_M8_Exclamatory_take03_13,33.33333333333333,"Ih, lucunya kucing itu!"
+Exclamatory_M8_M8_Exclamatory_take04_13,42.857142857142854,"Ih, lucunya kucing itu!"
+Exclamatory_M8_M8_Exclamatory_take07_06,30.0,"Wahai generasi muda, tuntutlah ilmu setinggi langit!"
+Exclamatory_M8_M8_Exclamatory_take08_06,34.0,"Wahai generasi muda, tuntutlah ilmu setinggi langit!"
+Exclamatory_M8_M8_Exclamatory_take08_13,38.095238095238095,"Ih, lucunya kucing itu!"
+Exclamatory_M8_M8_Exclamatory_take09_06,30.0,"Wahai generasi muda, tuntutlah ilmu setinggi langit!"
+Exclamatory_M8_M8_Exclamatory_take10_06,30.0,"Wahai generasi muda, tuntutlah ilmu setinggi langit!"
+Exclamatory_M8_M8_Exclamatory_take13_01,40.625,"Wah, luar biasa kamu hebat sekali!"
+Exclamatory_M8_M8_Exclamatory_take13_08,79.06976744186046,"Syukurlah, semua tugas akhirnya selesai juga!"
+Exclamatory_M8_M8_Exclamatory_take15_04,32.142857142857146,"Gawat, laptopku mati mendadak!"
+Exclamatory_M8_M8_Exclamatory_take15_06,30.0,"Wahai generasi muda, tuntutlah ilmu setinggi langit!"
+Exclamatory_M8_M8_Exclamatory_take15_10,39.21568627450981,"Ayo, kita ciptakan suasana belajar yang menyenangkan!"
+Exclamatory_M8_M8_Exclamatory_take15_16,30.76923076923077,"Wah, ternyata belajar bisa seseru ini ya!"
+Exclamatory_M8_M8_Exclamatory_take16_01,40.625,"Wah, luar biasa kamu hebat sekali!"
+Exclamatory_M8_M8_Exclamatory_take16_13,42.857142857142854,"Ih, lucunya kucing itu!"
+Exclamatory_M8_M8_Exclamatory_take17_02,32.0,"Hebat, kamu berhasil lulus dengan predikat cumlaude!"
+Exclamatory_M8_M8_Exclamatory_take19_01,34.375,"Wah, luar biasa kamu hebat sekali!"
+Exclamatory_M8_M8_Exclamatory_take19_02,40.0,"Hebat, kamu berhasil lulus dengan predikat cumlaude!"
+Exclamatory_M8_M8_Exclamatory_take19_13,47.61904761904761,"Ih, lucunya kucing itu!"
+Exclamatory_M8_M8_Exclamatory_take19_15,40.816326530612244,"Luar biasa, hasil penelitian ini sangat bermanfaat!"
+Exclamatory_M8_M8_Exclamatory_take23_15,32.6530612244898,"Luar biasa, hasil penelitian ini sangat bermanfaat!"
+Exclamatory_M8_M8_Exclamatory_take23_18,36.666666666666664,"Selamat, kalian berhasil memenangkan kompetisi antar fakultas!"
+Exclamatory_M8_M8_Exclamatory_take24_14,30.555555555555557,"Astaga, jalanan macet banget hari ini!"
+Exclamatory_M8_M8_Exclamatory_take24_15,36.734693877551024,"Luar biasa, hasil penelitian ini sangat bermanfaat!"
+Exclamatory_M8_M8_Exclamatory_take24_16,56.41025641025641,"Wah, ternyata belajar bisa seseru ini ya!"
+Exclamatory_M8_M8_Exclamatory_take24_18,36.666666666666664,"Selamat, kalian berhasil memenangkan kompetisi antar fakultas!"
+Exclamatory_M8_M8_Exclamatory_take24_19,32.30769230769231,"Ya ampun, masih banyak mahasiswa yang belum paham konsep dasar ini!"
+Exclamatory_M8_M8_Exclamatory_take25_04,42.857142857142854,"Gawat, laptopku mati mendadak!"
+Exclamatory_M8_M8_Exclamatory_take25_05,32.5,"Wow, presentasi kelompokmu sangat memukau!"
+Exclamatory_M8_M8_Exclamatory_take25_15,63.26530612244898,"Luar biasa, hasil penelitian ini sangat bermanfaat!"
+Exclamatory_M8_M8_Exclamatory_take25_16,46.15384615384615,"Wah, ternyata belajar bisa seseru ini ya!"
+Imperative_M12_M12_Imperative_take06_07,36.84210526315789,Ambilkan spidol itu
+Imperative_M12_M12_Imperative_take11_07,36.84210526315789,Ambilkan spidol itu
+Imperative_M12_M12_Imperative_take14_07,36.84210526315789,Ambilkan spidol itu
+Imperative_M12_M12_Imperative_take17_05,31.25,Antarkan spidol ini ke pak rendy
+Imperative_M12_M12_Imperative_take23_07,36.84210526315789,Ambilkan spidol itu
+Imperative_M4_M4_Imperative_take03_07,31.57894736842105,Ambilkan spidol itu
+Imperative_M4_M4_Imperative_take03_16,41.17647058823529,Antarkan spidol ini ke pak firdaus
+Imperative_M4_M4_Imperative_take05_07,31.57894736842105,Ambilkan spidol itu
+Imperative_M4_M4_Imperative_take06_07,31.57894736842105,Ambilkan spidol itu
+Imperative_M4_M4_Imperative_take06_16,41.17647058823529,Antarkan spidol ini ke pak firdaus
+Imperative_M4_M4_Imperative_take07_07,31.57894736842105,Ambilkan spidol itu
+Imperative_M4_M4_Imperative_take09_16,38.23529411764706,Antarkan spidol ini ke pak firdaus
+Imperative_M4_M4_Imperative_take11_07,31.57894736842105,Ambilkan spidol itu
+Imperative_M4_M4_Imperative_take12_07,36.84210526315789,Ambilkan spidol itu
+Imperative_M4_M4_Imperative_take13_07,42.10526315789473,Ambilkan spidol itu
+Imperative_M4_M4_Imperative_take14_07,52.63157894736842,Ambilkan spidol itu
+Imperative_M4_M4_Imperative_take15_07,42.10526315789473,Ambilkan spidol itu
+Imperative_M4_M4_Imperative_take16_07,31.57894736842105,Ambilkan spidol itu
+Imperative_M4_M4_Imperative_take19_07,31.57894736842105,Ambilkan spidol itu
+Imperative_M4_M4_Imperative_take20_07,31.57894736842105,Ambilkan spidol itu
+Imperative_M4_M4_Imperative_take24_16,38.23529411764706,Antarkan spidol ini ke pak firdaus
+Imperative_M4_M4_Imperative_take25_16,35.294117647058826,Antarkan spidol ini ke pak firdaus
+Imperative_M8_M8_Imperative_take01_05,31.25,Antarkan spidol ini ke pak rendy
+Imperative_M8_M8_Imperative_take03_06,54.285714285714285,Antarkan cangkir ini ke pak firdaus
+Imperative_M8_M8_Imperative_take03_16,32.35294117647059,Antarkan spidol ini ke pak firdaus
+Imperative_M8_M8_Imperative_take04_06,34.285714285714285,Antarkan cangkir ini ke pak firdaus
+Imperative_M8_M8_Imperative_take07_07,31.57894736842105,Ambilkan spidol itu
+Imperative_M8_M8_Imperative_take08_13,45.83333333333333,Ambilkan saya remote itu !
+Imperative_M8_M8_Imperative_take09_06,40.0,Antarkan cangkir ini ke pak firdaus
+Imperative_M8_M8_Imperative_take09_16,32.35294117647059,Antarkan spidol ini ke pak firdaus
+Imperative_M8_M8_Imperative_take11_04,30.76923076923077,Letakkan botol ini ke meja!
+Imperative_M8_M8_Imperative_take11_07,31.57894736842105,Ambilkan spidol itu
+Imperative_M8_M8_Imperative_take11_14,32.142857142857146,Tunjukkan dimana botol minum !
+Imperative_M8_M8_Imperative_take11_19,44.44444444444444,letakkan remote ini ke meja
+Imperative_M8_M8_Imperative_take12_04,30.76923076923077,Letakkan botol ini ke meja!
+Imperative_M8_M8_Imperative_take13_05,46.875,Antarkan spidol ini ke pak rendy
+Imperative_M8_M8_Imperative_take13_07,31.57894736842105,Ambilkan spidol itu
+Imperative_M8_M8_Imperative_take13_14,39.285714285714285,Tunjukkan dimana botol minum !
+Imperative_M8_M8_Imperative_take13_19,33.33333333333333,letakkan remote ini ke meja
+Imperative_M8_M8_Imperative_take15_05,46.875,Antarkan spidol ini ke pak rendy
+Imperative_M8_M8_Imperative_take15_06,45.714285714285715,Antarkan cangkir ini ke pak firdaus
+Imperative_M8_M8_Imperative_take15_07,78.94736842105263,Ambilkan spidol itu
+Imperative_M8_M8_Imperative_take17_04,42.30769230769231,Letakkan botol ini ke meja!
+Imperative_M8_M8_Imperative_take17_06,40.0,Antarkan cangkir ini ke pak firdaus
+Imperative_M8_M8_Imperative_take17_07,52.63157894736842,Ambilkan spidol itu
+Imperative_M8_M8_Imperative_take17_13,41.66666666666667,Ambilkan saya remote itu !
+Imperative_M8_M8_Imperative_take17_16,35.294117647058826,Antarkan spidol ini ke pak firdaus
+Imperative_M8_M8_Imperative_take18_12,31.25,Letakkan cangkir ini diatas meja
+Imperative_M8_M8_Imperative_take19_07,47.368421052631575,Ambilkan spidol itu
+Imperative_M8_M8_Imperative_take19_16,35.294117647058826,Antarkan spidol ini ke pak firdaus
+Imperative_M8_M8_Imperative_take20_05,34.375,Antarkan spidol ini ke pak rendy
+Imperative_M8_M8_Imperative_take20_07,42.10526315789473,Ambilkan spidol itu
+Imperative_M8_M8_Imperative_take21_05,59.375,Antarkan spidol ini ke pak rendy
+Imperative_M8_M8_Imperative_take21_11,34.285714285714285,Ambilkan penghapus di atas meja itu !
+Imperative_M8_M8_Imperative_take21_12,34.375,Letakkan cangkir ini diatas meja
+Imperative_M8_M8_Imperative_take21_16,32.35294117647059,Antarkan spidol ini ke pak firdaus
+Imperative_M8_M8_Imperative_take22_05,43.75,Antarkan spidol ini ke pak rendy
+Imperative_M8_M8_Imperative_take23_05,40.625,Antarkan spidol ini ke pak rendy
+Imperative_M8_M8_Imperative_take23_16,38.23529411764706,Antarkan spidol ini ke pak firdaus
+Imperative_M8_M8_Imperative_take24_04,38.46153846153847,Letakkan botol ini ke meja!
+Imperative_M8_M8_Imperative_take24_06,34.285714285714285,Antarkan cangkir ini ke pak firdaus
+Imperative_M8_M8_Imperative_take24_11,34.285714285714285,Ambilkan penghapus di atas meja itu !
+Imperative_M8_M8_Imperative_take24_13,50.0,Ambilkan saya remote itu !
+Imperative_M8_M8_Imperative_take24_16,44.11764705882353,Antarkan spidol ini ke pak firdaus
+Imperative_M8_M8_Imperative_take24_19,33.33333333333333,letakkan remote ini ke meja
+Imperative_M8_M8_Imperative_take25_14,46.42857142857143,Tunjukkan dimana botol minum !
+Interrogative_M12_M12_Interrogative_take10_18,34.883720930232556,Kapan jadwal praktikum dasar sistem kendali?
+Interrogative_M12_M12_Interrogative_take20_18,39.53488372093023,Kapan jadwal praktikum dasar sistem kendali?
+Interrogative_M4_M4_Interrogative_take02_02,33.33333333333333,Dimana letak ruang dosen Teknik Elektro?
+Interrogative_M4_M4_Interrogative_take02_06,33.33333333333333,Kapan jadwal ujian akhir semester?
+Interrogative_M4_M4_Interrogative_take02_18,32.55813953488372,Kapan jadwal praktikum dasar sistem kendali?
+Interrogative_M4_M4_Interrogative_take03_02,53.84615384615385,Dimana letak ruang dosen Teknik Elektro?
+Interrogative_M4_M4_Interrogative_take03_05,41.509433962264154,Siapa dosen pengampu mata kuliah Dasar Sistem Kendali?
+Interrogative_M4_M4_Interrogative_take03_18,48.837209302325576,Kapan jadwal praktikum dasar sistem kendali?
+Interrogative_M4_M4_Interrogative_take04_18,37.2093023255814,Kapan jadwal praktikum dasar sistem kendali?
+Interrogative_M4_M4_Interrogative_take07_18,34.883720930232556,Kapan jadwal praktikum dasar sistem kendali?
+Interrogative_M4_M4_Interrogative_take11_18,41.86046511627907,Kapan jadwal praktikum dasar sistem kendali?
+Interrogative_M4_M4_Interrogative_take13_01,40.0,Berapa temperatur udara di indralaya saat ini?
+Interrogative_M4_M4_Interrogative_take25_02,46.15384615384615,Dimana letak ruang dosen Teknik Elektro?
+Interrogative_M8_M8_Interrogative_take01_01,68.88888888888889,Berapa temperatur udara di indralaya saat ini?
+Interrogative_M8_M8_Interrogative_take07_01,55.55555555555556,Berapa temperatur udara di indralaya saat ini?
+Interrogative_M8_M8_Interrogative_take08_01,44.44444444444444,Berapa temperatur udara di indralaya saat ini?
+Interrogative_M8_M8_Interrogative_take08_06,30.303030303030305,Kapan jadwal ujian akhir semester?
+Interrogative_M8_M8_Interrogative_take09_06,45.45454545454545,Kapan jadwal ujian akhir semester?
+Interrogative_M8_M8_Interrogative_take09_17,79.3103448275862,siapa kepala laboratorium ini?
+Interrogative_M8_M8_Interrogative_take11_01,37.77777777777778,Berapa temperatur udara di indralaya saat ini?
+Interrogative_M8_M8_Interrogative_take11_06,33.33333333333333,Kapan jadwal ujian akhir semester?
+Interrogative_M8_M8_Interrogative_take12_01,53.333333333333336,Berapa temperatur udara di indralaya saat ini?
+Interrogative_M8_M8_Interrogative_take12_06,48.484848484848484,Kapan jadwal ujian akhir semester?
+Interrogative_M8_M8_Interrogative_take12_09,66.66666666666666,Bagaimana cara mengakses repository tugas akhir mahasiswa?
+Interrogative_M8_M8_Interrogative_take12_15,57.57575757575758,Ada berapa fakultas di kampus ini?
+Interrogative_M8_M8_Interrogative_take13_01,40.0,Berapa temperatur udara di indralaya saat ini?
+Interrogative_M8_M8_Interrogative_take13_02,71.7948717948718,Dimana letak ruang dosen Teknik Elektro?
+Interrogative_M8_M8_Interrogative_take13_04,42.857142857142854,Kapan bus terakhir beroperasi di kampus Indralaya?
+Interrogative_M8_M8_Interrogative_take13_08,41.07142857142857,Siapa yang bisa saya hubungi jika ada masalah di lab ini?
+Interrogative_M8_M8_Interrogative_take13_15,39.39393939393939,Ada berapa fakultas di kampus ini?
+Interrogative_M8_M8_Interrogative_take13_17,48.275862068965516,siapa kepala laboratorium ini?
+Interrogative_M8_M8_Interrogative_take14_06,42.42424242424242,Kapan jadwal ujian akhir semester?
+Interrogative_M8_M8_Interrogative_take14_08,67.85714285714286,Siapa yang bisa saya hubungi jika ada masalah di lab ini?
+Interrogative_M8_M8_Interrogative_take14_15,33.33333333333333,Ada berapa fakultas di kampus ini?
+Interrogative_M8_M8_Interrogative_take14_17,37.93103448275862,siapa kepala laboratorium ini?
+Interrogative_M8_M8_Interrogative_take15_01,33.33333333333333,Berapa temperatur udara di indralaya saat ini?
+Interrogative_M8_M8_Interrogative_take15_06,48.484848484848484,Kapan jadwal ujian akhir semester?
+Interrogative_M8_M8_Interrogative_take15_15,30.303030303030305,Ada berapa fakultas di kampus ini?
+Interrogative_M8_M8_Interrogative_take15_17,41.37931034482759,siapa kepala laboratorium ini?
+Interrogative_M8_M8_Interrogative_take16_08,39.285714285714285,Siapa yang bisa saya hubungi jika ada masalah di lab ini?
+Interrogative_M8_M8_Interrogative_take17_01,62.22222222222222,Berapa temperatur udara di indralaya saat ini?
+Interrogative_M8_M8_Interrogative_take17_02,43.58974358974359,Dimana letak ruang dosen Teknik Elektro?
+Interrogative_M8_M8_Interrogative_take17_03,43.58974358974359,Berapa jarak dari sini ke kantin kampus?
+Interrogative_M8_M8_Interrogative_take17_04,38.775510204081634,Kapan bus terakhir beroperasi di kampus Indralaya?
+Interrogative_M8_M8_Interrogative_take17_13,31.03448275862069,Dimana lokasi kantin terdekat?
+Interrogative_M8_M8_Interrogative_take18_01,75.55555555555556,Berapa temperatur udara di indralaya saat ini?
+Interrogative_M8_M8_Interrogative_take18_06,39.39393939393939,Kapan jadwal ujian akhir semester?
+Interrogative_M8_M8_Interrogative_take19_05,54.71698113207547,Siapa dosen pengampu mata kuliah Dasar Sistem Kendali?
+Interrogative_M8_M8_Interrogative_take19_06,45.45454545454545,Kapan jadwal ujian akhir semester?
+Interrogative_M8_M8_Interrogative_take19_09,38.59649122807017,Bagaimana cara mengakses repository tugas akhir mahasiswa?
+Interrogative_M8_M8_Interrogative_take21_06,39.39393939393939,Kapan jadwal ujian akhir semester?
+Interrogative_M8_M8_Interrogative_take21_08,30.357142857142854,Siapa yang bisa saya hubungi jika ada masalah di lab ini?
+Interrogative_M8_M8_Interrogative_take21_15,33.33333333333333,Ada berapa fakultas di kampus ini?
+Interrogative_M8_M8_Interrogative_take21_16,34.48275862068966,Berapa jumlah asisten lab ini?
+Interrogative_M8_M8_Interrogative_take21_17,37.93103448275862,siapa kepala laboratorium ini?
+Interrogative_M8_M8_Interrogative_take22_06,48.484848484848484,Kapan jadwal ujian akhir semester?
+Interrogative_M8_M8_Interrogative_take22_17,31.03448275862069,siapa kepala laboratorium ini?
+Interrogative_M8_M8_Interrogative_take23_02,33.33333333333333,Dimana letak ruang dosen Teknik Elektro?
+Interrogative_M8_M8_Interrogative_take23_06,36.36363636363637,Kapan jadwal ujian akhir semester?
+Interrogative_M8_M8_Interrogative_take23_08,50.0,Siapa yang bisa saya hubungi jika ada masalah di lab ini?
+Interrogative_M8_M8_Interrogative_take23_09,45.614035087719294,Bagaimana cara mengakses repository tugas akhir mahasiswa?
+Interrogative_M8_M8_Interrogative_take24_01,66.66666666666666,Berapa temperatur udara di indralaya saat ini?
+Interrogative_M8_M8_Interrogative_take24_03,35.8974358974359,Berapa jarak dari sini ke kantin kampus?
+Interrogative_M8_M8_Interrogative_take24_06,42.42424242424242,Kapan jadwal ujian akhir semester?
+Interrogative_M8_M8_Interrogative_take24_09,45.614035087719294,Bagaimana cara mengakses repository tugas akhir mahasiswa?
+Interrogative_M8_M8_Interrogative_take24_17,34.48275862068966,siapa kepala laboratorium ini?
+Interrogative_M8_M8_Interrogative_take25_01,33.33333333333333,Berapa temperatur udara di indralaya saat ini?
+Interrogative_M8_M8_Interrogative_take25_02,38.46153846153847,Dimana letak ruang dosen Teknik Elektro?
+Interrogative_M8_M8_Interrogative_take25_06,33.33333333333333,Kapan jadwal ujian akhir semester?
+Interrogative_M8_M8_Interrogative_take25_08,32.142857142857146,Siapa yang bisa saya hubungi jika ada masalah di lab ini?
+Interrogative_M8_M8_Interrogative_take25_09,33.33333333333333,Bagaimana cara mengakses repository tugas akhir mahasiswa?
+Negation_M4_M4_Negation_take10_04,33.33333333333333,Saya belum menyelesaikan laporan praktikum
+Negation_M4_M4_Negation_take11_17,30.909090909090907,Tugas kelompok ini bukan tanggung jawab saya sepenuhnya.
+Negation_M4_M4_Negation_take22_17,30.909090909090907,Tugas kelompok ini bukan tanggung jawab saya sepenuhnya.
+Negation_M8_M8_Negation_take02_04,33.33333333333333,Saya belum menyelesaikan laporan praktikum
+Negation_M8_M8_Negation_take07_03,35.8974358974359,Saya tidak membutuhkan bantuan saat ini.
+Negation_M8_M8_Negation_take08_17,30.909090909090907,Tugas kelompok ini bukan tanggung jawab saya sepenuhnya.
+Negation_M8_M8_Negation_take10_18,31.25,Mahasiswa tidak diperbolehkan membawa kendaraan ke area fakultas.
+Negation_M8_M8_Negation_take11_11,30.88235294117647,Mahasiswa baru tidak diwajibkan mengenakan jas almamater setiap hari
+Negation_M8_M8_Negation_take11_17,32.72727272727273,Tugas kelompok ini bukan tanggung jawab saya sepenuhnya.
+Negation_M8_M8_Negation_take12_03,1887.1794871794873,Saya tidak membutuhkan bantuan saat ini.
+Negation_M8_M8_Negation_take12_16,36.36363636363637,Kegiatan musyawarah desa tidak dilakukan secara terbuka.
+Negation_M8_M8_Negation_take12_18,31.25,Mahasiswa tidak diperbolehkan membawa kendaraan ke area fakultas.
+Negation_M8_M8_Negation_take13_02,46.666666666666664,"Tolong jangan ganggu saya, saya sedang belajar"
+Negation_M8_M8_Negation_take13_17,34.54545454545455,Tugas kelompok ini bukan tanggung jawab saya sepenuhnya.
+Negation_M8_M8_Negation_take14_03,84.61538461538461,Saya tidak membutuhkan bantuan saat ini.
+Negation_M8_M8_Negation_take15_17,30.909090909090907,Tugas kelompok ini bukan tanggung jawab saya sepenuhnya.
+Negation_M8_M8_Negation_take16_17,30.909090909090907,Tugas kelompok ini bukan tanggung jawab saya sepenuhnya.
+Negation_M8_M8_Negation_take17_17,40.0,Tugas kelompok ini bukan tanggung jawab saya sepenuhnya.
+Negation_M8_M8_Negation_take17_20,43.75,Film itu tidak menarik menurutku.
+Negation_M8_M8_Negation_take18_17,32.72727272727273,Tugas kelompok ini bukan tanggung jawab saya sepenuhnya.
+Negation_M8_M8_Negation_take20_01,59.25925925925925,Saya tidak suka makan pedas
+Negation_M8_M8_Negation_take20_02,46.666666666666664,"Tolong jangan ganggu saya, saya sedang belajar"
+Negation_M8_M8_Negation_take20_04,30.952380952380953,Saya belum menyelesaikan laporan praktikum
+Negation_M8_M8_Negation_take20_06,34.69387755102041,Pengumuman kelulusan belum diumumkan secara resmi
+Negation_M8_M8_Negation_take20_11,80.88235294117648,Mahasiswa baru tidak diwajibkan mengenakan jas almamater setiap hari
+Negation_M8_M8_Negation_take20_15,30.88235294117647,Kegiatan himpunan mahasiswa tidak mendapatkan izin dari pihak kampus
+Negation_M8_M8_Negation_take20_16,43.63636363636363,Kegiatan musyawarah desa tidak dilakukan secara terbuka.
+Negation_M8_M8_Negation_take20_17,41.81818181818181,Tugas kelompok ini bukan tanggung jawab saya sepenuhnya.
+Negation_M8_M8_Negation_take23_17,41.81818181818181,Tugas kelompok ini bukan tanggung jawab saya sepenuhnya.
+Negation_M8_M8_Negation_take24_01,55.55555555555556,Saya tidak suka makan pedas
+Negation_M8_M8_Negation_take24_04,45.23809523809524,Saya belum menyelesaikan laporan praktikum
+Negation_M8_M8_Negation_take25_17,34.54545454545455,Tugas kelompok ini bukan tanggung jawab saya sepenuhnya.
+Persuasive_M8_M8_Persuasive_take24_09,31.19266055045872,"Jika kamu ingin merasakan suasana kota yang penuh sejarah, Palembang adalah tempat yang tepat untuk dikunjungi."
+Persuasive_M8_M8_Persuasive_take25_15,32.0,"Jika kamu ingin mendalami materi lebih dalam, coba lakukan percobaan di laboratorium untuk menguji teori yang telah dipelajari."
+Rhetorical_M12_M12_Rhetorical_take15_18,32.35294117647059,Tidakkah sudah saatnya kita mengubah cara pandang terhadap kegagalan?
+Rhetorical_M12_M12_Rhetorical_take22_16,31.25,"Bukankah pemerintah hadir untuk melayani rakyat, bukan sebaliknya?"
+Rhetorical_M4_M4_Rhetorical_take02_05,35.84905660377358,Bukankah kita semua memiliki tanggung jawab yang sama?
+Rhetorical_M4_M4_Rhetorical_take02_13,38.80597014925373,Siapa yang bertanggung jawab jika siswa kehilangan semangat belajar?
+Rhetorical_M4_M4_Rhetorical_take10_05,30.18867924528302,Bukankah kita semua memiliki tanggung jawab yang sama?
+Rhetorical_M4_M4_Rhetorical_take11_10,33.33333333333333,Bukankah sudah seharusnya kita saling menghargai?
+Rhetorical_M4_M4_Rhetorical_take20_05,33.9622641509434,Bukankah kita semua memiliki tanggung jawab yang sama?
+Rhetorical_M8_M8_Rhetorical_take01_05,49.056603773584904,Bukankah kita semua memiliki tanggung jawab yang sama?
+Rhetorical_M8_M8_Rhetorical_take01_13,32.83582089552239,Siapa yang bertanggung jawab jika siswa kehilangan semangat belajar?
+Rhetorical_M8_M8_Rhetorical_take02_05,30.18867924528302,Bukankah kita semua memiliki tanggung jawab yang sama?
+Rhetorical_M8_M8_Rhetorical_take02_13,79.1044776119403,Siapa yang bertanggung jawab jika siswa kehilangan semangat belajar?
+Rhetorical_M8_M8_Rhetorical_take03_05,49.056603773584904,Bukankah kita semua memiliki tanggung jawab yang sama?
+Rhetorical_M8_M8_Rhetorical_take03_13,49.25373134328358,Siapa yang bertanggung jawab jika siswa kehilangan semangat belajar?
+Rhetorical_M8_M8_Rhetorical_take04_05,32.075471698113205,Bukankah kita semua memiliki tanggung jawab yang sama?
+Rhetorical_M8_M8_Rhetorical_take05_13,47.76119402985074,Siapa yang bertanggung jawab jika siswa kehilangan semangat belajar?
+Rhetorical_M8_M8_Rhetorical_take07_05,33.9622641509434,Bukankah kita semua memiliki tanggung jawab yang sama?
+Rhetorical_M8_M8_Rhetorical_take07_13,59.70149253731343,Siapa yang bertanggung jawab jika siswa kehilangan semangat belajar?
+Rhetorical_M8_M8_Rhetorical_take08_13,40.298507462686565,Siapa yang bertanggung jawab jika siswa kehilangan semangat belajar?
+Rhetorical_M8_M8_Rhetorical_take10_05,30.18867924528302,Bukankah kita semua memiliki tanggung jawab yang sama?
+Rhetorical_M8_M8_Rhetorical_take11_13,73.13432835820896,Siapa yang bertanggung jawab jika siswa kehilangan semangat belajar?
+Rhetorical_M8_M8_Rhetorical_take13_05,35.84905660377358,Bukankah kita semua memiliki tanggung jawab yang sama?
+Rhetorical_M8_M8_Rhetorical_take13_13,70.1492537313433,Siapa yang bertanggung jawab jika siswa kehilangan semangat belajar?
+Rhetorical_M8_M8_Rhetorical_take13_16,32.8125,"Bukankah pemerintah hadir untuk melayani rakyat, bukan sebaliknya?"
+Rhetorical_M8_M8_Rhetorical_take14_05,39.62264150943396,Bukankah kita semua memiliki tanggung jawab yang sama?
+Rhetorical_M8_M8_Rhetorical_take14_13,35.82089552238806,Siapa yang bertanggung jawab jika siswa kehilangan semangat belajar?
+Rhetorical_M8_M8_Rhetorical_take15_05,35.84905660377358,Bukankah kita semua memiliki tanggung jawab yang sama?
+Rhetorical_M8_M8_Rhetorical_take15_13,55.223880597014926,Siapa yang bertanggung jawab jika siswa kehilangan semangat belajar?
+Rhetorical_M8_M8_Rhetorical_take16_13,46.26865671641791,Siapa yang bertanggung jawab jika siswa kehilangan semangat belajar?
+Rhetorical_M8_M8_Rhetorical_take16_19,35.13513513513514,Apakah Anda tidak menyadari dampaknya?
+Rhetorical_M8_M8_Rhetorical_take17_05,43.39622641509434,Bukankah kita semua memiliki tanggung jawab yang sama?
+Rhetorical_M8_M8_Rhetorical_take17_13,43.28358208955223,Siapa yang bertanggung jawab jika siswa kehilangan semangat belajar?
+Rhetorical_M8_M8_Rhetorical_take18_05,39.62264150943396,Bukankah kita semua memiliki tanggung jawab yang sama?
+Rhetorical_M8_M8_Rhetorical_take19_05,41.509433962264154,Bukankah kita semua memiliki tanggung jawab yang sama?
+Rhetorical_M8_M8_Rhetorical_take19_13,35.82089552238806,Siapa yang bertanggung jawab jika siswa kehilangan semangat belajar?
+Rhetorical_M8_M8_Rhetorical_take20_05,39.62264150943396,Bukankah kita semua memiliki tanggung jawab yang sama?
+Rhetorical_M8_M8_Rhetorical_take20_13,58.2089552238806,Siapa yang bertanggung jawab jika siswa kehilangan semangat belajar?
+Rhetorical_M8_M8_Rhetorical_take21_05,35.84905660377358,Bukankah kita semua memiliki tanggung jawab yang sama?
+Rhetorical_M8_M8_Rhetorical_take21_13,55.223880597014926,Siapa yang bertanggung jawab jika siswa kehilangan semangat belajar?
+Rhetorical_M8_M8_Rhetorical_take22_05,33.9622641509434,Bukankah kita semua memiliki tanggung jawab yang sama?
+Rhetorical_M8_M8_Rhetorical_take22_13,41.7910447761194,Siapa yang bertanggung jawab jika siswa kehilangan semangat belajar?
+Rhetorical_M8_M8_Rhetorical_take23_05,37.735849056603776,Bukankah kita semua memiliki tanggung jawab yang sama?
+Rhetorical_M8_M8_Rhetorical_take23_13,47.76119402985074,Siapa yang bertanggung jawab jika siswa kehilangan semangat belajar?
+Rhetorical_M8_M8_Rhetorical_take24_01,32.432432432432435,Apakah saya harus mengulangi ini lagi?
+Rhetorical_M8_M8_Rhetorical_take24_05,50.943396226415096,Bukankah kita semua memiliki tanggung jawab yang sama?
+Rhetorical_M8_M8_Rhetorical_take24_13,61.19402985074627,Siapa yang bertanggung jawab jika siswa kehilangan semangat belajar?
+Rhetorical_M8_M8_Rhetorical_take25_01,48.64864864864865,Apakah saya harus mengulangi ini lagi?
+Rhetorical_M8_M8_Rhetorical_take25_05,41.509433962264154,Bukankah kita semua memiliki tanggung jawab yang sama?
+Rhetorical_M8_M8_Rhetorical_take25_13,52.23880597014925,Siapa yang bertanggung jawab jika siswa kehilangan semangat belajar?
+Scheduling_M12_M12_Scheduling_take13_04,67.3076923076923,Jadwalkan ulang pertemuan dengan dosen ke hari Kamis
+Scheduling_M4_M4_Scheduling_take02_04,32.69230769230769,Jadwalkan ulang pertemuan dengan dosen ke hari Kamis
+Scheduling_M4_M4_Scheduling_take05_05,34.78260869565217,Jadwalkan servis kendaraan keluarga minggu ini
+Scheduling_M4_M4_Scheduling_take07_13,36.36363636363637,Buat jadwal presentasi kelompok minggu depan.
+Scheduling_M4_M4_Scheduling_take10_19,30.357142857142854,Tolong atur jadwal penerimaan tamu resmi setiap bulannya
+Scheduling_M4_M4_Scheduling_take15_02,72.54901960784314,Buat jadwal kunjungan ke dinas terkait minggu depan.
+Scheduling_M4_M4_Scheduling_take20_02,31.372549019607842,Buat jadwal kunjungan ke dinas terkait minggu depan.
+Scheduling_M4_M4_Scheduling_take20_09,43.07692307692308,Tolong buat jadwal belajar untuk mata kuliah Dasar Sistem Kendali.
+Scheduling_M8_M8_Scheduling_take02_11,34.69387755102041,Tolong buat jadwal menyiram tanaman pagi dan sore.
+Scheduling_M8_M8_Scheduling_take04_02,33.33333333333333,Buat jadwal kunjungan ke dinas terkait minggu depan.
+Scheduling_M8_M8_Scheduling_take09_07,34.78260869565217,Jadwalkan audiensi dengan warga Kelurahan 15 Ulu minggu depan.
+Scheduling_M8_M8_Scheduling_take10_07,34.78260869565217,Jadwalkan audiensi dengan warga Kelurahan 15 Ulu minggu depan.
+Scheduling_M8_M8_Scheduling_take12_03,34.78260869565217,Tolong siapkan agenda rapat harian setiap pagi
+Scheduling_M8_M8_Scheduling_take12_06,35.84905660377358,Tolong atur pengingat untuk sidang skripsi hari Senin
+Scheduling_M8_M8_Scheduling_take15_01,30.303030303030305,"Robot, Ingatkan saya untuk mengirim laporan besok pagi jam 9"
+Scheduling_M8_M8_Scheduling_take16_03,36.95652173913043,Tolong siapkan agenda rapat harian setiap pagi
+Scheduling_M8_M8_Scheduling_take19_02,31.372549019607842,Buat jadwal kunjungan ke dinas terkait minggu depan.
+Scheduling_M8_M8_Scheduling_take20_05,32.608695652173914,Jadwalkan servis kendaraan keluarga minggu ini
+Scheduling_M8_M8_Scheduling_take21_17,33.33333333333333,Tolong jadwalkan penandatanganan MoU dengan perguruan tinggi mitra.
+Scheduling_M8_M8_Scheduling_take22_12,38.18181818181819,Atur jadwal monitoring program bantuan sosial bulan ini
+Scheduling_M8_M8_Scheduling_take25_05,34.78260869565217,Jadwalkan servis kendaraan keluarga minggu ini
