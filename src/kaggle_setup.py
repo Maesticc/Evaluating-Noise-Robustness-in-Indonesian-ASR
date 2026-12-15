@@ -12,6 +12,7 @@ Usage (from the repository root on Kaggle):
     python -m src.kaggle_setup --checkpoint /kaggle/working/models/custom_cnn_bilstm_ctc_aug/best.pt
     python -m src.kaggle_setup --checkpoint <best.pt from the training notebook> --test-pairs
     (add --model custom_cnn_bilstm_ctc_specaug for the SpecAugment experiment)
+    python -m src.kaggle_setup --model whisper_small --test-pairs     # pretrained, no checkpoint file
 Writes <work>/config_kaggle.yaml and <work>/DATA_INFO.json.
 """
 
@@ -42,6 +43,7 @@ EXPECTED = {
 }
 EVAL_CATEGORIES = ["AirConditioner", "CopyMachine", "Munching", "ShuttingDoor", "Typing", "VacuumCleaner"]
 AUG_MODEL = "custom_cnn_bilstm_ctc_aug"
+WHISPER_SMALL = "whisper_small"
 # sha256 of data/processed/manifests/conditions_test.csv on the laptop (the mixtures behind the final results)
 CONDITIONS_TEST_SHA256 = "3c64cdaf18053484b20cadc09a6e64bebb1a00949d54be13677d22bf34a10478"
 
@@ -52,8 +54,9 @@ def run(*cmd) -> None:
     subprocess.run([str(c) for c in cmd], cwd=PROJECT_ROOT, check=True)
 
 
-def write_config(data: Path, work: Path, checkpoint: str, model: str = AUG_MODEL) -> Path:
-    """Repository config with Kaggle paths and the checkpoint of `model`. Experiment settings are not changed."""
+def write_config(data: Path, work: Path, checkpoint: str | None, model: str = AUG_MODEL) -> Path:
+    """Repository config with Kaggle paths and the checkpoint of `model`. Experiment settings are not changed.
+    The pretrained Whisper-small has no checkpoint file; it gets batch size 16 on the T4, as Large-v3 had."""
     cfg = yaml.safe_load(open(PROJECT_ROOT / "config" / "config.yaml", encoding="utf-8"))
     cfg["paths"].update({
         "speech_root": str(data / "indonesia_asr"),
@@ -65,7 +68,10 @@ def write_config(data: Path, work: Path, checkpoint: str, model: str = AUG_MODEL
         "predictions_dir": str(work / "predictions"),
     })
     cfg["datasets"]["speech"]["revision"] = SPEECH_COMMIT
-    cfg["models"][model]["checkpoint"] = checkpoint
+    if model == WHISPER_SMALL:
+        cfg["models"][model]["batch_size"] = 16  # as Whisper Large-v3 in the full test notebook (same output)
+    else:
+        cfg["models"][model]["checkpoint"] = checkpoint
     cfg["models"]["custom_cnn_bilstm_ctc"]["training"]["num_workers"] = 4  # as in the baseline Kaggle run
     path = work / "config_kaggle.yaml"
     yaml.safe_dump(cfg, open(path, "w", encoding="utf-8"), sort_keys=False, allow_unicode=True)
@@ -130,11 +136,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--work", default="/kaggle/working")
     parser.add_argument("--data", default="/tmp/aol_dl_data")
-    parser.add_argument("--checkpoint", required=True, help="Path of the extension model's best.pt")
-    parser.add_argument("--model", default=AUG_MODEL, choices=[AUG_MODEL, "custom_cnn_bilstm_ctc_specaug"],
-                        help="Extension model whose checkpoint path is set in the Kaggle config")
+    parser.add_argument("--checkpoint", default=None,
+                        help="Path of the extension model's best.pt (not used for whisper_small)")
+    parser.add_argument("--model", default=AUG_MODEL,
+                        choices=[AUG_MODEL, "custom_cnn_bilstm_ctc_specaug", WHISPER_SMALL],
+                        help="Extension model whose settings are set in the Kaggle config")
     parser.add_argument("--test-pairs", action="store_true", help="Also build and check conditions_test.csv")
     args = parser.parse_args()
+    if args.model != WHISPER_SMALL and not args.checkpoint:
+        parser.error(f"--checkpoint is required for {args.model}")
     t0 = time.time()
     work, data = Path(args.work), Path(args.data)
     work.mkdir(parents=True, exist_ok=True)
