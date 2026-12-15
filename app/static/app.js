@@ -324,23 +324,13 @@ function saveHistory(ev) {
 function writeHistory(h) { localStorage.setItem(HISTORY_KEY, JSON.stringify(h)); }
 const histName = (s) => s.name || s.model;
 
-const histSelected = new Set();
-function updateHistSelection() {
-  const h = loadHistory();
-  [...histSelected].forEach((id) => { if (!h.some((s) => s.id === id)) histSelected.delete(id); });
-  const n = histSelected.size;
-  $('btn-hist-del-sel').hidden = !n;
-  $('hist-sel-label').textContent = `Hapus terpilih (${n})`;
-  $('btn-hist-zip').lastChild.textContent = n ? `Download terpilih (${n})` : 'Download semua';
-}
 function renderHistory() {
   const h = loadHistory();
   $('btn-hist-clear').hidden = !h.length;
   $('btn-hist-zip').hidden = !h.some((s) => s.file);
   $('history-list').innerHTML = h.length ? h.map((s) =>
     `<div class="hist-item" data-id="${s.id}">
-       <input type="checkbox" class="hist-check" data-act="select" title="Pilih" ${histSelected.has(s.id) ? 'checked' : ''}>
-       <div class="hist-main"><b>${esc(histName(s))}</b>${s.score ? `<span class="hist-badge">WER ${s.score.wer}%</span>` : ''}<small>${esc(s.at)} · ${s.summary?.words ?? 0} kata</small></div>
+       <div class="hist-main"><b>${esc(histName(s))}</b><small>${esc(s.at)} · ${s.summary.words} kata</small></div>
        <div class="hist-actions">
          <button class="icon-btn" data-act="download" title="Download file sesi (.json)"><svg><use href="#i-down"/></svg></button>
          <button class="icon-btn" data-act="rename" title="Ganti nama"><svg><use href="#i-edit"/></svg></button>
@@ -348,7 +338,6 @@ function renderHistory() {
        </div>
      </div>`).join('')
     : '<p class="muted">Belum ada sesi.</p>';
-  updateHistSelection();
 }
 function clearHistoryDetail() {
   $('history-title').textContent = 'Pilih sesi';
@@ -358,19 +347,14 @@ function clearHistoryDetail() {
 function showHistory(s) {
   $('history-title').textContent = `${histName(s)} · ${s.at}`;
   $('history-text').textContent = s.transcript || '(kosong)';
-  const sm = s.summary || {};
+  const sm = s.summary;
   const p = (o) => (o ? `${Math.round(o.p50)} ms` : '–');
-  const sc = s.score;
-  const scoreStats = sc ? [['WER', `${sc.wer}%`, true], ['CER', `${sc.cer}%`, true], ['Substitusi', sc.substitutions],
-                           ['Deletion', sc.deletions], ['Insertion', sc.insertions], ['Kata referensi', sc.ref_words]] : [];
-  const sessionStats = sm.session_audio_sec === undefined ? [] : [
+  $('history-stats').innerHTML = [
     ['Durasi audio', `${sm.session_audio_sec} s`], ['Segmen', sm.segments], ['Kata', sm.words],
     ['Latency awal (p50)', p(sm.first_partial_latency_ms)], ['Update (p50)', p(sm.partial_update_proc_ms)],
-    ['Latency final (p50)', p(sm.final_latency_ms)], ['RTF rata-rata', sm.rtf_mean ?? '–']];
-  $('history-stats').innerHTML = [...scoreStats, ...sessionStats]
-    .map(([k, v, hl]) => `<div class="stat ${hl ? 'hl' : ''}"><small>${k}</small><b>${v}</b></div>`).join('')
-    + (sc?.reference ? `<div class="stat" style="grid-column:1/-1"><small>Naskah referensi (evaluasi ${esc(sc.at || '')})</small><div class="hist-ref">${esc(sc.reference)}</div></div>` : '')
-    + (s.file ? `<div class="stat" style="grid-column:1/-1"><small>File sesi</small><code>${esc(s.file)}</code></div>` : '')
+    ['Latency final (p50)', p(sm.final_latency_ms)], ['RTF rata-rata', sm.rtf_mean ?? '–'],
+  ].map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('')
+    + `<div class="stat" style="grid-column:1/-1"><small>File sesi</small><code>${esc(s.file)}</code></div>`
     + `<div class="stat hist-audio" id="history-audio" hidden style="grid-column:1/-1"><small>Rekaman</small></div>`;
   showSessionAudio(s.file);
   state.lastTranscript = s.transcript;
@@ -395,11 +379,6 @@ $('history-list').addEventListener('click', (e) => {
   const h = loadHistory();
   const idx = h.findIndex((x) => x.id === id); if (idx < 0) return;
   const act = e.target.closest('[data-act]')?.dataset.act;
-  if (act === 'select') {
-    if (e.target.checked) histSelected.add(id); else histSelected.delete(id);
-    updateHistSelection();
-    return;
-  }
   if (act === 'rename') {
     const name = prompt('Nama baru untuk sesi ini:', histName(h[idx]));
     if (name === null) return;
@@ -413,7 +392,7 @@ $('history-list').addEventListener('click', (e) => {
   if (act === 'delete') {
     if (!confirm(`Hapus "${histName(h[idx])}" dari riwayat?\n\nFile sesi di laptop (output/realtime_sessions) tidak ikut terhapus.`)) return;
     const wasActive = item.classList.contains('active');
-    h.splice(idx, 1); histSelected.delete(id); writeHistory(h); renderHistory();
+    h.splice(idx, 1); writeHistory(h); renderHistory();
     if (wasActive) clearHistoryDetail();
     toast('Sesi dihapus dari riwayat.');
     return;
@@ -447,7 +426,7 @@ async function downloadSession(s) {
 }
 
 $('btn-hist-zip').onclick = async () => {
-  const files = loadHistory().filter((s) => !histSelected.size || histSelected.has(s.id)).map((s) => s.file).filter(Boolean);
+  const files = loadHistory().map((s) => s.file).filter(Boolean);
   if (!files.length) return toast('Tidak ada file sesi.');
   const res = await fetch('/api/sessions-zip', { method: 'POST', headers: { 'Content-Type': 'application/json' },
                                                   body: JSON.stringify({ files }) });
@@ -459,19 +438,9 @@ $('btn-hist-zip').onclick = async () => {
   }
 };
 
-$('btn-hist-del-sel').onclick = () => {
-  const n = histSelected.size; if (!n) return;
-  if (!confirm(`Hapus ${n} sesi terpilih dari riwayat?\n\nFile sesi di laptop (output/realtime_sessions) tidak ikut terhapus.`)) return;
-  const activeId = Number(document.querySelector('.hist-item.active')?.dataset.id);
-  writeHistory(loadHistory().filter((s) => !histSelected.has(s.id)));
-  if (histSelected.has(activeId)) clearHistoryDetail();
-  histSelected.clear(); renderHistory();
-  toast(`${n} sesi dihapus dari riwayat.`);
-};
-
 $('btn-hist-clear').onclick = () => {
   if (!confirm('Hapus semua riwayat di browser ini?\n\nFile sesi di laptop (output/realtime_sessions) tidak ikut terhapus.')) return;
-  histSelected.clear(); writeHistory([]); renderHistory(); clearHistoryDetail();
+  writeHistory([]); renderHistory(); clearHistoryDetail();
   toast('Riwayat dikosongkan.');
 };
 
@@ -508,22 +477,6 @@ function renderScore(r) {
   }).join('') + '<div class="legend"><span class="w substitute">substitusi</span><span class="w delete">deletion</span><span class="w insert">insertion</span></div>';
 }
 
-// Evaluation results are kept in the history: attached to their session, or as an entry of their own
-function keepScore(r, reference, transcript, file, summary, name) {
-  const score = { wer: r.wer, cer: r.cer, substitutions: r.substitutions, deletions: r.deletions,
-                  insertions: r.insertions, ref_words: r.ref_words, reference, at: new Date().toLocaleString('id-ID') };
-  const h = loadHistory();
-  const entry = file && h.find((s) => s.file === file);
-  if (entry) { entry.score = score; if (summary && !entry.summary) entry.summary = summary; }
-  else {
-    const who = [$('participant').value.trim(), $('task').value].filter(Boolean).join(' · ');
-    h.unshift({ id: Date.now(), at: score.at, model: (name || 'Evaluasi') + (who ? ` · ${who}` : ''), transcript,
-                summary: summary || { words: transcript.trim() ? transcript.trim().split(/\s+/).length : 0 }, file, score });
-  }
-  writeHistory(h.slice(0, 50));
-  renderHistory();
-}
-
 function clearResult() {
   ['score-stats', 'score-align', 'file-result', 'score-saved'].forEach((id) => { $(id).innerHTML = ''; });
 }
@@ -536,8 +489,7 @@ $('btn-score').onclick = async () => {
   const r = await (await fetch('/api/score', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
   if (r.error) return toast(r.error);
   renderScore(r);
-  keepScore(r, body.reference, body.hypothesis, body.session_file);
-  $('score-saved').textContent = r.saved_to ? 'tersimpan ke sesi dan riwayat' : 'tersimpan ke riwayat';
+  if (r.saved_to) $('score-saved').textContent = 'tersimpan ke sesi';
 };
 
 /* file upload: same streaming pipeline, run on a recording */
@@ -570,16 +522,9 @@ $('btn-file').onclick = async () => {
   try {
     const r = await (await fetch('/api/transcribe-file', { method: 'POST', body: form })).json();
     if (r.error) { $('file-result').innerHTML = ''; return toast(r.error); }
+    if (r.score && !r.score.error) renderScore(r.score);
+    else $('score-stats').innerHTML = '';
     const s = r.summary;
-    const fileSummary = { session_audio_sec: s.audio_sec, segments: s.segments, words: s.words, rtf_mean: s.rtf_total };
-    if (r.score && !r.score.error) {
-      renderScore(r.score);
-      keepScore(r.score, $('ref').value, r.transcript, r.session_file, fileSummary, `${r.model.label} · ${f.name}`);
-    } else {
-      $('score-stats').innerHTML = '';
-      keepScore({}, '', r.transcript, r.session_file, fileSummary, `${r.model.label} · ${f.name}`);
-      const h = loadHistory(); delete h[0].score; writeHistory(h); renderHistory();
-    }
     $('score-saved').textContent = `${r.model.label} · ${r.model.device}`;
     $('file-result').innerHTML = `
       <div class="stats-grid">
