@@ -138,6 +138,22 @@ the noise is as loud as the voice.
 - Whisper-small is the best ready-made model in loud noise, and it understands any sentence, unlike our model.
 - Our model's scores look better than they would on new sentences: see [Limitations](#limitations).
 
+### User testing
+
+5 people used the app (with Whisper-small) for 3 tasks each: reading in a quiet room, reading in a noisy room, and
+reading freely.
+
+| Task | Word error rate | Delay until the final text |
+|---|---|---|
+| Quiet room | 14.2 % | 1.9 s |
+| Noisy room | 28.2 % | 2.2 s |
+| Free reading | 29.5 % | 2.1 s |
+| All | 24.2 % | 2.0 s |
+
+On a 1 to 5 scale, people rated ease of use 4.4, speed 4.6, text quality 4.2 and overall satisfaction 4.6.
+Two wishes from the testers (delete several sessions at once, keep the evaluation results) are now in the app's
+History page. Full results: `report/shared/user_testing/results/results.md`.
+
 ## Dataset
 
 - **Speech:** [Indonesian-ASR-11-Class-Dataset](https://huggingface.co/datasets/Atika88/Indonesian-ASR-11-Class-Dataset)
