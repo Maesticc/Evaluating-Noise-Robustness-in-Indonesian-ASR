@@ -1,0 +1,17 @@
+{
+  "tag": "test_pilot",
+  "normalization": {
+    "lowercase": true,
+    "strip_accents": true,
+    "hyphen_to_space": true,
+    "remove_punctuation": true,
+    "numbers_to_words": true,
+    "percent_to_word": true
+  },
+  "run_metadata": {
+    "custom_cnn_bilstm_ctc": "output/predictions/run_test_pilot_custom_cnn_bilstm_ctc.json",
+    "wav2vec2": "output/predictions/run_test_pilot_wav2vec2.json",
+    "whisper": "output/predictions/run_test_pilot_whisper.json"
+  },
+  "n_common_rows": 150
+}

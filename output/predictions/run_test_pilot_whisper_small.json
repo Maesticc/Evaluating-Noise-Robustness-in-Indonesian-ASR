@@ -1,0 +1,47 @@
+{
+  "model": {
+    "name": "whisper_small",
+    "checkpoint": "openai/whisper-small",
+    "revision": "973afd24965f72e36ca33b3055d56a652f456b4d",
+    "dtype": "torch.float16",
+    "generation": {
+      "language": "indonesian",
+      "task": "transcribe",
+      "num_beams": 1,
+      "max_new_tokens": 225
+    },
+    "sample_rate": 16000,
+    "long_form": "sequential with timestamps for audio > 30 s"
+  },
+  "tag": "test_pilot",
+  "device": "cuda",
+  "batch_size": 1,
+  "n_rows": 150,
+  "n_failed": 0,
+  "rows_from_earlier_sessions": 0,
+  "warmup_batches": 1,
+  "model_load_sec": 21.24,
+  "timing_method": "time.perf_counter around model.transcribe with CUDA synchronize; waveform generation and warm-up excluded",
+  "peak_gpu_memory_gb": 0.576,
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+    "git_commit": "c531422df34ccc72670f2a31b9c32d92502e6db2",
+    "git_code_changed": true,
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "torch": "2.11.0+cu126",
+    "torchaudio": "2.11.0+cu126",
+    "transformers": "5.23.0",
+    "jiwer": "4.0.0",
+    "librosa": "1.0.1",
+    "soundfile": "0.14.0",
+    "cuda_available": true,
+    "cuda_version": "12.6",
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "gpu_memory_gb": 4.29
+  },
+  "errors": [],
+  "config_path": "C:\\Documents\\SEMS5\\AOL_DL_and_SR\\config\\config.yaml"
+}

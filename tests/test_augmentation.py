@@ -187,7 +187,7 @@ def test_aug_model_is_registered_but_not_in_study_defaults():
     from src.evaluate import MODEL_COLORS, MODEL_LABELS
     from src.model_loader import ALL_MODEL_NAMES, MODEL_NAMES, CustomAugModel, CustomModel
 
-    assert MODEL_NAMES == ("custom_cnn_bilstm_ctc", "wav2vec2", "whisper")
+    assert MODEL_NAMES == ("custom_cnn_bilstm_ctc", "wav2vec2", "whisper_small")
     assert "custom_cnn_bilstm_ctc_aug" in ALL_MODEL_NAMES
     assert issubclass(CustomAugModel, CustomModel) and CustomAugModel.name == "custom_cnn_bilstm_ctc_aug"
     assert MODEL_LABELS["custom_cnn_bilstm_ctc_aug"] == "CNN-BiLSTM-CTC + noise aug"

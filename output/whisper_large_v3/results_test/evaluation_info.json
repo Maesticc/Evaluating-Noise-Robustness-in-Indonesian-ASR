@@ -1,5 +1,5 @@
 {
-  "tag": "test_whisper_small",
+  "tag": "test",
   "normalization": {
     "lowercase": true,
     "strip_accents": true,
@@ -9,7 +9,9 @@
     "percent_to_word": true
   },
   "run_metadata": {
-    "whisper_small": "output/predictions/run_test_whisper_small_whisper_small.json"
+    "custom_cnn_bilstm_ctc": "output/predictions/run_test_custom_cnn_bilstm_ctc.json",
+    "wav2vec2": "output/predictions/run_test_wav2vec2.json",
+    "whisper": "output/predictions/run_test_whisper.json"
   },
   "n_common_rows": 78365
 }

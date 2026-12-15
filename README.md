@@ -15,7 +15,7 @@ into text while you speak.
 ## Features
 
 - Trains our own speech-to-text model in three versions.
-- Tests six models on clean speech and on speech mixed with noise at four loudness levels.
+- Tests five models on clean speech and on speech mixed with noise at four loudness levels.
 - Measures how many words each model gets wrong, and how fast it is.
 - Live app: shows text while you talk, saves sessions and checks accuracy.
 
@@ -33,13 +33,10 @@ Dataset → Add noise → Train our model → Test all models → Compare result
 | Our model, trained with noise | Built and trained by us | To see if hearing noise during training helps |
 | Our model, SpecAugment | Built and trained by us | To see if hiding small parts of the sound during training helps |
 | Wav2Vec2 | Ready-made, Indonesian | A well-known free model for comparison |
-| Whisper Large-v3 | Ready-made, many languages | Research: one of the most accurate models, to compare against |
-| Whisper-small | Ready-made, many languages | App: small and fast enough for live text |
+| Whisper-small | Ready-made, many languages | A well-known model that is small and fast enough for live text |
 
-**Why we also tested Whisper-small:** Whisper Large-v3 is too big and too heavy for a real-time app. It has
-1.5 billion settings and needs about 8 seconds for every 2 seconds of speech on a laptop graphics card, so live text
-would fall far behind. The app therefore uses Whisper-small (244 million settings, about 0.5 seconds per 2 seconds of
-speech). We tested it in exactly the same way, to show how much accuracy the app gives up for speed.
+We first tested the bigger Whisper Large-v3, but it is too heavy for a live app, so we use Whisper-small instead.
+See [Side test: Whisper Large-v3](#side-test-whisper-large-v3).
 
 Our model is small (4.4 million settings). It reads a picture of the sound (a spectrogram), finds patterns in it and
 writes out the letters it hears.
@@ -58,10 +55,10 @@ in `notebooks/kaggle/`.
 | [Train basic model](https://www.kaggle.com/code/darrenvincent/train-cnn-bilstm-ctc) | Trains our basic model |
 | [Train with noise](https://www.kaggle.com/code/darrenvincent/aol-dl-train-cnn-bilstm-ctc-aug) | Trains our model with noise |
 | [Train with SpecAugment](https://www.kaggle.com/code/darrenvincent/aol-dl-train-cnn-bilstm-ctc-specaug) | Trains our model with SpecAugment |
-| [Full test](https://www.kaggle.com/code/darrenvincent/evaluating-noise-robustness-in-indonesian-asr) | Tests the basic model, Wav2Vec2 and Whisper |
+| [Full test](https://www.kaggle.com/code/darrenvincent/evaluating-noise-robustness-in-indonesian-asr) | Tests the basic model and Wav2Vec2 (and the Whisper Large-v3 side test) |
 | [Test model with noise](https://www.kaggle.com/code/darrenvincent/aol-dl-infer-cnn-bilstm-ctc-aug) | Tests our model trained with noise |
 | [Test model with SpecAugment](https://www.kaggle.com/code/darrenvincent/aol-dl-infer-cnn-bilstm-ctc-specaug) | Tests our model trained with SpecAugment |
-| [Test Whisper-small](https://www.kaggle.com/code/darrenvincent/aol-dl-infer-whisper-small) | Tests Whisper-small, the Whisper used by the app |
+| [Test Whisper-small](https://www.kaggle.com/code/darrenvincent/aol-dl-infer-whisper-small) | Tests Whisper-small |
 
 ## Project structure
 
@@ -129,8 +126,7 @@ the noise is as loud as the voice.
 | Our model, trained with noise | 3.9 % | **12.4 %** | very fast |
 | Our model, SpecAugment | **1.7 %** | 73.6 % | very fast |
 | Wav2Vec2 | 31.1 % | 61.8 % | fast |
-| Whisper Large-v3 | 4.8 % | 21.9 % | slow |
-| Whisper-small (used in the app) | 19.2 % | 55.5 % | fast |
+| Whisper-small | 19.2 % | 55.5 % | fast |
 
 ![Word error rate per noise level](output/plots/comparison/wer_vs_snr_all_models.png)
 
@@ -139,9 +135,7 @@ the noise is as loud as the voice.
 - Noise makes every model worse.
 - Training with noise helps the most: errors in loud noise drop from 78 % to 12 %.
 - SpecAugment is best in a quiet room but barely helps in noise.
-- Whisper Large-v3 is the best ready-made model, but big and slow.
-- Whisper-small is about 15 times faster on a laptop, but makes about 4 times more mistakes without noise and
-  about 2.5 times more in loud noise. This is the price the live app pays for speed.
+- Whisper-small is the best ready-made model in loud noise, and it understands any sentence, unlike our model.
 - Our model's scores look better than they would on new sentences: see [Limitations](#limitations).
 
 ## Dataset
@@ -172,11 +166,26 @@ the noise is as loud as the voice.
 - Only three test speakers, all men.
 - Noise was added by computer, not recorded in real rooms. Only six kinds of noise.
 - Whisper and Wav2Vec2 were used as they are, without extra training.
-- The app uses the smaller Whisper-small, because Whisper Large-v3 is too slow for live use. So the app makes more
-  mistakes than the Whisper results of the main study.
+- We use the smaller Whisper-small for speed. The bigger Whisper Large-v3 makes fewer mistakes but is too slow for
+  live use.
 
 ## Future development
 
 - Test with new sentences and more speakers, including women.
 - Record real noise in real classrooms.
 - Train the ready-made models further on Indonesian noisy speech.
+
+## Side test: Whisper Large-v3
+
+Before choosing Whisper-small, we tested the bigger Whisper Large-v3 in exactly the same way. It makes fewer
+mistakes, but it is too big and too heavy for a live app, so it is not part of the main comparison.
+
+| | Whisper Large-v3 | Whisper-small (used) |
+|---|---|---|
+| Size | 1.5 billion settings | 242 million settings |
+| Mistakes, no noise | 4.8 % | 19.2 % |
+| Mistakes, loud noise | 21.9 % | 55.5 % |
+| Time for 2 seconds of speech (laptop) | about 8 seconds | about 0.5 seconds |
+
+Large-v3 needs about 8 seconds for every 2 seconds of speech, so live text would fall further and further behind.
+All its files (predictions, results and charts) are kept apart in `output/whisper_large_v3/`.

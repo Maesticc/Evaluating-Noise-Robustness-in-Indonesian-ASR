@@ -30,7 +30,8 @@ CUSTOM_TRAINING = {"training_time_h": 7.1, "training_hardware": "Tesla T4 (Kaggl
                    "training_note": "trained from scratch in this study (48 epochs, best epoch 43)"}
 PRETRAINED_TRAINING = {"training_time_h": None, "training_hardware": None,
                        "training_note": "pretrained, not trained in this study"}
-MODEL_CLASSES = {"wav2vec2": "Wav2Vec2ForCTC", "whisper": "WhisperForConditionalGeneration"}
+MODEL_CLASSES = {"wav2vec2": "Wav2Vec2ForCTC", "whisper": "WhisperForConditionalGeneration",
+                 "whisper_small": "WhisperForConditionalGeneration"}
 # extension models: results tag and what differs from the baseline training
 EXTENSION_MODELS = {"custom_cnn_bilstm_ctc_aug": ("test_aug", "with noise augmentation"),
                     "custom_cnn_bilstm_ctc_specaug": ("test_specaug", "with SpecAugment")}
