@@ -1,0 +1,17 @@
+{
+  "id": "darrenvincent/aol-dl-infer-whisper-small",
+  "title": "aol-dl-infer-whisper-small",
+  "code_file": "infer_whisper_small.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": false,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "keywords": [],
+  "dataset_sources": [],
+  "kernel_sources": [],
+  "competition_sources": [],
+  "model_sources": [],
+  "machine_shape": "NvidiaTeslaT4"
+}
