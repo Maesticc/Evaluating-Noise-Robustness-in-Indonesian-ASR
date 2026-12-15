@@ -1,0 +1,15 @@
+{
+  "tag": "test_whisper_small",
+  "normalization": {
+    "lowercase": true,
+    "strip_accents": true,
+    "hyphen_to_space": true,
+    "remove_punctuation": true,
+    "numbers_to_words": true,
+    "percent_to_word": true
+  },
+  "run_metadata": {
+    "whisper_small": "output/predictions/run_test_whisper_small_whisper_small.json"
+  },
+  "n_common_rows": 78365
+}
