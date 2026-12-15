@@ -1,6 +1,0 @@
-participant,sessions,ref_words,wer,cer,first_partial_ms,update_ms,final_latency_ms,rtf,Kemudahan penggunaan,Kecepatan (responsiveness),Kualitas transkripsi,Kepuasan keseluruhan,would_use
-P01,3,97,23.7,15.7,1528,1372,2020,0.259,5,4,4,5,Mungkin
-P02,3,89,27.0,11.1,1575,1088,2164,0.203,4,4,4,4,Ya
-P03,3,88,12.5,4.8,1531,872,2102,0.162,3,5,4,4,Tidak
-P04,3,88,25.0,15.2,924,864,1547,0.146,5,5,5,5,Mungkin
-P05,3,84,33.3,14.0,1611,895,2063,0.167,5,5,4,5,Mungkin
