@@ -49,16 +49,16 @@ writes out the letters it hears.
 Training and testing ran on [Kaggle](https://www.kaggle.com) with a free Tesla T4 graphics card. The notebooks are
 in `notebooks/kaggle/`.
 
-| Kaggle notebook | What it does |
+| Model | Kaggle notebook |
 |---|---|
-| [Dataset](https://www.kaggle.com/code/darrenvincent/dataset) | Prepares the speech and noise data |
-| [Train basic model](https://www.kaggle.com/code/darrenvincent/train-cnn-bilstm-ctc) | Trains our basic model |
-| [Train with noise](https://www.kaggle.com/code/darrenvincent/aol-dl-train-cnn-bilstm-ctc-aug) | Trains our model with noise |
-| [Train with SpecAugment](https://www.kaggle.com/code/darrenvincent/aol-dl-train-cnn-bilstm-ctc-specaug) | Trains our model with SpecAugment |
-| [Full test](https://www.kaggle.com/code/darrenvincent/evaluating-noise-robustness-in-indonesian-asr) | Tests the basic model and Wav2Vec2 (and the Whisper Large-v3 side test) |
-| [Test model with noise](https://www.kaggle.com/code/darrenvincent/aol-dl-infer-cnn-bilstm-ctc-aug) | Tests our model trained with noise |
-| [Test model with SpecAugment](https://www.kaggle.com/code/darrenvincent/aol-dl-infer-cnn-bilstm-ctc-specaug) | Tests our model trained with SpecAugment |
-| [Test Whisper-small](https://www.kaggle.com/code/darrenvincent/aol-dl-infer-whisper-small) | Tests Whisper-small |
+| Our model, basic | [Train basic model](https://www.kaggle.com/code/darrenvincent/train-cnn-bilstm-ctc) |
+| Our model, trained with noise | [Train with noise](https://www.kaggle.com/code/darrenvincent/aol-dl-train-cnn-bilstm-ctc-aug) |
+| Our model, SpecAugment | [Train with SpecAugment](https://www.kaggle.com/code/darrenvincent/aol-dl-train-cnn-bilstm-ctc-specaug) |
+| Wav2Vec2 | [Full test](https://www.kaggle.com/code/darrenvincent/evaluating-noise-robustness-in-indonesian-asr) |
+| Whisper-small | [Test Whisper-small](https://www.kaggle.com/code/darrenvincent/aol-dl-infer-whisper-small) |
+| Whisper Large-v3 (side test) | [Full test](https://www.kaggle.com/code/darrenvincent/evaluating-noise-robustness-in-indonesian-asr) |
+
+Wav2Vec2 and Whisper are ready-made and were not trained by us, so their link is the notebook that tested them.
 
 ## Project structure
 
