@@ -1,14 +1,14 @@
-"""Speed of the models: RTFx on the full test set as a bar chart on a linear axis.
+"""Speed of the five models (the models of src.plot_all_models): RTFx on the full test set and latency,
+as bar charts on a linear axis.
 
 Reads the existing result tables (nothing is measured or typed in by hand), columns model, rtfx, gpu:
-    output/results/test/rtfx.csv           baseline CNN-BiLSTM-CTC, Wav2Vec2, Whisper
+    output/results/test/rtfx.csv           baseline CNN-BiLSTM-CTC, Wav2Vec2, Whisper-small
     output/results/test_aug/rtfx.csv       CNN-BiLSTM-CTC + noise aug (E1)
     output/results/test_specaug/rtfx.csv   CNN-BiLSTM-CTC + SpecAugment (E2)
-    output/results/test_whisper_small/rtfx.csv   Whisper-small (the app's Whisper)
-All six must come from the same GPU (Tesla T4 on Kaggle).
+All five must come from the same GPU (Tesla T4 on Kaggle).
 
 and the median latency of one 2 s chunk on the laptop GPU (device cuda, status ok, column median_ms):
-    output/results/latency/latency_<gpu>.csv            baseline, Wav2Vec2, Whisper (src.latency_benchmark)
+    output/results/latency/latency_<gpu>.csv            baseline, Wav2Vec2 (src.latency_benchmark)
     output/results/latency_extension/latency_<gpu>.csv  E1 noise aug and E2 SpecAugment (measured later, same
                                                         laptop and settings)
     output/results/latency_whisper_small/latency_<gpu>.csv  Whisper-small (measured later, same laptop and
@@ -45,7 +45,7 @@ LATENCY_FILE = "latency_nvidia-geforce-rtx-3050-laptop-gpu.csv"
 LATENCY_SOURCES = [("output/results/latency", "custom_cnn_bilstm_ctc"),
                    ("output/results/latency_extension", "custom_cnn_bilstm_ctc_aug"),
                    ("output/results/latency_extension", "custom_cnn_bilstm_ctc_specaug"),
-                   ("output/results/latency", "wav2vec2"), ("output/results/latency", "whisper"),
+                   ("output/results/latency", "wav2vec2"),
                    ("output/results/latency_whisper_small", "whisper_small")]
 CHUNK_SEC = 2
 

@@ -7,7 +7,7 @@ wav2vec2,snr_20dB,Typing,46.93877551020408,ShuttingDoor,14.583333333333334,32.35
 wav2vec2,snr_10dB,CopyMachine,53.84615384615385,AirConditioner,20.930232558139537,32.91592128801431,CopyMachine > Typing > VacuumCleaner > Munching > ShuttingDoor > AirConditioner
 wav2vec2,snr_5dB,VacuumCleaner,65.38461538461539,ShuttingDoor,29.166666666666668,36.217948717948715,VacuumCleaner > CopyMachine > Typing > Munching > AirConditioner > ShuttingDoor
 wav2vec2,snr_0dB,VacuumCleaner,80.76923076923077,ShuttingDoor,39.58333333333333,41.185897435897445,VacuumCleaner > CopyMachine > AirConditioner > Typing > Munching > ShuttingDoor
-whisper,snr_20dB,CopyMachine,11.538461538461538,AirConditioner,2.3255813953488373,9.2128801431127,CopyMachine > ShuttingDoor > Typing > VacuumCleaner > Munching > AirConditioner
-whisper,snr_10dB,CopyMachine,15.384615384615385,VacuumCleaner,1.9230769230769231,13.461538461538462,CopyMachine > Typing > ShuttingDoor > Munching > AirConditioner > VacuumCleaner
-whisper,snr_5dB,CopyMachine,23.076923076923077,AirConditioner,6.976744186046512,16.100178890876563,CopyMachine > VacuumCleaner > Typing > ShuttingDoor > Munching > AirConditioner
-whisper,snr_0dB,CopyMachine,48.07692307692308,ShuttingDoor,8.333333333333332,39.74358974358975,CopyMachine > AirConditioner > VacuumCleaner > Typing > Munching > ShuttingDoor
+whisper_small,snr_20dB,CopyMachine,28.846153846153843,ShuttingDoor,12.5,16.346153846153843,CopyMachine > Typing > AirConditioner > VacuumCleaner > Munching > ShuttingDoor
+whisper_small,snr_10dB,CopyMachine,38.46153846153847,ShuttingDoor,10.416666666666668,28.0448717948718,CopyMachine > Typing > VacuumCleaner > AirConditioner > Munching > ShuttingDoor
+whisper_small,snr_5dB,CopyMachine,46.15384615384615,ShuttingDoor,12.5,33.65384615384615,CopyMachine > VacuumCleaner > Typing > AirConditioner > Munching > ShuttingDoor
+whisper_small,snr_0dB,CopyMachine,73.07692307692307,ShuttingDoor,18.75,54.326923076923066,CopyMachine > AirConditioner > VacuumCleaner > Typing > Munching > ShuttingDoor

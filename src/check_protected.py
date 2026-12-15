@@ -18,7 +18,8 @@ from pathlib import Path
 
 from src.utils import PROJECT_ROOT
 
-PROTECTED_DIRS = ("output/predictions", "output/results/test", "output/plots/test", "output/kaggle")
+PROTECTED_DIRS = ("output/predictions", "output/results/test", "output/plots/test", "output/kaggle",
+                  "output/whisper_large_v3")  # archived Whisper Large-v3 run
 PROTECTED_FILES = ("output/models/custom_cnn_bilstm_ctc/best.pt",)
 MANIFEST = "output/PROTECTED_SHA256.txt"
 

@@ -9,9 +9,12 @@ import torch
 from src.custom_cnn_bilstm_ctc import load_checkpoint, pad_batch
 from src.utils import project_path
 
-MODEL_NAMES = ("custom_cnn_bilstm_ctc", "wav2vec2", "whisper")  # the three models of the main study
-# Extension models: loadable by name, but not part of the default model lists of the main study.
-EXTENSION_MODEL_NAMES = ("custom_cnn_bilstm_ctc_aug", "custom_cnn_bilstm_ctc_specaug", "whisper_small")
+# The three models of the main study. Whisper is Whisper-small (the Whisper of the real-time app); Whisper Large-v3
+# ("whisper") was tested first with the same protocol but is too heavy for real time: its predictions and results
+# are archived in output/whisper_large_v3/.
+MODEL_NAMES = ("custom_cnn_bilstm_ctc", "wav2vec2", "whisper_small")
+# Extension and archived models: loadable by name, but not part of the default model lists of the main study.
+EXTENSION_MODEL_NAMES = ("custom_cnn_bilstm_ctc_aug", "custom_cnn_bilstm_ctc_specaug", "whisper")
 ALL_MODEL_NAMES = MODEL_NAMES + EXTENSION_MODEL_NAMES
 WHISPER_MAX_SEC = 30.0
 

@@ -3,16 +3,16 @@ from src.model_loader import ALL_MODEL_NAMES, MODEL_NAMES, WhisperModel, Whisper
 from src.utils import load_config
 
 
-def test_whisper_small_is_an_extension_model():
-    assert "whisper_small" in ALL_MODEL_NAMES
-    assert "whisper_small" not in MODEL_NAMES  # the main study keeps Whisper Large-v3 only
+def test_whisper_small_is_the_main_study_whisper():
+    assert "whisper_small" in MODEL_NAMES  # the main study uses Whisper-small (the app's Whisper)
+    assert "whisper" not in MODEL_NAMES and "whisper" in ALL_MODEL_NAMES  # Large-v3: archived, still loadable
     assert issubclass(WhisperSmallModel, WhisperModel) and WhisperSmallModel.name == "whisper_small"
 
 
 def test_whisper_small_differs_from_large_only_in_checkpoint():
     models = load_config()["models"]
     large, small = models["whisper"], models["whisper_small"]
-    assert large["checkpoint"] == "openai/whisper-large-v3"  # the final results stay on Large-v3
+    assert large["checkpoint"] == "openai/whisper-large-v3"  # archived run, config kept for reproducibility
     assert small["checkpoint"] == "openai/whisper-small"
     same = ("language", "task", "num_beams", "max_new_tokens", "fp16")
     assert {k: small[k] for k in same} == {k: large[k] for k in same}

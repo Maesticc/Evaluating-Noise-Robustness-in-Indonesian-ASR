@@ -26,9 +26,8 @@ def _summary(models: dict[str, float]) -> pd.DataFrame:
 def cfg(tmp_path):
     cfg = copy.deepcopy(load_config())
     cfg["paths"].update({"results_dir": str(tmp_path / "res"), "plots_dir": str(tmp_path / "plots")})
-    tables = {"test": {"custom_cnn_bilstm_ctc": 6.0, "wav2vec2": 31.0, "whisper": 4.8},
-              "test_aug": {"custom_cnn_bilstm_ctc_aug": 3.9}, "test_specaug": {"custom_cnn_bilstm_ctc_specaug": 1.7},
-              "test_whisper_small": {"whisper_small": 19.2}}
+    tables = {"test": {"custom_cnn_bilstm_ctc": 6.0, "wav2vec2": 31.0, "whisper_small": 4.8},
+              "test_aug": {"custom_cnn_bilstm_ctc_aug": 3.9}, "test_specaug": {"custom_cnn_bilstm_ctc_specaug": 1.7}}
     for tag, models in tables.items():
         (tmp_path / "res" / tag).mkdir(parents=True)
         _summary(models).to_csv(tmp_path / "res" / tag / "summary_by_model_condition.csv", index=False)
@@ -37,11 +36,12 @@ def cfg(tmp_path):
 
 def test_all_models_table_and_plots(cfg, tmp_path):
     table = pam.plot_all_models(cfg)
-    assert len(table) == 6 * len(CONDITION_ORDER)
+    assert len(table) == 5 * len(CONDITION_ORDER)
     assert list(table.columns[:3]) == ["model", "label", "condition"]
     assert table["label"].notna().all()
+    assert "whisper" not in set(table["model"])  # the comparison uses Whisper-small, not Large-v3
     # values are copied unchanged from the summary tables
-    whisper = table[table["model"] == "whisper"].set_index("condition")
+    whisper = table[table["model"] == "whisper_small"].set_index("condition")
     assert whisper.loc["clean", "wer"] == pytest.approx(4.8) and whisper.loc["snr_0dB", "wer"] == pytest.approx(44.8)
     assert whisper.loc["clean", "wer_ci_low"] == pytest.approx(3.8)
     saved = pd.read_csv(tmp_path / "res" / "comparison" / "all_models_by_condition.csv")

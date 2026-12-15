@@ -1,11 +1,10 @@
-"""WER and CER per noise level of all six models in one plot: baseline, E1, E2, Wav2Vec2, Whisper Large-v3 and
-Whisper-small (the app's Whisper).
+"""WER and CER per noise level of all five models in one plot: baseline, E1, E2, Wav2Vec2 and Whisper-small.
 
 Reads the existing summary tables (no rescoring):
-    output/results/test/summary_by_model_condition.csv          baseline, Wav2Vec2, Whisper (final, read only)
+    output/results/test/summary_by_model_condition.csv          baseline, Wav2Vec2, Whisper-small (final, read only)
     output/results/test_aug/summary_by_model_condition.csv      E1 noise augmentation
     output/results/test_specaug/summary_by_model_condition.csv  E2 SpecAugment
-    output/results/test_whisper_small/summary_by_model_condition.csv  Whisper-small
+(Whisper Large-v3, tested first and archived in output/whisper_large_v3/, is not part of the comparison.)
 
 Writes:
     output/results/comparison/all_models_by_condition.csv  model, label, condition, WER/CER (%) and their 95 % CI
@@ -33,11 +32,10 @@ log = get_logger("plot_all_models")
 OUT_NAME = "comparison"
 # (tag, model); the order of the tables is the order of the rows in the output CSV
 SOURCES = [("test", "custom_cnn_bilstm_ctc"), ("test_aug", "custom_cnn_bilstm_ctc_aug"),
-           ("test_specaug", "custom_cnn_bilstm_ctc_specaug"), ("test", "wav2vec2"), ("test", "whisper"),
-           ("test_whisper_small", "whisper_small")]
+           ("test_specaug", "custom_cnn_bilstm_ctc_specaug"), ("test", "wav2vec2"), ("test", "whisper_small")]
 LABELS = {"custom_cnn_bilstm_ctc": "CNN-BiLSTM-CTC (baseline)", "custom_cnn_bilstm_ctc_aug": "+ noise aug (E1)",
           "custom_cnn_bilstm_ctc_specaug": "+ SpecAugment (E2)", "wav2vec2": "Wav2Vec2 XLSR (pretrained)",
-          "whisper": "Whisper Large-v3 (pretrained)", "whisper_small": "Whisper-small (pretrained, app)"}
+          "whisper": "Whisper Large-v3 (pretrained)", "whisper_small": "Whisper-small (pretrained)"}
 COLUMNS = ["wer", "cer", "wer_ci_low", "wer_ci_high", "cer_ci_low", "cer_ci_high"]
 LABEL_GAP = 0.06  # minimum distance between end-of-line labels, as a fraction of the y range
 

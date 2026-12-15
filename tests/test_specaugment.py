@@ -179,7 +179,7 @@ def test_specaug_model_is_registered_but_not_in_study_defaults():
     from src.evaluate import MODEL_COLORS, MODEL_LABELS
     from src.model_loader import ALL_MODEL_NAMES, MODEL_NAMES, CustomModel, CustomSpecAugModel
 
-    assert MODEL_NAMES == ("custom_cnn_bilstm_ctc", "wav2vec2", "whisper")
+    assert MODEL_NAMES == ("custom_cnn_bilstm_ctc", "wav2vec2", "whisper_small")
     assert "custom_cnn_bilstm_ctc_specaug" in ALL_MODEL_NAMES
     assert issubclass(CustomSpecAugModel, CustomModel) and CustomSpecAugModel.name == "custom_cnn_bilstm_ctc_specaug"
     assert MODEL_LABELS["custom_cnn_bilstm_ctc_specaug"] == "CNN-BiLSTM-CTC + SpecAugment"

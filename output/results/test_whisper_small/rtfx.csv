@@ -1,2 +1,0 @@
-model,audio_sec,inference_sec,rtfx,checkpoint,revision,dtype,device,gpu,batch_size,peak_gpu_memory_gb,torch,transformers
-whisper_small,340783.3859375,5882.1674613079895,57.93500239140108,openai/whisper-small,973afd24965f72e36ca33b3055d56a652f456b4d,torch.float16,cuda,Tesla T4,16,1.608,2.11.0+cu130,5.20.2

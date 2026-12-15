@@ -11,7 +11,7 @@
   "run_metadata": {
     "custom_cnn_bilstm_ctc": "output/predictions/run_test_pilot_custom_cnn_bilstm_ctc.json",
     "wav2vec2": "output/predictions/run_test_pilot_wav2vec2.json",
-    "whisper": "output/predictions/run_test_pilot_whisper.json"
+    "whisper_small": "output/predictions/run_test_pilot_whisper_small.json"
   },
   "n_common_rows": 150
 }
