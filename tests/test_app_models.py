@@ -30,17 +30,17 @@ def test_token_budget_grows_with_audio():
     assert whisper_token_budget(16000 * 120) == 440    # capped
 
 
-def test_drop_hallucinations():
+def test_remove_closing_phrases():
     import numpy as np
 
-    from app.models import drop_hallucinations
+    from app.models import remove_closing_phrases
 
     sr = 16000
     loud = (0.3 * np.sin(2 * np.pi * 220 * np.arange(sr) / sr)).astype(np.float32)      # 1 s, about -13 dBFS
     quiet = (0.005 * np.sin(2 * np.pi * 220 * np.arange(sr) / sr)).astype(np.float32)   # 1 s, about -49 dBFS
-    assert drop_hallucinations("Terima kasih sudah menonton!", loud) == ""
-    assert drop_hallucinations("mari kita mulai. Terima kasih telah menonton.", loud) == "mari kita mulai."
-    assert drop_hallucinations("Terima kasih.", quiet) == ""                 # silence
-    assert drop_hallucinations("Terima kasih.", loud[: sr // 3]) == ""       # too short to be spoken
-    assert drop_hallucinations("Terima kasih.", loud) == "Terima kasih."      # really said
-    assert drop_hallucinations("terima kasih atas waktunya", loud) == "terima kasih atas waktunya"
+    assert remove_closing_phrases("Terima kasih sudah menonton!", loud) == ""
+    assert remove_closing_phrases("mari kita mulai. Terima kasih telah menonton.", loud) == "mari kita mulai."
+    assert remove_closing_phrases("Terima kasih.", quiet) == ""                 # silence
+    assert remove_closing_phrases("Terima kasih.", loud[: sr // 3]) == ""       # too short to be spoken
+    assert remove_closing_phrases("Terima kasih.", loud) == "Terima kasih."      # really said
+    assert remove_closing_phrases("terima kasih atas waktunya", loud) == "terima kasih atas waktunya"
