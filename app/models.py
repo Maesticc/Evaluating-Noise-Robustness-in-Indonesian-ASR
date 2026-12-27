@@ -87,7 +87,7 @@ def peak_dbfs(wave: np.ndarray, sample_rate: int = 16000, frame_ms: float = 30.0
     return float(20 * np.log10(rms.max() + 1e-9))
 
 
-def drop_hallucinations(text: str, wave: np.ndarray, sample_rate: int = 16000) -> str:
+def remove_closing_phrases(text: str, wave: np.ndarray, sample_rate: int = 16000) -> str:
     text = re.sub(r"\s{2,}", " ", OUTRO_PHRASES.sub("", text)).strip()
     if BARE_THANKS.match(text) and (len(wave) < 0.6 * sample_rate or peak_dbfs(wave, sample_rate) < -35.0):
         return ""
@@ -95,7 +95,7 @@ def drop_hallucinations(text: str, wave: np.ndarray, sample_rate: int = 16000) -
 
 
 class GuardedWhisper:
-    """Wraps WhisperModel: per-call token budget, repeat collapsing and removal of subtitle-outro hallucinations."""
+    """Wraps WhisperModel: per-call token budget, repeat collapsing and removal of subtitle-style closing phrases."""
 
     def __init__(self, model):
         self.model = model
@@ -105,7 +105,7 @@ class GuardedWhisper:
         out = []
         for w in waves:
             self.model.gen_kwargs["max_new_tokens"] = whisper_token_budget(len(w), self.sample_rate)
-            out.append(drop_hallucinations(collapse_repeats(self.model.transcribe([w])[0]), w, self.sample_rate))
+            out.append(remove_closing_phrases(collapse_repeats(self.model.transcribe([w])[0]), w, self.sample_rate))
         return out
 
     def describe(self):
