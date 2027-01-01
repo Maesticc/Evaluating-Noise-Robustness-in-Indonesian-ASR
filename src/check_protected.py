@@ -1,6 +1,6 @@
 """Record and verify the sha256 of the final results, so accidental changes are caught.
 
-`write` hashes every file under the protected folders plus the baseline checkpoint and saves the list to
+`write` hashes every file under the protected folders plus the baseline and E1 checkpoints and saves the list to
 output/PROTECTED_SHA256.txt. `verify` recomputes the hashes and exits non-zero when a file changed, is
 missing, or was added to a protected folder.
 
@@ -20,7 +20,8 @@ from src.utils import PROJECT_ROOT
 
 PROTECTED_DIRS = ("output/predictions", "output/results/test", "output/plots/test", "output/kaggle",
                   "output/whisper_large_v3")  # archived Whisper Large-v3 run
-PROTECTED_FILES = ("output/models/custom_cnn_bilstm_ctc/best.pt",)
+PROTECTED_FILES = ("output/models/custom_cnn_bilstm_ctc/best.pt",
+                   "output/models/custom_cnn_bilstm_ctc_aug/best.pt")  # E1, used by the app
 MANIFEST = "output/PROTECTED_SHA256.txt"
 
 
