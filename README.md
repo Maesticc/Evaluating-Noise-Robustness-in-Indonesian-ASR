@@ -90,8 +90,8 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-**3. Our model (optional):** the file is too big for GitHub. Ask the team for it and put it at
-`output/models/custom_cnn_bilstm_ctc_aug/best.pt`. Without it, Whisper and Wav2Vec2 still work.
+**3. Our model:** it is already in the repo at `output/models/custom_cnn_bilstm_ctc_aug/best.pt`
+(the model trained with noise, 17.7 MB). The app uses it automatically, so there is nothing to download.
 
 **4. Start:**
 
